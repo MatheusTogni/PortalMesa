@@ -2,12 +2,12 @@
   <div class="min-h-screen min-h-dvh bg-zinc-950 text-white flex flex-col">
 
     <!-- Topbar -->
-    <header class="bg-red-600 h-13 flex items-center px-4 shrink-0 sticky top-0 z-50 shadow-lg shadow-black/40">
+    <header class="h-13 flex items-center px-4 shrink-0 sticky top-0 z-50 shadow-lg shadow-black/50" style="background: linear-gradient(135deg, #AF1D36 0%, #8f1830 100%)">
       <div class="flex items-center gap-3 w-full max-w-2xl mx-auto">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-white/80 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-white/90 shrink-0 drop-shadow" viewBox="0 0 24 24" fill="currentColor">
           <path d="M11 2h2v7h7v2h-7v11h-2V11H4V9h7z"/>
         </svg>
-        <NuxtLink to="/" class="font-bold text-white text-base tracking-wide">Redime</NuxtLink>
+        <NuxtLink to="/" class="font-bold text-white text-base tracking-wide drop-shadow">Redime</NuxtLink>
         <div class="flex-1" />
         <!-- Desktop nav -->
         <nav class="hidden sm:flex items-center gap-1">
@@ -20,11 +20,11 @@
 
     <!-- Content -->
     <main class="flex-1 w-full max-w-2xl mx-auto px-4 py-5 pb-24 sm:pb-8">
-      <NuxtPage />
+      <NuxtPage :transition="{ name: 'page', mode: 'out-in' }" />
     </main>
 
     <!-- Bottom nav (mobile only) -->
-    <nav class="sm:hidden fixed bottom-0 left-0 right-0 z-50 bg-zinc-900 border-t border-zinc-800 pb-safe">
+    <nav class="sm:hidden fixed bottom-0 left-0 right-0 z-50 bg-zinc-900/95 backdrop-blur-md border-t border-zinc-800 pb-safe">
       <div class="flex">
         <NuxtLink to="/" class="bottom-nav-item" active-class="bottom-nav-active" exact>
           <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
@@ -60,9 +60,13 @@
   @apply text-white bg-white/15 font-medium;
 }
 .bottom-nav-item {
-  @apply flex-1 flex flex-col items-center justify-center gap-1 py-2.5 text-zinc-500 text-[10px] font-medium transition-colors active:scale-95;
+  @apply flex-1 flex flex-col items-center justify-center gap-1 py-2.5 text-zinc-500 text-[10px] font-medium transition-all duration-200 active:scale-90;
 }
 .bottom-nav-active {
   @apply text-red-500;
+  text-shadow: 0 0 12px rgb(175 29 54 / 0.7);
+}
+.bottom-nav-active svg {
+  filter: drop-shadow(0 0 6px rgb(175 29 54 / 0.6));
 }
 </style>
