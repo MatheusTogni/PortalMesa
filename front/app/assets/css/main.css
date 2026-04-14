@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+@theme {
+  /* Vermelho da marca */
+  --color-red-400: #d0435a;
+  --color-red-500: #c42040;
+  --color-red-600: #AF1D36;
+  --color-red-700: #8f1830;
+  --color-red-800: #6e1226;
+  --color-red-900: #4e0d1b;
+  --color-red-950: #300810;
+
+  /* Cinza escuro da marca (base #333031) */
+  --color-zinc-950: #1e1c1d;
+  --color-zinc-900: #282526;
+  --color-zinc-800: #333031;
+  --color-zinc-700: #4a4748;
+  --color-zinc-600: #636061;
+  --color-zinc-500: #7d7a7b;
+  --color-zinc-400: #9e9b9c;
+}
