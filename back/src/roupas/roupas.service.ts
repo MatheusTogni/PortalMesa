@@ -30,22 +30,31 @@ export class RoupasService {
 
   async totalByPessoa(pessoaId: string) {
     const row = await this.db.queryOne<{
-      total_roupas: string;
-      total_calcados: string;
-      total_acessorios: string;
+      entrada_roupas: string;
+      entrada_calcados: string;
+      entrada_acessorios: string;
+      saida_roupas: string;
+      saida_calcados: string;
+      saida_acessorios: string;
     }>(
       `SELECT
-         COALESCE(SUM(CASE WHEN tipo = 'saida' THEN qtd_roupas     ELSE 0 END), 0) AS total_roupas,
-         COALESCE(SUM(CASE WHEN tipo = 'saida' THEN qtd_calcados   ELSE 0 END), 0) AS total_calcados,
-         COALESCE(SUM(CASE WHEN tipo = 'saida' THEN qtd_acessorios ELSE 0 END), 0) AS total_acessorios
+         COALESCE(SUM(CASE WHEN tipo = 'entrada' THEN qtd_roupas     ELSE 0 END), 0) AS entrada_roupas,
+         COALESCE(SUM(CASE WHEN tipo = 'entrada' THEN qtd_calcados   ELSE 0 END), 0) AS entrada_calcados,
+         COALESCE(SUM(CASE WHEN tipo = 'entrada' THEN qtd_acessorios ELSE 0 END), 0) AS entrada_acessorios,
+         COALESCE(SUM(CASE WHEN tipo = 'saida'   THEN qtd_roupas     ELSE 0 END), 0) AS saida_roupas,
+         COALESCE(SUM(CASE WHEN tipo = 'saida'   THEN qtd_calcados   ELSE 0 END), 0) AS saida_calcados,
+         COALESCE(SUM(CASE WHEN tipo = 'saida'   THEN qtd_acessorios ELSE 0 END), 0) AS saida_acessorios
        FROM movimentacoes_roupas
        WHERE pessoa_id = $1`,
       [pessoaId],
     );
     return {
-      total_roupas:     Number(row?.total_roupas ?? 0),
-      total_calcados:   Number(row?.total_calcados ?? 0),
-      total_acessorios: Number(row?.total_acessorios ?? 0),
+      entrada_roupas:     Number(row?.entrada_roupas ?? 0),
+      entrada_calcados:   Number(row?.entrada_calcados ?? 0),
+      entrada_acessorios: Number(row?.entrada_acessorios ?? 0),
+      saida_roupas:       Number(row?.saida_roupas ?? 0),
+      saida_calcados:     Number(row?.saida_calcados ?? 0),
+      saida_acessorios:   Number(row?.saida_acessorios ?? 0),
     };
   }
 

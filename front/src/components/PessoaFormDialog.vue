@@ -1,0 +1,128 @@
+<template>
+  <v-dialog v-model="dialog" max-width="400" :persistent="loading">
+    <v-card rounded="xl" class="pessoa-card">
+      <v-card-title class="pa-5 pb-3 d-flex align-center justify-space-between">
+        <span class="text-h6">{{ isEditing ? 'Editar Pessoa' : 'Nova Pessoa' }}</span>
+        <v-btn icon="mdi-close" variant="text" size="small" :disabled="loading" @click="dialog = false" />
+      </v-card-title>
+      <v-divider />
+
+      <v-card-text class="pa-5">
+        <v-form ref="formRef" @submit.prevent="save">
+          <v-text-field
+            v-model="form.nome"
+            label="Nome completo *"
+            prepend-inner-icon="mdi-account-outline"
+            :rules="[(v: string) => !!v || 'Nome é obrigatório']"
+            class="mb-3"
+            autofocus
+          />
+          <v-text-field
+            v-model="form.telefone"
+            label="Telefone"
+            prepend-inner-icon="mdi-phone-outline"
+            class="mb-3"
+          />
+          <v-text-field
+            v-model="form.endereco"
+            label="Endereço"
+            prepend-inner-icon="mdi-home-outline"
+            class="mb-3"
+          />
+          <v-text-field
+            v-model="form.bairro"
+            label="Bairro"
+            prepend-inner-icon="mdi-map-marker-outline"
+          />
+        </v-form>
+      </v-card-text>
+
+      <v-divider />
+      <v-card-actions class="pa-4" style="gap: 8px">
+        <v-btn variant="flat" color="error" @click="dialog = false" class="flex-grow-1 text-none" rounded="lg">
+          Cancelar
+        </v-btn>
+        <v-btn
+          color="success"
+          variant="flat"
+          :loading="loading"
+          @click="save"
+          class="flex-grow-1 text-none font-weight-bold"
+          rounded="lg"
+        >
+          {{ isEditing ? 'Salvar' : 'Cadastrar' }}
+        </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
+</template>
+
+<script lang="ts" setup>
+import { ref, computed, watch } from 'vue'
+import { pessoasApi, type Pessoa } from '@/api/pessoas.api'
+
+const props = defineProps<{
+  modelValue: boolean
+  pessoa?: Pessoa | null
+}>()
+
+const emit = defineEmits<{
+  (e: 'update:modelValue', v: boolean): void
+  (e: 'saved'): void
+}>()
+
+const dialog = computed({
+  get: () => props.modelValue,
+  set: (v) => emit('update:modelValue', v),
+})
+
+const formRef = ref()
+const loading = ref(false)
+const isEditing = computed(() => !!props.pessoa)
+
+const form = ref({ nome: '', telefone: '', endereco: '', bairro: '' })
+
+watch(
+  () => props.modelValue,
+  (open) => {
+    if (open) {
+      form.value = {
+        nome: props.pessoa?.nome ?? '',
+        telefone: props.pessoa?.telefone ?? '',
+        endereco: props.pessoa?.endereco ?? '',
+        bairro: props.pessoa?.bairro ?? '',
+      }
+    }
+  },
+)
+
+async function save() {
+  const { valid } = await formRef.value.validate()
+  if (!valid) return
+
+  loading.value = true
+  try {
+    const data = {
+      nome: form.value.nome,
+      telefone: form.value.telefone || undefined,
+      endereco: form.value.endereco || undefined,
+      bairro: form.value.bairro || undefined,
+    }
+    if (isEditing.value) {
+      await pessoasApi.update(props.pessoa!.id, data)
+    } else {
+      await pessoasApi.create(data)
+    }
+    emit('saved')
+    dialog.value = false
+  } finally {
+    loading.value = false
+  }
+}
+</script>
+
+<style scoped>
+.pessoa-card {
+  border: 1.5px solid #305039 !important;
+}
+</style>
