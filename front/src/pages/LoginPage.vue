@@ -16,7 +16,7 @@
         <v-text-field
           v-model="form.email"
           label="Login"
-          type="email"
+          type="text"
           prepend-inner-icon="mdi-email-outline"
           :rules="emailRules"
           class="mb-4"
