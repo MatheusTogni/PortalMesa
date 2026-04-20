@@ -15,7 +15,7 @@
       <v-form ref="formRef" @submit.prevent="handleLogin">
         <v-text-field
           v-model="form.email"
-          label="E-mail"
+          label="Login"
           type="email"
           prepend-inner-icon="mdi-email-outline"
           :rules="emailRules"

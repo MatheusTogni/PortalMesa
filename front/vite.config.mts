@@ -39,8 +39,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico', 'icons/*.png'],
       manifest: {
-        name: 'Redime',
-        short_name: 'Redime',
+        name: 'Roupas Redime',
+        short_name: 'Roupas Redime',
         description: 'Sistema de gestão de doações de roupas',
         theme_color: '#305039',
         background_color: '#1e2a23',
