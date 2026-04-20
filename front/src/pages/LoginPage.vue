@@ -80,7 +80,7 @@ const errorMsg = ref('')
 const form = ref({ email: '', senha: '' })
 
 const emailRules = [
-  (v: string) => !!v || 'E-mail é obrigatório',
+  (v: string) => !!v || 'Login é obrigatório',
 ]
 const senhaRules = [
   (v: string) => !!v || 'Senha é obrigatória',
