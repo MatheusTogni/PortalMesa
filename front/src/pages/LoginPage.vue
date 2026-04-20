@@ -81,7 +81,6 @@ const form = ref({ email: '', senha: '' })
 
 const emailRules = [
   (v: string) => !!v || 'E-mail é obrigatório',
-  (v: string) => /.+@.+\..+/.test(v) || 'E-mail inválido',
 ]
 const senhaRules = [
   (v: string) => !!v || 'Senha é obrigatória',
