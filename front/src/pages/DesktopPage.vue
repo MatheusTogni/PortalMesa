@@ -475,7 +475,7 @@ onMounted(loadData)
 }
 
 .action-desc {
-  font-size: 11px;
+  font-size: 14px;
   color: rgba(255, 255, 255, 0.35);
 }
 
