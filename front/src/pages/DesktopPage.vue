@@ -57,16 +57,16 @@
         <div class="action-grid">
           <div class="action-card" @click="openMov('entrada')">
             <div class="action-icon-bg" style="background: rgba(76,175,125,0.2)">
-              <v-icon size="28" color="#4CAF7D">mdi-arrow-down-circle</v-icon>
+              <v-icon color="#4CAF7D">mdi-arrow-down-circle</v-icon>
             </div>
-            <div class="text-subtitle-2 font-weight-bold mt-3">Entrada</div>
+            <div class="text-body-2 font-weight-bold mt-3">Entrada</div>
             <div class="text-caption text-medium-emphasis mt-1">Registrar entrada de roupas</div>
           </div>
           <div class="action-card" @click="openMov('saida')">
             <div class="action-icon-bg" style="background: rgba(255,152,0,0.18)">
-              <v-icon size="28" color="#FF9800">mdi-arrow-up-circle</v-icon>
+              <v-icon color="#FF9800">mdi-arrow-up-circle</v-icon>
             </div>
-            <div class="text-subtitle-2 font-weight-bold mt-3">Saída</div>
+            <div class="text-body-2 font-weight-bold mt-3">Saída</div>
             <div class="text-caption text-medium-emphasis mt-1">Registrar saída de roupas</div>
           </div>
         </div>
@@ -76,16 +76,16 @@
         <div class="action-grid">
           <div class="action-card" @click="pessoaFormOpen = true">
             <div class="action-icon-bg" style="background: rgba(76,175,125,0.2)">
-              <v-icon size="28" color="#4CAF7D">mdi-account-plus</v-icon>
+              <v-icon color="#4CAF7D">mdi-account-plus</v-icon>
             </div>
-            <div class="text-subtitle-2 font-weight-bold mt-3">Cadastrar</div>
+            <div class="text-body-2 font-weight-bold mt-3">Cadastrar</div>
             <div class="text-caption text-medium-emphasis mt-1">Adicionar nova pessoa</div>
           </div>
           <div class="action-card" @click="pessoasListOpen = true">
             <div class="action-icon-bg" style="background: rgba(76,175,125,0.2)">
-              <v-icon size="28" color="#4CAF7D">mdi-account-group</v-icon>
+              <v-icon color="#4CAF7D">mdi-account-group</v-icon>
             </div>
-            <div class="text-subtitle-2 font-weight-bold mt-3">Ver Lista</div>
+            <div class="text-body-2 font-weight-bold mt-3">Ver Lista</div>
             <div class="text-caption text-medium-emphasis mt-1">Pessoas cadastradas</div>
           </div>
         </div>
@@ -163,12 +163,12 @@
     <!-- People List Dialog -->
     <v-dialog v-model="pessoasListOpen" max-width="580" scrollable>
       <v-card rounded="xl" style="background-color: #2E3539; border: 2px solid #305039; max-height: 80vh">
-        <v-card-title class="pa-4 pb-3" style="display: flex; align-items: center; justify-content: space-between">
+        <v-card-title class="px-6 py-4" style="display: flex; align-items: center; justify-content: space-between">
           <span class="text-subtitle-1 font-weight-bold">Pessoas Cadastradas</span>
           <v-btn icon="mdi-close" variant="text" size="large" @click="pessoasListOpen = false" style="margin-right: -8px" />
         </v-card-title>
         <v-divider />
-        <div class="pa-4 pb-2">
+        <div class="px-6 py-4">
           <v-text-field
             v-model="pessoaSearch"
             placeholder="Buscar por nome..."
@@ -183,7 +183,7 @@
             @click:clear="onPessoaClear"
           />
         </div>
-        <v-card-text class="pa-4 pt-2" style="overflow-y: auto">
+        <v-card-text class="px-6 pt-0 pb-6" style="overflow-y: auto">
           <div v-if="loadingPessoas" class="d-flex justify-center py-8">
             <v-progress-circular indeterminate color="primary" size="40" />
           </div>
@@ -460,12 +460,13 @@ onMounted(loadData)
   background-color: #3A4147;
   border: 2px solid #305039;
   border-radius: 16px;
-  padding: 20px 18px;
+  padding: 24px 18px;
   cursor: pointer;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
+  text-align: center;
 }
 
 .action-card:hover {
@@ -474,8 +475,8 @@ onMounted(loadData)
 }
 
 .action-icon-bg {
-  width: 54px;
-  height: 54px;
+  width: 48px;
+  height: 48px;
   border-radius: 14px;
   display: flex;
   align-items: center;

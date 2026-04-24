@@ -1,6 +1,6 @@
 <template>
   <v-dialog v-model="dialog" max-width="480" :persistent="loading">
-    <v-card rounded="xl">
+    <v-card rounded="xl" style="background-color: #2E3539; border: 2px solid #305039">
       <v-card-title class="pa-4 pb-3" style="display: flex; align-items: center; justify-content: space-between">
         <span class="text-subtitle-1 font-weight-bold">{{ form.tipo === 'entrada' ? 'Nova Entrada' : 'Nova Saída' }}</span>
         <v-btn icon="mdi-close" variant="text" size="large" :disabled="loading" @click="dialog = false" style="margin-right: -8px" />
