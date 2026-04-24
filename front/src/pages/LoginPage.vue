@@ -1,13 +1,12 @@
 <template>
-  <div class="login-wrapper d-flex align-center justify-center fill-height">
+  <div class="login-wrapper">
     <div style="width: 100%; max-width: 400px">
 
       <!-- Logo fora do card -->
       <div class="text-center mb-6">
         <div class="logo-circle mx-auto mb-4">
-          <v-icon size="52" color="white">mdi-hand-heart</v-icon>
+          <img src="/logo.jpeg" alt="Redime" class="logo-img" />
         </div>
-        <h1 class="text-h4 font-weight-bold text-white">Redime</h1>
         <p class="text-body-2 mt-1" style="color: rgba(255,255,255,0.6)">Sistema de Doação de Roupas</p>
       </div>
 
@@ -106,20 +105,28 @@ async function handleLogin() {
 
 <style scoped>
 .login-wrapper {
-  min-height: 100vh;
-  width: 100%;
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background-color: #2E3539;
   padding: 40px 24px;
+  overflow-y: auto;
 }
 
 .logo-circle {
   width: 96px;
   height: 96px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #305039, #4B5459);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  border-radius: 24px;
+  overflow: hidden;
   box-shadow: 0 12px 32px rgba(48, 80, 57, 0.55);
+}
+
+.logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 </style>
