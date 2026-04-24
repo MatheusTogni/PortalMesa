@@ -2,7 +2,7 @@
   <v-dialog v-model="dialog" max-width="480" :persistent="loading">
     <v-card rounded="xl">
       <v-card-title class="pa-4 pb-3" style="display: flex; align-items: center; justify-content: space-between">
-        <span class="text-subtitle-1 font-weight-bold">Nova Movimentação</span>
+        <span class="text-subtitle-1 font-weight-bold">{{ form.tipo === 'entrada' ? 'Nova Entrada' : 'Nova Saída' }}</span>
         <v-btn icon="mdi-close" variant="text" size="large" :disabled="loading" @click="dialog = false" style="margin-right: -8px" />
       </v-card-title>
       <v-divider />
@@ -33,32 +33,6 @@
           <div v-else-if="selectedPessoaId && !loadingUltimaMov" class="mb-3 px-1">
             <span class="text-caption text-medium-emphasis">Sem movimentações anteriores</span>
           </div>
-
-          <p class="text-body-2 text-medium-emphasis mb-2">Tipo *</p>
-          <v-row dense class="mb-3" style="gap: 12px">
-            <v-btn
-              :variant="form.tipo === 'entrada' ? 'flat' : 'outlined'"
-              color="success"
-              class="flex-grow-1 text-none"
-              rounded="lg"
-              height="42"
-              @click="form.tipo = 'entrada'"
-            >
-              <v-icon start>mdi-arrow-down-circle</v-icon>
-              Entrada
-            </v-btn>
-            <v-btn
-              :variant="form.tipo === 'saida' ? 'flat' : 'outlined'"
-              color="warning"
-              class="flex-grow-1 text-none"
-              rounded="lg"
-              height="42"
-              @click="form.tipo = 'saida'"
-            >
-              <v-icon start>mdi-arrow-up-circle</v-icon>
-              Saída
-            </v-btn>
-          </v-row>
 
           <p class="text-body-2 text-medium-emphasis mb-2">Quantidades</p>
           <v-row dense class="mb-3">

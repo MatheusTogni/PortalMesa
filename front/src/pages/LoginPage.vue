@@ -1,5 +1,5 @@
 <template>
-  <div class="login-wrapper d-flex align-center justify-center">
+  <div class="login-wrapper d-flex align-center justify-center fill-height">
     <div style="width: 100%; max-width: 400px">
 
       <!-- Logo fora do card -->
@@ -95,7 +95,7 @@ async function handleLogin() {
   errorMsg.value = ''
   try {
     await auth.login(form.value.email, form.value.senha)
-    router.push('/inicio')
+    router.push('/roupas')
   } catch (e: any) {
     errorMsg.value = e.response?.data?.message || 'Credenciais inválidas'
   } finally {
@@ -107,6 +107,7 @@ async function handleLogin() {
 <style scoped>
 .login-wrapper {
   min-height: 100vh;
+  width: 100%;
   background-color: #2E3539;
   padding: 40px 24px;
 }

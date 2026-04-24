@@ -1,8 +1,9 @@
 <template>
   <v-app theme="dark">
-    <!-- App Bar -->
+
+    <!-- App Bar (mobile ou detalhe no desktop) -->
     <v-app-bar
-      v-if="auth.isAuthenticated"
+      v-if="auth.isAuthenticated && (!lgAndUp || isDetailPage)"
       color="primary"
       flat
       density="comfortable"
@@ -33,21 +34,18 @@
 
     <!-- Main -->
     <v-main>
-      <router-view />
+      <DesktopPage v-if="auth.isAuthenticated && lgAndUp && !isDetailPage" />
+      <router-view v-else />
     </v-main>
 
-    <!-- Bottom Navigation -->
+    <!-- Bottom Navigation (mobile only) -->
     <v-bottom-navigation
-      v-if="auth.isAuthenticated && !isSubPage"
+      v-if="auth.isAuthenticated && !isSubPage && !lgAndUp"
       v-model="activeTab"
       color="primary"
       grow
       elevation="8"
     >
-      <v-btn value="inicio" @click="router.push('/inicio')">
-        <v-icon>mdi-home</v-icon>
-        <span>Início</span>
-      </v-btn>
       <v-btn value="roupas" @click="router.push('/roupas')">
         <v-icon>mdi-hanger</v-icon>
         <span>Roupas</span>
@@ -75,14 +73,19 @@
         <v-btn icon="mdi-close" size="small" variant="text" @click="snackbar.show = false" />
       </template>
     </v-snackbar>
+
   </v-app>
 </template>
 
 <script lang="ts" setup>
 import { ref, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useDisplay } from 'vuetify'
 import { useAuthStore } from '@/stores/auth.store'
 import { useSnackbarStore } from '@/stores/snackbar.store'
+import DesktopPage from '@/pages/DesktopPage.vue'
+
+const { lgAndUp } = useDisplay()
 
 const auth = useAuthStore()
 const snackbar = useSnackbarStore()
@@ -97,14 +100,13 @@ const isSubPage = computed(
   () => isDetailPage.value || route.path === '/pessoas-lista',
 )
 
-const activeTab = ref('inicio')
+const activeTab = ref('roupas')
 watch(
   () => route.path,
   (path) => {
-    if (path.startsWith('/roupas')) activeTab.value = 'roupas'
-    else if (path.startsWith('/pessoas')) activeTab.value = 'pessoas'
+    if (path.startsWith('/pessoas')) activeTab.value = 'pessoas'
     else if (path === '/relatorios') activeTab.value = 'relatorios'
-    else activeTab.value = 'inicio'
+    else activeTab.value = 'roupas'
   },
   { immediate: true },
 )
