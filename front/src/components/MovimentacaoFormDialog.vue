@@ -135,6 +135,7 @@ import { pessoasApi } from '@/api/pessoas.api'
 const props = defineProps({
   modelValue: Boolean,
   pessoaId: String,
+  tipoInicial: { type: String, default: 'entrada' },
 })
 
 const emit = defineEmits(['update:modelValue', 'saved'])
@@ -182,7 +183,7 @@ watch(
   async (open) => {
     if (open) {
       form.value = {
-        tipo: 'entrada',
+        tipo: props.tipoInicial,
         qtd_roupas: 0,
         qtd_calcados: 0,
         qtd_acessorios: 0,

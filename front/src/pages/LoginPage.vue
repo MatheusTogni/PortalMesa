@@ -95,7 +95,7 @@ async function handleLogin() {
   errorMsg.value = ''
   try {
     await auth.login(form.value.email, form.value.senha)
-    router.push('/dashboard')
+    router.push('/inicio')
   } catch (e: any) {
     errorMsg.value = e.response?.data?.message || 'Credenciais inválidas'
   } finally {

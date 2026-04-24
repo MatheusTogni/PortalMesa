@@ -44,13 +44,21 @@
       grow
       elevation="8"
     >
-      <v-btn value="dashboard" @click="router.push('/dashboard')">
+      <v-btn value="inicio" @click="router.push('/inicio')">
         <v-icon>mdi-home</v-icon>
         <span>Início</span>
       </v-btn>
       <v-btn value="roupas" @click="router.push('/roupas')">
         <v-icon>mdi-hanger</v-icon>
         <span>Roupas</span>
+      </v-btn>
+      <v-btn value="pessoas" @click="router.push('/pessoas')">
+        <v-icon>mdi-account-group</v-icon>
+        <span>Pessoas</span>
+      </v-btn>
+      <v-btn value="relatorios" @click="router.push('/relatorios')">
+        <v-icon>mdi-chart-bar</v-icon>
+        <span>Relatórios</span>
       </v-btn>
     </v-bottom-navigation>
 
@@ -86,14 +94,17 @@ const isDetailPage = computed(
 )
 
 const isSubPage = computed(
-  () => isDetailPage.value || route.path === '/pessoas',
+  () => isDetailPage.value || route.path === '/pessoas-lista',
 )
 
-const activeTab = ref('dashboard')
+const activeTab = ref('inicio')
 watch(
   () => route.path,
   (path) => {
-    activeTab.value = path.startsWith('/roupas') ? 'roupas' : 'dashboard'
+    if (path.startsWith('/roupas')) activeTab.value = 'roupas'
+    else if (path.startsWith('/pessoas')) activeTab.value = 'pessoas'
+    else if (path === '/relatorios') activeTab.value = 'relatorios'
+    else activeTab.value = 'inicio'
   },
   { immediate: true },
 )

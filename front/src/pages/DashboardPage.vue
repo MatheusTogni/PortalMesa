@@ -4,7 +4,7 @@
     <!-- 4 Cards 2x2 -->
     <v-row dense class="mb-4">
       <v-col cols="6">
-        <v-card rounded="xl" class="stat-card" @click="router.push('/pessoas')">
+        <v-card rounded="xl" class="stat-card">
           <v-card-text class="pa-5 d-flex flex-column align-center text-center">
             <div class="icon-wrap icon-primary mb-3">
               <v-icon size="20" color="primary">mdi-account-group</v-icon>
