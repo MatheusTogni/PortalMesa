@@ -59,15 +59,15 @@
             <div class="action-icon-bg" style="background: rgba(76,175,125,0.2)">
               <v-icon color="#4CAF7D">mdi-arrow-down-circle</v-icon>
             </div>
-            <div class="text-body-2 font-weight-bold mt-3">Entrada</div>
-            <div class="text-caption text-medium-emphasis mt-1">Registrar entrada de roupas</div>
+            <div class="text-body-1 font-weight-bold mt-3">Entrada</div>
+            <div class="action-desc mt-1">Registrar entrada de roupas</div>
           </div>
           <div class="action-card" @click="openMov('saida')">
             <div class="action-icon-bg" style="background: rgba(255,152,0,0.18)">
               <v-icon color="#FF9800">mdi-arrow-up-circle</v-icon>
             </div>
-            <div class="text-body-2 font-weight-bold mt-3">Saída</div>
-            <div class="text-caption text-medium-emphasis mt-1">Registrar saída de roupas</div>
+            <div class="text-body-1 font-weight-bold mt-3">Saída</div>
+            <div class="action-desc mt-1">Registrar saída de roupas</div>
           </div>
         </div>
 
@@ -78,15 +78,15 @@
             <div class="action-icon-bg" style="background: rgba(76,175,125,0.2)">
               <v-icon color="#4CAF7D">mdi-account-plus</v-icon>
             </div>
-            <div class="text-body-2 font-weight-bold mt-3">Cadastrar</div>
-            <div class="text-caption text-medium-emphasis mt-1">Adicionar nova pessoa</div>
+            <div class="text-body-1 font-weight-bold mt-3">Cadastrar</div>
+            <div class="action-desc mt-1">Adicionar nova pessoa</div>
           </div>
           <div class="action-card" @click="pessoasListOpen = true">
             <div class="action-icon-bg" style="background: rgba(76,175,125,0.2)">
               <v-icon color="#4CAF7D">mdi-account-group</v-icon>
             </div>
-            <div class="text-body-2 font-weight-bold mt-3">Ver Lista</div>
-            <div class="text-caption text-medium-emphasis mt-1">Pessoas cadastradas</div>
+            <div class="text-body-1 font-weight-bold mt-3">Ver Lista</div>
+            <div class="action-desc mt-1">Pessoas cadastradas</div>
           </div>
         </div>
 
@@ -472,6 +472,11 @@ onMounted(loadData)
 .action-card:hover {
   transform: translateY(-3px);
   box-shadow: 0 10px 28px rgba(48, 80, 57, 0.35);
+}
+
+.action-desc {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.35);
 }
 
 .action-icon-bg {
