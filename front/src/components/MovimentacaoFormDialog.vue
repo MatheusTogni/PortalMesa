@@ -1,5 +1,12 @@
 <template>
   <v-dialog v-model="dialog" max-width="480" :persistent="loading">
+    <PessoaFormDialog
+      v-model="pessoaFormOpen"
+      :pessoa="null"
+      :nome-inicial="pessoaSearchQuery"
+      @saved="onPessoaCriada"
+    />
+
     <v-card rounded="xl" style="background-color: #2E3539; border: 2px solid #305039">
       <v-card-title class="pa-4 pb-3" style="display: flex; align-items: center; justify-content: space-between">
         <span class="text-subtitle-1 font-weight-bold">{{ form.tipo === 'entrada' ? 'Nova Entrada' : 'Nova Saída' }}</span>
@@ -18,11 +25,28 @@
             item-value="id"
             label="Pessoa *"
             :loading="loadingPessoas"
-            no-data-text="Nenhuma pessoa encontrada"
             :rules="[(v) => !!v || 'Selecione uma pessoa']"
             class="mb-1"
             @update:model-value="onPessoaSelected"
-          />
+            @update:search="pessoaSearchQuery = $event"
+          >
+            <template #no-data>
+              <div class="pa-3 text-center">
+                <p class="text-body-2 text-medium-emphasis mb-2">Nenhuma pessoa encontrada</p>
+                <v-btn
+                  color="success"
+                  variant="tonal"
+                  size="small"
+                  rounded="lg"
+                  prepend-icon="mdi-account-plus"
+                  class="text-none"
+                  @click="pessoaFormOpen = true"
+                >
+                  Cadastrar nova pessoa
+                </v-btn>
+              </div>
+            </template>
+          </v-autocomplete>
 
           <div v-if="ultimaMov" class="mb-3 px-1">
             <span class="text-caption" :style="{ color: ultimaMov.tipo === 'entrada' ? '#4CAF7D' : '#FF5252' }">
@@ -105,6 +129,7 @@
 import { ref, computed, watch } from 'vue'
 import { roupasApi } from '@/api/roupas.api'
 import { pessoasApi } from '@/api/pessoas.api'
+import PessoaFormDialog from '@/components/PessoaFormDialog.vue'
 
 const props = defineProps({
   modelValue: Boolean,
@@ -126,6 +151,8 @@ const loadingUltimaMov = ref(false)
 const pessoas = ref([])
 const selectedPessoaId = ref(null)
 const ultimaMov = ref(null)
+const pessoaFormOpen = ref(false)
+const pessoaSearchQuery = ref('')
 
 function formatDate(dateStr) {
   return new Date(dateStr).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })
@@ -179,6 +206,15 @@ watch(
     }
   },
 )
+
+async function onPessoaCriada(pessoa) {
+  const { data } = await pessoasApi.list()
+  pessoas.value = data
+  if (pessoa?.id) {
+    selectedPessoaId.value = pessoa.id
+    onPessoaSelected(pessoa.id)
+  }
+}
 
 async function save() {
   const { valid } = await formRef.value.validate()

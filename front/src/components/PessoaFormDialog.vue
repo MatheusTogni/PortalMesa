@@ -64,11 +64,12 @@ import { pessoasApi, type Pessoa } from '@/api/pessoas.api'
 const props = defineProps<{
   modelValue: boolean
   pessoa?: Pessoa | null
+  nomeInicial?: string
 }>()
 
 const emit = defineEmits<{
   (e: 'update:modelValue', v: boolean): void
-  (e: 'saved'): void
+  (e: 'saved', pessoa?: Pessoa): void
 }>()
 
 const dialog = computed({
@@ -87,7 +88,7 @@ watch(
   (open) => {
     if (open) {
       form.value = {
-        nome: props.pessoa?.nome ?? '',
+        nome: props.pessoa?.nome ?? props.nomeInicial ?? '',
         telefone: props.pessoa?.telefone ?? '',
         endereco: props.pessoa?.endereco ?? '',
         bairro: props.pessoa?.bairro ?? '',
@@ -110,10 +111,11 @@ async function save() {
     }
     if (isEditing.value) {
       await pessoasApi.update(props.pessoa!.id, data)
+      emit('saved')
     } else {
-      await pessoasApi.create(data)
+      const { data: criada } = await pessoasApi.create(data)
+      emit('saved', criada)
     }
-    emit('saved')
     dialog.value = false
   } finally {
     loading.value = false
