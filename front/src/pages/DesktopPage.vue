@@ -5,12 +5,9 @@
     <header class="desktop-header">
       <div class="d-flex align-center" style="gap: 14px">
         <div class="logo-circle">
-          <v-icon size="26" color="white">mdi-hand-heart</v-icon>
+          <img src="/logo.jpeg" alt="Redime" class="logo-img" />
         </div>
-        <div>
-          <div class="text-h6 font-weight-bold text-white" style="line-height: 1.2">Redime</div>
-          <div style="font-size: 11px; color: rgba(255,255,255,0.45)">Sistema de Doação de Roupas</div>
-        </div>
+        <div class="text-h6 font-weight-bold text-white">Sistema de Doação de Roupas</div>
       </div>
       <v-btn variant="tonal" color="white" @click="handleLogout" prepend-icon="mdi-logout" class="text-none" rounded="lg">
         Sair
@@ -354,12 +351,17 @@ onMounted(loadData)
 .logo-circle {
   width: 44px;
   height: 44px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #305039, #4B5459);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  border-radius: 12px;
+  overflow: hidden;
+  flex-shrink: 0;
   box-shadow: 0 4px 14px rgba(48, 80, 57, 0.5);
+}
+
+.logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .desktop-body {
