@@ -40,14 +40,14 @@
             <div class="action-icon-bg" style="background: rgba(76,175,125,0.2)">
               <v-icon color="#4CAF7D">mdi-arrow-down-circle</v-icon>
             </div>
-            <div class="text-body-1 font-weight-bold mt-3">Entrada</div>
+            <div class="text-body-2 font-weight-bold mt-2">Entrada</div>
             <div class="action-desc mt-1">Registrar entrada de roupas</div>
           </div>
           <div class="action-card" @click="openMov('saida')">
             <div class="action-icon-bg" style="background: rgba(255,152,0,0.18)">
               <v-icon color="#FF9800">mdi-arrow-up-circle</v-icon>
             </div>
-            <div class="text-body-1 font-weight-bold mt-3">Saída</div>
+            <div class="text-body-2 font-weight-bold mt-2">Saída</div>
             <div class="action-desc mt-1">Registrar saída de roupas</div>
           </div>
         </div>
@@ -59,14 +59,14 @@
             <div class="action-icon-bg" style="background: rgba(76,175,125,0.2)">
               <v-icon color="#4CAF7D">mdi-account-plus</v-icon>
             </div>
-            <div class="text-body-1 font-weight-bold mt-3">Cadastrar</div>
+            <div class="text-body-2 font-weight-bold mt-2">Cadastrar</div>
             <div class="action-desc mt-1">Adicionar nova pessoa</div>
           </div>
           <div class="action-card" @click="pessoasListOpen = true">
             <div class="action-icon-bg" style="background: rgba(76,175,125,0.2)">
               <v-icon color="#4CAF7D">mdi-account-group</v-icon>
             </div>
-            <div class="text-body-1 font-weight-bold mt-3">Ver Lista</div>
+            <div class="text-body-2 font-weight-bold mt-2">Ver Lista</div>
             <div class="action-desc mt-1">Pessoas cadastradas</div>
           </div>
         </div>
@@ -472,7 +472,7 @@ function handleLogout() {
   background-color: #3A4147;
   border: 2px solid #305039;
   border-radius: 16px;
-  padding: 22px 16px;
+  padding: 14px 12px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -486,13 +486,13 @@ function handleLogout() {
 }
 
 .stat-icon {
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 10px;
+  margin-bottom: 7px;
 }
 
 .icon-primary { background: rgba(48, 80, 57, 0.35); }
@@ -500,11 +500,11 @@ function handleLogout() {
 .icon-warning { background: rgba(255, 179, 0, 0.18); }
 
 .stat-number {
-  font-size: 34px;
+  font-size: 28px;
   font-weight: 700;
   color: white;
   line-height: 1;
-  margin-bottom: 5px;
+  margin-bottom: 4px;
 }
 
 .stat-label {
@@ -534,7 +534,7 @@ function handleLogout() {
   background-color: #3A4147;
   border: 2px solid #305039;
   border-radius: 16px;
-  padding: 24px 18px;
+  padding: 16px 14px;
   cursor: pointer;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
   display: flex;
@@ -554,9 +554,9 @@ function handleLogout() {
 }
 
 .action-icon-bg {
-  width: 48px;
-  height: 48px;
-  border-radius: 14px;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
