@@ -40,15 +40,19 @@
             <div class="action-icon-bg" style="background: rgba(76,175,125,0.2)">
               <v-icon color="#4CAF7D">mdi-arrow-down-circle</v-icon>
             </div>
-            <div class="text-body-2 font-weight-bold mt-2">Entrada</div>
-            <div class="action-desc mt-1">Registrar entrada de roupas</div>
+            <div>
+              <div class="text-body-2 font-weight-bold">Entrada</div>
+              <div class="action-desc">Registrar entrada de roupas</div>
+            </div>
           </div>
           <div class="action-card" @click="openMov('saida')">
             <div class="action-icon-bg" style="background: rgba(255,152,0,0.18)">
               <v-icon color="#FF9800">mdi-arrow-up-circle</v-icon>
             </div>
-            <div class="text-body-2 font-weight-bold mt-2">Saída</div>
-            <div class="action-desc mt-1">Registrar saída de roupas</div>
+            <div>
+              <div class="text-body-2 font-weight-bold">Saída</div>
+              <div class="action-desc">Registrar saída de roupas</div>
+            </div>
           </div>
         </div>
 
@@ -59,15 +63,19 @@
             <div class="action-icon-bg" style="background: rgba(76,175,125,0.2)">
               <v-icon color="#4CAF7D">mdi-account-plus</v-icon>
             </div>
-            <div class="text-body-2 font-weight-bold mt-2">Cadastrar</div>
-            <div class="action-desc mt-1">Adicionar nova pessoa</div>
+            <div>
+              <div class="text-body-2 font-weight-bold">Cadastrar</div>
+              <div class="action-desc">Adicionar nova pessoa</div>
+            </div>
           </div>
           <div class="action-card" @click="pessoasListOpen = true">
             <div class="action-icon-bg" style="background: rgba(76,175,125,0.2)">
               <v-icon color="#4CAF7D">mdi-account-group</v-icon>
             </div>
-            <div class="text-body-2 font-weight-bold mt-2">Ver Lista</div>
-            <div class="action-desc mt-1">Pessoas cadastradas</div>
+            <div>
+              <div class="text-body-2 font-weight-bold">Ver Lista</div>
+              <div class="action-desc">Pessoas cadastradas</div>
+            </div>
           </div>
         </div>
 
@@ -83,7 +91,7 @@
               :key="f.value"
               class="filter-chip"
               :class="{ active: dateFilter === f.value }"
-              @click="dateFilter = f.value; visibleCount = 10"
+              @click="dateFilter = f.value; visibleCount = 5"
             >{{ f.label }}</button>
           </div>
         </div>
@@ -97,53 +105,55 @@
           <p class="text-body-2 text-medium-emphasis">Nenhuma movimentação no período</p>
         </div>
 
-        <div v-else class="movements-list">
-          <div
-            v-for="(mov, i) in pagedMovements"
-            :key="mov.id"
-            class="mov-row rounded-xl fade-in"
-            :class="{ 'mb-3': i < pagedMovements.length - 1 }"
-            :style="{
-              border: mov.tipo === 'entrada' ? '1.5px solid rgba(76,175,125,0.4)' : '1.5px solid rgba(255,82,82,0.4)',
-              background: mov.tipo === 'entrada' ? 'rgba(48,80,57,0.3)' : 'rgba(120,20,20,0.3)',
-              animationDelay: `${i * 35}ms`
-            }"
-            @click="router.push(`/pessoas/${mov.pessoa_id}`)"
-          >
-            <div style="display: flex; align-items: center; gap: 10px; padding: 12px 12px 8px; flex-wrap: nowrap">
-              <v-chip
-                size="x-small"
-                rounded="lg"
-                :color="mov.tipo === 'entrada' ? 'success' : 'error'"
-                variant="flat"
-                style="flex-shrink: 0; font-weight: 700; letter-spacing: 0.02em"
-              >
-                {{ mov.tipo === 'entrada' ? 'Entrada' : 'Saída' }}
-              </v-chip>
-              <span class="text-body-2 font-weight-bold text-white text-truncate" style="flex: 1; min-width: 0">
-                {{ mov.pessoa_nome }}
-              </span>
-              <v-chip variant="tonal" size="x-small" rounded="lg" style="flex-shrink: 0; white-space: nowrap; background-color: #EC6408;">
-                {{ formatDate(mov.data_movimentacao) }}
-              </v-chip>
-            </div>
-            <v-divider style="opacity: 0.15" />
-            <div class="d-flex align-center px-3 py-2" style="gap: 20px; flex-wrap: wrap">
-              <div v-if="mov.qtd_roupas > 0" class="breakdown-chip">
-                <v-icon size="10">mdi-hanger</v-icon> {{ mov.qtd_roupas }} Roupas
+        <div v-else class="movements-card">
+          <div class="movements-list">
+            <div
+              v-for="(mov, i) in pagedMovements"
+              :key="mov.id"
+              class="mov-row rounded-xl fade-in"
+              :class="{ 'mb-3': i < pagedMovements.length - 1 }"
+              :style="{
+                border: mov.tipo === 'entrada' ? '1.5px solid rgba(76,175,125,0.4)' : '1.5px solid rgba(255,82,82,0.4)',
+                background: mov.tipo === 'entrada' ? 'rgba(48,80,57,0.3)' : 'rgba(120,20,20,0.3)',
+                animationDelay: `${i * 35}ms`
+              }"
+              @click="router.push(`/pessoas/${mov.pessoa_id}`)"
+            >
+              <div style="display: flex; align-items: center; gap: 10px; padding: 12px 12px 8px; flex-wrap: nowrap">
+                <v-chip
+                  size="x-small"
+                  rounded="lg"
+                  :color="mov.tipo === 'entrada' ? 'success' : 'error'"
+                  variant="flat"
+                  style="flex-shrink: 0; font-weight: 700; letter-spacing: 0.02em"
+                >
+                  {{ mov.tipo === 'entrada' ? 'Entrada' : 'Saída' }}
+                </v-chip>
+                <span class="text-body-2 font-weight-bold text-white text-truncate" style="flex: 1; min-width: 0">
+                  {{ mov.pessoa_nome }}
+                </span>
+                <v-chip variant="tonal" size="x-small" rounded="lg" style="flex-shrink: 0; white-space: nowrap; background-color: #EC6408;">
+                  {{ formatDate(mov.data_movimentacao) }}
+                </v-chip>
               </div>
-              <div v-if="mov.qtd_calcados > 0" class="breakdown-chip">
-                <v-icon size="10">mdi-shoe-formal</v-icon> {{ mov.qtd_calcados }} Calçados
-              </div>
-              <div v-if="mov.qtd_acessorios > 0" class="breakdown-chip">
-                <v-icon size="10">mdi-star</v-icon> {{ mov.qtd_acessorios }} Acessórios
+              <v-divider style="opacity: 0.15" />
+              <div class="d-flex align-center px-3 py-2" style="gap: 20px; flex-wrap: wrap">
+                <div v-if="mov.qtd_roupas > 0" class="breakdown-chip">
+                  <v-icon size="10">mdi-hanger</v-icon> {{ mov.qtd_roupas }} Roupas
+                </div>
+                <div v-if="mov.qtd_calcados > 0" class="breakdown-chip">
+                  <v-icon size="10">mdi-shoe-formal</v-icon> {{ mov.qtd_calcados }} Calçados (Pares)
+                </div>
+                <div v-if="mov.qtd_acessorios > 0" class="breakdown-chip">
+                  <v-icon size="10">mdi-star</v-icon> {{ mov.qtd_acessorios }} Acessórios
+                </div>
               </div>
             </div>
           </div>
 
           <!-- Ver mais -->
-          <div v-if="filteredMovements.length > visibleCount" class="text-center mt-4">
-            <v-btn variant="tonal" color="primary" rounded="lg" class="text-none" @click="visibleCount += 10">
+          <div v-if="filteredMovements.length > visibleCount" class="text-center pt-3" style="border-top: 1px solid rgba(255,255,255,0.07)">
+            <v-btn variant="tonal" color="primary" rounded="lg" class="text-none" @click="visibleCount += 5">
               Ver mais ({{ filteredMovements.length - visibleCount }} restantes)
             </v-btn>
           </div>
@@ -261,7 +271,7 @@ const loading = ref(false)
 const movements = ref<Movimentacao[]>([])
 const totalPessoas = ref(0)
 const dateFilter = ref('all')
-const visibleCount = ref(10)
+const visibleCount = ref(5)
 
 const movFormOpen = ref(false)
 const tipoSelecionado = ref<'entrada' | 'saida'>('entrada')
@@ -526,21 +536,22 @@ function handleLogout() {
 .action-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-bottom: 32px;
+  gap: 8px;
+  margin-bottom: 20px;
 }
 
 .action-card {
   background-color: #3A4147;
   border: 2px solid #305039;
-  border-radius: 16px;
-  padding: 16px 14px;
+  border-radius: 14px;
+  padding: 10px 12px;
   cursor: pointer;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
-  text-align: center;
+  gap: 10px;
+  text-align: left;
 }
 
 .action-card:hover {
@@ -549,14 +560,15 @@ function handleLogout() {
 }
 
 .action-desc {
-  font-size: 13px;
+  font-size: 11px;
   color: rgba(255, 255, 255, 0.35);
 }
 
 .action-icon-bg {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -588,10 +600,22 @@ function handleLogout() {
 }
 
 /* Movements */
+.movements-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background-color: #3A4147;
+  border: 2px solid #305039;
+  border-radius: 16px;
+  overflow: hidden;
+  padding: 16px;
+}
+
 .movements-list {
   flex: 1;
   overflow-y: auto;
-  padding-right: 2px;
+  padding-right: 4px;
+  max-height: calc(100vh - 220px);
 }
 
 .empty-state {

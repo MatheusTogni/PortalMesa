@@ -88,7 +88,7 @@
             <v-col cols="12">
               <v-text-field
                 v-model.number="form.qtd_calcados"
-                label="Calçados"
+                label="Calçados (Pares)"
                 type="text"
                 inputmode="numeric"
                 pattern="[0-9]*"
@@ -154,7 +154,7 @@
             <span class="confirm-label">Itens</span>
             <div style="display: flex; flex-direction: column; gap: 4px; align-items: flex-end">
               <span v-if="form.qtd_roupas > 0" class="confirm-value">{{ form.qtd_roupas }} Roupas</span>
-              <span v-if="form.qtd_calcados > 0" class="confirm-value">{{ form.qtd_calcados }} Calçados</span>
+              <span v-if="form.qtd_calcados > 0" class="confirm-value">{{ form.qtd_calcados }} Calçados (Pares)</span>
               <span v-if="form.qtd_acessorios > 0" class="confirm-value">{{ form.qtd_acessorios }} Acessórios</span>
               <span v-if="totalItens === 0" class="text-caption text-medium-emphasis">Nenhum item</span>
             </div>

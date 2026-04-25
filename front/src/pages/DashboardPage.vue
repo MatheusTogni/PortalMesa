@@ -81,7 +81,7 @@
             <v-icon size="10">mdi-hanger</v-icon> {{ mov.qtd_roupas }} Roupas
           </div>
           <div v-if="mov.qtd_calcados > 0" class="breakdown-chip">
-            <v-icon size="10">mdi-shoe-formal</v-icon> {{ mov.qtd_calcados }} Calçados
+            <v-icon size="10">mdi-shoe-formal</v-icon> {{ mov.qtd_calcados }} Calçados (Pares)
           </div>
           <div v-if="mov.qtd_acessorios > 0" class="breakdown-chip">
             <v-icon size="10">mdi-star</v-icon> {{ mov.qtd_acessorios }} Acessórios
