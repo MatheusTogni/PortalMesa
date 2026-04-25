@@ -33,48 +33,49 @@
           </div>
         </div>
 
-        <!-- Roupas -->
-        <p class="section-title">Roupas</p>
-        <div class="action-grid">
-          <div class="action-card" @click="openMov('entrada')">
-            <div class="action-icon-bg" style="background: rgba(76,175,125,0.2)">
-              <v-icon color="#4CAF7D">mdi-arrow-down-circle</v-icon>
+        <!-- Roupas + Pessoas -->
+        <div class="actions-wrapper">
+          <p class="section-title">Roupas</p>
+          <div class="action-grid">
+            <div class="action-card" @click="openMov('entrada')">
+              <div class="action-icon-bg" style="background: rgba(76,175,125,0.2)">
+                <v-icon color="#4CAF7D">mdi-arrow-down-circle</v-icon>
+              </div>
+              <div>
+                <div class="text-body-2 font-weight-bold">Entrada</div>
+                <div class="action-desc">Registrar entrada de roupas</div>
+              </div>
             </div>
-            <div>
-              <div class="text-body-2 font-weight-bold">Entrada</div>
-              <div class="action-desc">Registrar entrada de roupas</div>
+            <div class="action-card" @click="openMov('saida')">
+              <div class="action-icon-bg" style="background: rgba(255,152,0,0.18)">
+                <v-icon color="#FF9800">mdi-arrow-up-circle</v-icon>
+              </div>
+              <div>
+                <div class="text-body-2 font-weight-bold">Saída</div>
+                <div class="action-desc">Registrar saída de roupas</div>
+              </div>
             </div>
           </div>
-          <div class="action-card" @click="openMov('saida')">
-            <div class="action-icon-bg" style="background: rgba(255,152,0,0.18)">
-              <v-icon color="#FF9800">mdi-arrow-up-circle</v-icon>
-            </div>
-            <div>
-              <div class="text-body-2 font-weight-bold">Saída</div>
-              <div class="action-desc">Registrar saída de roupas</div>
-            </div>
-          </div>
-        </div>
 
-        <!-- Pessoas -->
-        <p class="section-title">Pessoas</p>
-        <div class="action-grid">
-          <div class="action-card" @click="pessoaFormOpen = true">
-            <div class="action-icon-bg" style="background: rgba(76,175,125,0.2)">
-              <v-icon color="#4CAF7D">mdi-account-plus</v-icon>
+          <p class="section-title">Pessoas</p>
+          <div class="action-grid">
+            <div class="action-card" @click="pessoaFormOpen = true">
+              <div class="action-icon-bg" style="background: rgba(76,175,125,0.2)">
+                <v-icon color="#4CAF7D">mdi-account-plus</v-icon>
+              </div>
+              <div>
+                <div class="text-body-2 font-weight-bold">Cadastrar</div>
+                <div class="action-desc">Adicionar nova pessoa</div>
+              </div>
             </div>
-            <div>
-              <div class="text-body-2 font-weight-bold">Cadastrar</div>
-              <div class="action-desc">Adicionar nova pessoa</div>
-            </div>
-          </div>
-          <div class="action-card" @click="pessoasListOpen = true">
-            <div class="action-icon-bg" style="background: rgba(76,175,125,0.2)">
-              <v-icon color="#4CAF7D">mdi-account-group</v-icon>
-            </div>
-            <div>
-              <div class="text-body-2 font-weight-bold">Ver Lista</div>
-              <div class="action-desc">Pessoas cadastradas</div>
+            <div class="action-card" @click="pessoasListOpen = true">
+              <div class="action-icon-bg" style="background: rgba(76,175,125,0.2)">
+                <v-icon color="#4CAF7D">mdi-account-group</v-icon>
+              </div>
+              <div>
+                <div class="text-body-2 font-weight-bold">Ver Lista</div>
+                <div class="action-desc">Pessoas cadastradas</div>
+              </div>
             </div>
           </div>
         </div>
@@ -538,11 +539,20 @@ function handleLogout() {
 }
 
 /* Action cards */
+.actions-wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
 .action-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  grid-auto-rows: 1fr;
   gap: 8px;
-  margin-bottom: 20px;
+  flex: 1;
+  margin-bottom: 12px;
 }
 
 .action-card {
@@ -557,6 +567,8 @@ function handleLogout() {
   align-items: center;
   gap: 12px;
   text-align: left;
+  height: 100%;
+  box-sizing: border-box;
 }
 
 .action-card:hover {
