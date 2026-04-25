@@ -91,7 +91,7 @@
               :key="f.value"
               class="filter-chip"
               :class="{ active: dateFilter === f.value }"
-              @click="dateFilter = f.value; visibleCount = 4"
+              @click="dateFilter = f.value"
             >{{ f.label }}</button>
           </div>
         </div>
@@ -108,10 +108,10 @@
         <div v-else class="movements-card">
           <div class="movements-list">
             <div
-              v-for="(mov, i) in pagedMovements"
+              v-for="(mov, i) in filteredMovements"
               :key="mov.id"
               class="mov-row rounded-xl fade-in"
-              :class="{ 'mb-3': i < pagedMovements.length - 1 }"
+              :class="{ 'mb-3': i < filteredMovements.length - 1 }"
               :style="{
                 border: mov.tipo === 'entrada' ? '1.5px solid rgba(76,175,125,0.4)' : '1.5px solid rgba(255,82,82,0.4)',
                 background: mov.tipo === 'entrada' ? 'rgba(48,80,57,0.3)' : 'rgba(120,20,20,0.3)',
@@ -149,13 +149,6 @@
                 </div>
               </div>
             </div>
-          </div>
-
-          <!-- Ver mais -->
-          <div v-if="filteredMovements.length > visibleCount" class="text-center pt-3" style="border-top: 1px solid rgba(255,255,255,0.07)">
-            <v-btn variant="tonal" color="primary" rounded="lg" class="text-none" @click="visibleCount += 5">
-              Ver mais ({{ filteredMovements.length - visibleCount }} restantes)
-            </v-btn>
           </div>
         </div>
       </div>
@@ -271,7 +264,6 @@ const loading = ref(false)
 const movements = ref<Movimentacao[]>([])
 const totalPessoas = ref(0)
 const dateFilter = ref('all')
-const visibleCount = ref(4)
 
 const movFormOpen = ref(false)
 const tipoSelecionado = ref<'entrada' | 'saida'>('entrada')
@@ -301,10 +293,10 @@ const filteredMovements = computed(() => {
   const list = dateFilter.value === 'all'
     ? movements.value
     : movements.value.filter((m) => new Date(m.data_movimentacao) >= startOf(dateFilter.value === 'month' ? 'month' : 'week'))
-  return [...list].sort((a, b) => new Date(b.data_movimentacao).getTime() - new Date(a.data_movimentacao).getTime())
+  return [...list].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
 })
 
-const pagedMovements = computed(() => filteredMovements.value.slice(0, visibleCount.value))
+
 
 const stats = computed(() => ({
   entradas: filteredMovements.value
@@ -367,6 +359,7 @@ onMounted(() => {
 onUnmounted(() => {
   window.removeEventListener('keydown', onKeyDown)
 })
+
 
 async function loadData() {
   loading.value = true
