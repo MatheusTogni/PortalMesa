@@ -6,11 +6,12 @@ export interface Pessoa {
   telefone?: string
   endereco?: string
   bairro?: string
+  qtd_filhos?: number
   created_at: string
   updated_at?: string
 }
 
-export type CreatePessoaData = Pick<Pessoa, 'nome'> & Partial<Pick<Pessoa, 'telefone' | 'endereco' | 'bairro'>>
+export type CreatePessoaData = Pick<Pessoa, 'nome'> & Partial<Pick<Pessoa, 'telefone' | 'endereco' | 'bairro' | 'qtd_filhos'>>
 export type UpdatePessoaData = Partial<CreatePessoaData>
 
 export const pessoasApi = {

@@ -8,6 +8,14 @@
       <v-divider />
 
       <v-card-text class="pa-5">
+        <v-alert
+          v-if="duplicateError"
+          type="error"
+          variant="tonal"
+          rounded="lg"
+          density="compact"
+          class="mb-4 text-body-2"
+        >{{ duplicateError }}</v-alert>
         <v-form ref="formRef" @submit.prevent="save">
           <v-text-field
             v-model="form.nome"
@@ -16,12 +24,14 @@
             :rules="[(v: string) => !!v || 'Nome é obrigatório']"
             class="mb-3"
             autofocus
+            @input="duplicateError = ''"
           />
           <v-text-field
             v-model="form.telefone"
             label="Telefone"
             prepend-inner-icon="mdi-phone-outline"
             class="mb-3"
+            @input="duplicateError = ''"
           />
           <v-text-field
             v-model="form.endereco"
@@ -29,10 +39,29 @@
             prepend-inner-icon="mdi-home-outline"
             class="mb-3"
           />
-          <v-text-field
-            v-model="form.bairro"
+          <v-select
+            v-model="bairroSelecionado"
+            :items="bairros"
             label="Bairro"
             prepend-inner-icon="mdi-map-marker-outline"
+            clearable
+            :class="bairroSelecionado === 'Outro' ? 'mb-1' : 'mb-3'"
+          />
+          <v-text-field
+            v-if="bairroSelecionado === 'Outro'"
+            v-model="bairroOutro"
+            label="Qual bairro?"
+            prepend-inner-icon="mdi-map-marker-outline"
+            class="mb-3"
+            autofocus
+          />
+          <v-text-field
+            v-model.number="form.qtd_filhos"
+            label="Quantos filhos (crianças) em casa?"
+            prepend-inner-icon="mdi-account-child-outline"
+            type="number"
+            min="0"
+            :rules="[(v: number) => v >= 0 || 'Mín. 0']"
           />
         </v-form>
       </v-card-text>
@@ -80,34 +109,86 @@ const dialog = computed({
 const formRef = ref()
 const loading = ref(false)
 const isEditing = computed(() => !!props.pessoa)
+const duplicateError = ref('')
+const bairroSelecionado = ref('')
+const bairroOutro = ref('')
 
-const form = ref({ nome: '', telefone: '', endereco: '', bairro: '' })
+const bairros = [
+  'Jardim Maria Terezinha',
+  'Bela Vista',
+  'Boa Vista (1, 2 e 3)',
+  'Panorama',
+  'São José',
+  'Santo Antônio',
+  'Pioneiro',
+  'Nova Divinéia',
+  'Efacip',
+  'Centro',
+  'Primavera',
+  'Outro',
+]
+
+const form = ref({ nome: '', telefone: '', endereco: '', bairro: '', qtd_filhos: 0 })
 
 watch(
   () => props.modelValue,
   (open) => {
     if (open) {
+      const bairroSalvo = props.pessoa?.bairro ?? ''
+      const isBairroLista = bairros.includes(bairroSalvo)
+      bairroSelecionado.value = bairroSalvo && !isBairroLista ? 'Outro' : bairroSalvo
+      bairroOutro.value = bairroSalvo && !isBairroLista ? bairroSalvo : ''
       form.value = {
         nome: props.pessoa?.nome ?? props.nomeInicial ?? '',
         telefone: props.pessoa?.telefone ?? '',
         endereco: props.pessoa?.endereco ?? '',
-        bairro: props.pessoa?.bairro ?? '',
+        bairro: bairroSalvo,
+        qtd_filhos: props.pessoa?.qtd_filhos ?? 0,
       }
     }
   },
 )
 
 async function save() {
+  duplicateError.value = ''
   const { valid } = await formRef.value.validate()
   if (!valid) return
 
   loading.value = true
   try {
+    const { data: todas } = await pessoasApi.list()
+    const outrasP = isEditing.value
+      ? todas.filter((p) => p.id !== props.pessoa!.id)
+      : todas
+
+    const nomeNorm = form.value.nome.trim().toLowerCase()
+    const porNome = outrasP.find((p) => p.nome.trim().toLowerCase() === nomeNorm)
+    if (porNome) {
+      duplicateError.value = `Já existe uma pessoa cadastrada com o nome "${porNome.nome}".`
+      return
+    }
+
+    const tel = form.value.telefone?.trim().replace(/\D/g, '')
+    if (tel) {
+      const porTel = outrasP.find(
+        (p) => p.telefone && p.telefone.replace(/\D/g, '') === tel,
+      )
+      if (porTel) {
+        duplicateError.value = `Este telefone já está cadastrado para "${porTel.nome}".`
+        return
+      }
+    }
+
+    const bairroFinal = bairroSelecionado.value === 'Outro'
+      ? (bairroOutro.value.trim() || undefined)
+      : (bairroSelecionado.value || undefined)
+
     const data = {
-      nome: form.value.nome,
+      nome: form.value.nome.trim(),
       telefone: form.value.telefone || undefined,
       endereco: form.value.endereco || undefined,
-      bairro: form.value.bairro || undefined,
+      bairro: bairroFinal,
+      qtd_filhos: form.value.qtd_filhos ?? 0,
     }
     if (isEditing.value) {
       await pessoasApi.update(props.pessoa!.id, data)
