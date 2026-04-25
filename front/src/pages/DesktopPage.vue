@@ -457,11 +457,14 @@ function handleLogout() {
   width: 100%;
   margin: 0 auto;
   box-sizing: border-box;
+  overflow: hidden;
+  height: 0;
 }
 
 .left-panel {
   width: 440px;
   flex-shrink: 0;
+  overflow-y: auto;
 }
 
 .right-panel {
@@ -469,6 +472,7 @@ function handleLogout() {
   min-width: 0;
   display: flex;
   flex-direction: column;
+  min-height: 0;
 }
 
 /* Stats */
@@ -545,7 +549,7 @@ function handleLogout() {
   background-color: #3A4147;
   border: 2px solid #305039;
   border-radius: 14px;
-  padding: 14px 14px;
+  padding: 18px 16px;
   cursor: pointer;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
   display: flex;
@@ -610,13 +614,14 @@ function handleLogout() {
   border-radius: 16px;
   overflow: hidden;
   padding: 16px;
+  min-height: 0;
 }
 
 .movements-list {
   flex: 1;
   overflow-y: auto;
   padding-right: 4px;
-  max-height: calc(100vh - 220px);
+  min-height: 0;
 }
 
 .empty-state {
