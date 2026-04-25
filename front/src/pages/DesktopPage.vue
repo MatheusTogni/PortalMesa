@@ -459,6 +459,12 @@ function handleLogout() {
   width: 440px;
   flex-shrink: 0;
   overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  background-color: #3A4147;
+  border: 2px solid #305039;
+  border-radius: 16px;
+  padding: 20px;
 }
 
 .right-panel {
@@ -478,7 +484,7 @@ function handleLogout() {
 }
 
 .stat-card {
-  background-color: #3A4147;
+  background-color: #454d54;
   border: 2px solid #305039;
   border-radius: 16px;
   padding: 14px 12px;
@@ -540,7 +546,7 @@ function handleLogout() {
 }
 
 .action-card {
-  background-color: #3A4147;
+  background-color: #454d54;
   border: 2px solid #305039;
   border-radius: 14px;
   padding: 18px 16px;
