@@ -26,9 +26,13 @@
             <v-icon size="13" color="primary">mdi-map-marker</v-icon>
             {{ pessoa.bairro }}
           </div>
-          <div v-if="pessoa.endereco" class="text-caption text-medium-emphasis d-flex align-center" style="gap: 6px">
+          <div v-if="pessoa.endereco" class="text-caption text-medium-emphasis d-flex align-center mb-1" style="gap: 6px">
             <v-icon size="13" color="primary">mdi-home</v-icon>
             {{ pessoa.endereco }}
+          </div>
+          <div class="text-caption text-medium-emphasis d-flex align-center" style="gap: 6px">
+            <v-icon size="13" color="primary">mdi-account-child-outline</v-icon>
+            {{ pessoa.qtd_filhos ?? 0 }} {{ (pessoa.qtd_filhos ?? 0) === 1 ? 'filho' : 'filhos' }} em casa
           </div>
         </div>
 
