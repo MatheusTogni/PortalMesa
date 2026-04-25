@@ -10,7 +10,6 @@
         <span class="text-h6 font-weight-bold text-white">Sistema de Doação de Roupas</span>
       </div>
       <div style="display: flex; align-items: center; gap: 10px">
-        <span class="text-caption text-medium-emphasis">E = Entrada &nbsp; S = Saída</span>
         <v-btn variant="tonal" color="white" @click="handleLogout" prepend-icon="mdi-logout" class="text-none" rounded="lg">
           Sair
         </v-btn>
