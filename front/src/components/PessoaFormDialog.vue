@@ -31,6 +31,9 @@
             label="Telefone"
             prepend-inner-icon="mdi-phone-outline"
             class="mb-3"
+            type="text"
+            inputmode="numeric"
+            pattern="[0-9]*"
             @input="duplicateError = ''"
           />
           <v-text-field
