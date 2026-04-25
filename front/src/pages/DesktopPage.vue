@@ -137,7 +137,7 @@
                 </v-chip>
               </div>
               <v-divider style="opacity: 0.15" />
-              <div class="d-flex align-center px-3 py-2" style="gap: 20px; flex-wrap: wrap">
+              <div class="d-flex align-center px-3 pt-2 pb-3" style="gap: 20px; flex-wrap: wrap">
                 <div v-if="mov.qtd_roupas > 0" class="breakdown-chip">
                   <v-icon size="10">mdi-hanger</v-icon> {{ mov.qtd_roupas }} Roupas
                 </div>
