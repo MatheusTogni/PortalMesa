@@ -479,15 +479,15 @@ function handleLogout() {
 .stats-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-bottom: 32px;
+  gap: 8px;
+  margin-bottom: 16px;
 }
 
 .stat-card {
   background-color: #454d54;
   border: 2px solid #305039;
-  border-radius: 16px;
-  padding: 14px 12px;
+  border-radius: 14px;
+  padding: 10px 8px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -501,13 +501,13 @@ function handleLogout() {
 }
 
 .stat-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 7px;
+  margin-bottom: 4px;
 }
 
 .icon-primary { background: rgba(48, 80, 57, 0.35); }
@@ -515,11 +515,11 @@ function handleLogout() {
 .icon-warning { background: rgba(255, 179, 0, 0.18); }
 
 .stat-number {
-  font-size: 28px;
+  font-size: 22px;
   font-weight: 700;
   color: white;
   line-height: 1;
-  margin-bottom: 4px;
+  margin-bottom: 3px;
 }
 
 .stat-label {
