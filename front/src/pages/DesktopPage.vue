@@ -458,7 +458,7 @@ function handleLogout() {
 .left-panel {
   width: 440px;
   flex-shrink: 0;
-  overflow-y: auto;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   background-color: #3A4147;
