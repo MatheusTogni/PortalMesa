@@ -9,13 +9,27 @@
 
     <v-card rounded="xl" style="background-color: #2E3539; border: 2px solid #305039">
       <v-card-title class="pa-4 pb-3" style="display: flex; align-items: center; justify-content: space-between">
-        <span class="text-subtitle-1 font-weight-bold">{{ form.tipo === 'entrada' ? 'Nova Entrada' : 'Nova Saída' }}</span>
+        <div style="display: flex; align-items: center; gap: 10px">
+          <v-btn
+            v-if="step === 2"
+            icon="mdi-arrow-left"
+            variant="text"
+            size="small"
+            :disabled="loading"
+            @click="step = 1"
+            style="margin-left: -6px"
+          />
+          <span class="text-subtitle-1 font-weight-bold">
+            {{ step === 1 ? (form.tipo === 'entrada' ? 'Nova Entrada' : 'Nova Saída') : 'Confirmar Registro' }}
+          </span>
+        </div>
         <v-btn icon="mdi-close" variant="text" size="large" :disabled="loading" @click="dialog = false" style="margin-right: -8px" />
       </v-card-title>
       <v-divider />
 
-      <v-card-text class="pa-4">
-        <v-form ref="formRef" @submit.prevent="save">
+      <!-- Step 1: Formulário -->
+      <v-card-text v-if="step === 1" class="pa-4">
+        <v-form ref="formRef" @submit.prevent="goToConfirm">
 
           <v-autocomplete
             v-if="!pessoaId"
@@ -105,12 +119,67 @@
         </v-form>
       </v-card-text>
 
+      <!-- Step 2: Confirmação -->
+      <v-card-text v-else class="pa-4">
+        <div class="confirm-box mb-3">
+          <div class="confirm-row">
+            <span class="confirm-label">Tipo</span>
+            <v-chip
+              size="small"
+              rounded="lg"
+              :color="form.tipo === 'entrada' ? 'success' : 'warning'"
+              variant="tonal"
+            >
+              {{ form.tipo === 'entrada' ? 'Entrada' : 'Saída' }}
+            </v-chip>
+          </div>
+          <v-divider class="my-2" style="opacity: 0.15" />
+          <div class="confirm-row">
+            <span class="confirm-label">Pessoa</span>
+            <span class="confirm-value">{{ pessoaNomeSelecionado }}</span>
+          </div>
+          <v-divider class="my-2" style="opacity: 0.15" />
+          <div class="confirm-row">
+            <span class="confirm-label">Data</span>
+            <span class="confirm-value">{{ formatDate(form.data_movimentacao) }}</span>
+          </div>
+          <v-divider class="my-2" style="opacity: 0.15" />
+          <div class="confirm-row align-start">
+            <span class="confirm-label">Itens</span>
+            <div style="display: flex; flex-direction: column; gap: 4px; align-items: flex-end">
+              <span v-if="form.qtd_roupas > 0" class="confirm-value">{{ form.qtd_roupas }} Roupas</span>
+              <span v-if="form.qtd_calcados > 0" class="confirm-value">{{ form.qtd_calcados }} Calçados</span>
+              <span v-if="form.qtd_acessorios > 0" class="confirm-value">{{ form.qtd_acessorios }} Acessórios</span>
+              <span v-if="totalItens === 0" class="text-caption text-medium-emphasis">Nenhum item</span>
+            </div>
+          </div>
+          <template v-if="form.observacoes">
+            <v-divider class="my-2" style="opacity: 0.15" />
+            <div class="confirm-row align-start">
+              <span class="confirm-label">Obs.</span>
+              <span class="confirm-value" style="text-align: right; max-width: 240px">{{ form.observacoes }}</span>
+            </div>
+          </template>
+        </div>
+      </v-card-text>
+
       <v-divider />
       <v-card-actions class="pa-4" style="gap: 8px">
         <v-btn variant="flat" color="error" @click="dialog = false" class="flex-grow-1 text-none" rounded="lg">
           Cancelar
         </v-btn>
         <v-btn
+          v-if="step === 1"
+          color="success"
+          variant="flat"
+          @click="goToConfirm"
+          class="flex-grow-1 text-none font-weight-bold"
+          rounded="lg"
+        >
+          Revisar
+        </v-btn>
+        <v-btn
+          v-else
           color="success"
           variant="flat"
           :loading="loading"
@@ -118,7 +187,7 @@
           class="flex-grow-1 text-none font-weight-bold"
           rounded="lg"
         >
-          Registrar
+          Confirmar
         </v-btn>
       </v-card-actions>
     </v-card>
@@ -153,6 +222,16 @@ const selectedPessoaId = ref(null)
 const ultimaMov = ref(null)
 const pessoaFormOpen = ref(false)
 const pessoaSearchQuery = ref('')
+const step = ref(1)
+
+const pessoaNomeSelecionado = computed(() => {
+  if (props.pessoaId) return ''
+  return pessoas.value.find((p) => p.id === selectedPessoaId.value)?.nome ?? ''
+})
+
+const totalItens = computed(() =>
+  (form.value.qtd_roupas || 0) + (form.value.qtd_calcados || 0) + (form.value.qtd_acessorios || 0)
+)
 
 function formatDate(dateStr) {
   return new Date(dateStr).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })
@@ -183,6 +262,7 @@ watch(
   () => props.modelValue,
   async (open) => {
     if (open) {
+      step.value = 1
       form.value = {
         tipo: props.tipoInicial,
         qtd_roupas: 0,
@@ -216,10 +296,15 @@ async function onPessoaCriada(pessoa) {
   }
 }
 
-async function save() {
+async function goToConfirm() {
   const { valid } = await formRef.value.validate()
   if (!valid) return
+  const pessoaId = props.pessoaId ?? selectedPessoaId.value
+  if (!pessoaId) return
+  step.value = 2
+}
 
+async function save() {
   const pessoaId = props.pessoaId ?? selectedPessoaId.value
   if (!pessoaId) return
 
@@ -241,3 +326,32 @@ async function save() {
   }
 }
 </script>
+
+<style scoped>
+.confirm-box {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(48, 80, 57, 0.5);
+  border-radius: 14px;
+  padding: 16px;
+}
+
+.confirm-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.confirm-label {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.4);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.confirm-value {
+  font-size: 14px;
+  color: white;
+  font-weight: 500;
+}
+</style>

@@ -9,9 +9,12 @@
         </div>
         <span class="text-h6 font-weight-bold text-white">Sistema de Doação de Roupas</span>
       </div>
-      <v-btn variant="tonal" color="white" @click="handleLogout" prepend-icon="mdi-logout" class="text-none" rounded="lg">
-        Sair
-      </v-btn>
+      <div style="display: flex; align-items: center; gap: 10px">
+        <span class="text-caption text-medium-emphasis">E = Entrada &nbsp; S = Saída</span>
+        <v-btn variant="tonal" color="white" @click="handleLogout" prepend-icon="mdi-logout" class="text-none" rounded="lg">
+          Sair
+        </v-btn>
+      </div>
     </header>
 
     <!-- ── Body ── -->
@@ -22,33 +25,12 @@
 
         <!-- Stats 2x2 -->
         <div class="stats-grid">
-          <div class="stat-card">
-            <div class="stat-icon icon-primary">
-              <v-icon size="20" color="primary">mdi-account-group</v-icon>
+          <div v-for="(card, i) in statCards" :key="card.label" class="stat-card" :style="{ animationDelay: `${i * 60}ms` }">
+            <div class="stat-icon" :class="card.iconClass">
+              <v-icon size="20" :color="card.iconColor">{{ card.icon }}</v-icon>
             </div>
-            <span class="stat-number">{{ loading ? '–' : totalPessoas }}</span>
-            <span class="stat-label">Pessoas</span>
-          </div>
-          <div class="stat-card">
-            <div class="stat-icon icon-success">
-              <v-icon size="20" color="success">mdi-arrow-down-circle</v-icon>
-            </div>
-            <span class="stat-number">{{ loading ? '–' : stats.entradas }}</span>
-            <span class="stat-label">Entradas</span>
-          </div>
-          <div class="stat-card">
-            <div class="stat-icon icon-warning">
-              <v-icon size="20" color="warning">mdi-arrow-up-circle</v-icon>
-            </div>
-            <span class="stat-number">{{ loading ? '–' : stats.saidas }}</span>
-            <span class="stat-label">Saídas</span>
-          </div>
-          <div class="stat-card">
-            <div class="stat-icon icon-primary">
-              <v-icon size="20" color="primary">mdi-hanger</v-icon>
-            </div>
-            <span class="stat-number">{{ loading ? '–' : stats.totalItens }}</span>
-            <span class="stat-label">Total Itens</span>
+            <span class="stat-number">{{ loading ? '–' : card.value }}</span>
+            <span class="stat-label">{{ card.label }}</span>
           </div>
         </div>
 
@@ -94,35 +76,51 @@
 
       <!-- Right Panel: Movimentações -->
       <div class="right-panel">
-        <p class="section-title">Movimentações Recentes</p>
+        <div class="d-flex align-center justify-space-between mb-3">
+          <p class="section-title mb-0">Movimentações Recentes</p>
+          <div class="filter-chips">
+            <button
+              v-for="f in filters"
+              :key="f.value"
+              class="filter-chip"
+              :class="{ active: dateFilter === f.value }"
+              @click="dateFilter = f.value; visibleCount = 10"
+            >{{ f.label }}</button>
+          </div>
+        </div>
 
         <div v-if="loading" class="d-flex justify-center align-center" style="height: 240px">
           <v-progress-circular indeterminate color="primary" size="48" />
         </div>
 
-        <div v-else-if="movements.length === 0" class="empty-state">
+        <div v-else-if="filteredMovements.length === 0" class="empty-state">
           <v-icon size="48" color="grey" class="mb-2">mdi-inbox-outline</v-icon>
-          <p class="text-body-2 text-medium-emphasis">Nenhuma movimentação registrada ainda</p>
+          <p class="text-body-2 text-medium-emphasis">Nenhuma movimentação no período</p>
         </div>
 
         <div v-else class="movements-list">
           <div
-            v-for="(mov, i) in movements"
+            v-for="(mov, i) in pagedMovements"
             :key="mov.id"
-            class="mov-row rounded-xl"
-            :class="{ 'mb-3': i < movements.length - 1 }"
+            class="mov-row rounded-xl fade-in"
+            :class="{ 'mb-3': i < pagedMovements.length - 1 }"
             :style="{
               border: mov.tipo === 'entrada' ? '1.5px solid rgba(76,175,125,0.4)' : '1.5px solid rgba(255,82,82,0.4)',
-              background: mov.tipo === 'entrada' ? 'rgba(48,80,57,0.3)' : 'rgba(120,20,20,0.3)'
+              background: mov.tipo === 'entrada' ? 'rgba(48,80,57,0.3)' : 'rgba(120,20,20,0.3)',
+              animationDelay: `${i * 35}ms`
             }"
             @click="router.push(`/pessoas/${mov.pessoa_id}`)"
           >
             <div style="display: flex; align-items: center; gap: 10px; padding: 12px 12px 8px; flex-wrap: nowrap">
-              <v-avatar :color="mov.tipo === 'entrada' ? 'success' : 'error'" size="36" rounded="lg" style="flex-shrink: 0">
-                <v-icon color="white" size="18">
-                  {{ mov.tipo === 'entrada' ? 'mdi-arrow-down-circle' : 'mdi-arrow-up-circle' }}
-                </v-icon>
-              </v-avatar>
+              <v-chip
+                size="x-small"
+                rounded="lg"
+                :color="mov.tipo === 'entrada' ? 'success' : 'error'"
+                variant="flat"
+                style="flex-shrink: 0; font-weight: 700; letter-spacing: 0.02em"
+              >
+                {{ mov.tipo === 'entrada' ? 'Entrada' : 'Saída' }}
+              </v-chip>
               <span class="text-body-2 font-weight-bold text-white text-truncate" style="flex: 1; min-width: 0">
                 {{ mov.pessoa_nome }}
               </span>
@@ -142,6 +140,13 @@
                 <v-icon size="10">mdi-star</v-icon> {{ mov.qtd_acessorios }} Acessórios
               </div>
             </div>
+          </div>
+
+          <!-- Ver mais -->
+          <div v-if="filteredMovements.length > visibleCount" class="text-center mt-4">
+            <v-btn variant="tonal" color="primary" rounded="lg" class="text-none" @click="visibleCount += 10">
+              Ver mais ({{ filteredMovements.length - visibleCount }} restantes)
+            </v-btn>
           </div>
         </div>
       </div>
@@ -214,7 +219,21 @@
                     <v-icon size="11">mdi-map-marker</v-icon> {{ pessoa.bairro }}
                   </div>
                 </div>
-                <v-icon size="20" color="white" style="flex-shrink: 0">mdi-chevron-right</v-icon>
+                <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0">
+                  <v-chip
+                    v-if="lastMovByPessoa(pessoa.id)"
+                    size="x-small"
+                    rounded="lg"
+                    :color="lastMovByPessoa(pessoa.id)?.tipo === 'entrada' ? 'success' : 'error'"
+                    variant="tonal"
+                  >
+                    {{ lastMovByPessoa(pessoa.id)?.tipo === 'entrada' ? 'Entrada' : 'Saída' }}
+                  </v-chip>
+                  <span v-if="lastMovByPessoa(pessoa.id)" class="text-caption" style="color: rgba(255,255,255,0.35); font-size: 10px">
+                    {{ formatDate(lastMovByPessoa(pessoa.id)!.data_movimentacao) }}
+                  </span>
+                  <v-icon v-else size="20" color="white">mdi-chevron-right</v-icon>
+                </div>
               </div>
             </v-card>
           </template>
@@ -226,7 +245,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, computed, watch, onMounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth.store'
 import { useSnackbarStore } from '@/stores/snackbar.store'
@@ -242,6 +261,8 @@ const router = useRouter()
 const loading = ref(false)
 const movements = ref<Movimentacao[]>([])
 const totalPessoas = ref(0)
+const dateFilter = ref('all')
+const visibleCount = ref(10)
 
 const movFormOpen = ref(false)
 const tipoSelecionado = ref<'entrada' | 'saida'>('entrada')
@@ -253,11 +274,48 @@ const pessoasList = ref<Pessoa[]>([])
 const pessoaSearch = ref('')
 let searchTimer: ReturnType<typeof setTimeout>
 
+const filters = [
+  { label: 'Tudo', value: 'all' },
+  { label: 'Este mês', value: 'month' },
+  { label: 'Esta semana', value: 'week' },
+]
+
+function startOf(unit: 'week' | 'month') {
+  const d = new Date()
+  if (unit === 'month') return new Date(d.getFullYear(), d.getMonth(), 1)
+  const day = d.getDay()
+  const diff = d.getDate() - day + (day === 0 ? -6 : 1)
+  return new Date(d.getFullYear(), d.getMonth(), diff)
+}
+
+const filteredMovements = computed(() => {
+  if (dateFilter.value === 'all') return movements.value
+  const from = startOf(dateFilter.value === 'month' ? 'month' : 'week')
+  return movements.value.filter((m) => new Date(m.data_movimentacao) >= from)
+})
+
+const pagedMovements = computed(() => filteredMovements.value.slice(0, visibleCount.value))
+
 const stats = computed(() => ({
-  entradas: movements.value.filter((m) => m.tipo === 'entrada').length,
-  saidas: movements.value.filter((m) => m.tipo === 'saida').length,
-  totalItens: movements.value.reduce((s, m) => s + m.qtd_roupas + m.qtd_calcados + m.qtd_acessorios, 0),
+  entradas: filteredMovements.value
+    .filter((m) => m.tipo === 'entrada')
+    .reduce((s, m) => s + m.qtd_roupas + m.qtd_calcados + m.qtd_acessorios, 0),
+  saidas: filteredMovements.value
+    .filter((m) => m.tipo === 'saida')
+    .reduce((s, m) => s + m.qtd_roupas + m.qtd_calcados + m.qtd_acessorios, 0),
+  totalItens: filteredMovements.value.reduce((s, m) => s + m.qtd_roupas + m.qtd_calcados + m.qtd_acessorios, 0),
 }))
+
+const statCards = computed(() => [
+  { label: 'Pessoas', value: totalPessoas.value, icon: 'mdi-account-group', iconColor: 'primary', iconClass: 'icon-primary' },
+  { label: 'Peças entrada', value: stats.value.entradas, icon: 'mdi-arrow-down-circle', iconColor: 'success', iconClass: 'icon-success' },
+  { label: 'Peças saída', value: stats.value.saidas, icon: 'mdi-arrow-up-circle', iconColor: 'warning', iconClass: 'icon-warning' },
+  { label: 'Total peças', value: stats.value.totalItens, icon: 'mdi-hanger', iconColor: 'primary', iconClass: 'icon-primary' },
+])
+
+function lastMovByPessoa(pessoaId: string) {
+  return movements.value.find((m) => m.pessoa_id === pessoaId) ?? null
+}
 
 function openMov(tipo: 'entrada' | 'saida') {
   tipoSelecionado.value = tipo
@@ -281,6 +339,24 @@ function onPessoaClear() {
   pessoaSearch.value = ''
   loadPessoas()
 }
+
+// Keyboard shortcuts
+function onKeyDown(e: KeyboardEvent) {
+  const tag = (e.target as HTMLElement).tagName.toLowerCase()
+  if (['input', 'textarea', 'select'].includes(tag)) return
+  if (movFormOpen.value || pessoaFormOpen.value || pessoasListOpen.value) return
+  if (e.key === 'e' || e.key === 'E') openMov('entrada')
+  if (e.key === 's' || e.key === 'S') openMov('saida')
+}
+
+onMounted(() => {
+  loadData()
+  window.addEventListener('keydown', onKeyDown)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('keydown', onKeyDown)
+})
 
 async function loadData() {
   loading.value = true
@@ -324,8 +400,6 @@ function handleLogout() {
   auth.logout()
   router.push('/login')
 }
-
-onMounted(loadData)
 </script>
 
 <style scoped>
@@ -405,6 +479,7 @@ onMounted(loadData)
   align-items: center;
   text-align: center;
   transition: transform 0.15s ease;
+  animation: fadeSlideUp 0.35s ease both;
 }
 
 .stat-card:hover {
@@ -475,7 +550,7 @@ onMounted(loadData)
 }
 
 .action-desc {
-  font-size: 14px;
+  font-size: 13px;
   color: rgba(255, 255, 255, 0.35);
 }
 
@@ -486,6 +561,31 @@ onMounted(loadData)
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+/* Filter chips */
+.filter-chips {
+  display: flex;
+  gap: 6px;
+}
+
+.filter-chip {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 20px;
+  border: 1.5px solid rgba(255, 255, 255, 0.15);
+  color: rgba(255, 255, 255, 0.45);
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.filter-chip.active {
+  border-color: #4CAF7D;
+  color: #4CAF7D;
+  background: rgba(76, 175, 125, 0.1);
 }
 
 /* Movements */
@@ -509,6 +609,7 @@ onMounted(loadData)
 .mov-row {
   cursor: pointer;
   transition: filter 0.15s ease;
+  animation: fadeSlideUp 0.3s ease both;
 }
 
 .mov-row:hover {
@@ -537,5 +638,16 @@ onMounted(loadData)
 .pessoa-card:hover {
   transform: translateY(-2px);
   box-shadow: 0 6px 20px rgba(48, 80, 57, 0.3) !important;
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 </style>
