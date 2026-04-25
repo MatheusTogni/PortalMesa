@@ -407,7 +407,8 @@ function handleLogout() {
 
 <style scoped>
 .desktop-root {
-  min-height: 100vh;
+  height: 100vh;
+  overflow: hidden;
   background-color: #2E3539;
   display: flex;
   flex-direction: column;
