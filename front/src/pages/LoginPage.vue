@@ -13,7 +13,7 @@
       <!-- Formulário -->
       <v-form ref="formRef" @submit.prevent="handleLogin">
         <v-text-field
-          v-model="form.email"
+          v-model="form.login"
           label="Login"
           type="text"
           prepend-inner-icon="mdi-email-outline"
@@ -76,7 +76,7 @@ const loading = ref(false)
 const showPassword = ref(false)
 const errorMsg = ref('')
 
-const form = ref({ email: '', senha: '' })
+const form = ref({ login: '', senha: '' })
 
 const emailRules = [
   (v: string) => !!v || 'Login é obrigatório',
@@ -93,7 +93,7 @@ async function handleLogin() {
   loading.value = true
   errorMsg.value = ''
   try {
-    await auth.login(form.value.email, form.value.senha)
+    await auth.login(form.value.login, form.value.senha)
     router.push('/roupas')
   } catch (e: any) {
     errorMsg.value = e.response?.data?.message || 'Credenciais inválidas'

@@ -5,7 +5,7 @@ import { api } from '@/api'
 interface User {
   id: string
   nome: string
-  email: string
+  login: string
 }
 
 export const useAuthStore = defineStore('auth', () => {
@@ -16,10 +16,10 @@ export const useAuthStore = defineStore('auth', () => {
 
   const isAuthenticated = computed(() => !!token.value)
 
-  async function login(email: string, senha: string) {
+  async function login(login: string, senha: string) {
     const { data } = await api.post<{ access_token: string; user: User }>(
       '/auth/login',
-      { email, senha },
+      { login, senha },
     )
     token.value = data.access_token
     user.value = data.user

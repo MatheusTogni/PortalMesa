@@ -10,6 +10,6 @@ export class AuthController {
   @Public()
   @Post('login')
   login(@Body() dto: LoginDto) {
-    return this.authService.login(dto.email, dto.senha);
+    return this.authService.login(dto.login, dto.senha);
   }
 }

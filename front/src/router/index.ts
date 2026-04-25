@@ -55,7 +55,10 @@ router.beforeEach((to) => {
   if (!valid && token) clearSession()
 
   if (!to.meta.public && !valid) return '/login'
-  if (to.path === '/login' && valid) return '/roupas'
+  if (to.path === '/login' && valid) {
+    const user = JSON.parse(localStorage.getItem('user') || '{}')
+    return `/${user.modulo ?? 'roupas'}`
+  }
 })
 
 export default router

@@ -2,7 +2,7 @@ import { IsString, MinLength } from 'class-validator';
 
 export class LoginDto {
   @IsString()
-  email: string;
+  login: string;
 
   @IsString()
   @MinLength(6)
