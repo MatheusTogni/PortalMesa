@@ -46,7 +46,7 @@ export default defineConfig({
         background_color: '#1e2a23',
         display: 'standalone',
         orientation: 'portrait',
-        start_url: '/dashboard',
+        start_url: '/',
         icons: [
           {
             src: 'icons/icon-192.png',

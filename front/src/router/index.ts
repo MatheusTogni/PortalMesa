@@ -44,6 +44,7 @@ const router = createRouter({
       path: '/relatorios',
       component: () => import('@/pages/DashboardPage.vue'),
     },
+    { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
 })
 
