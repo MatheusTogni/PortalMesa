@@ -128,9 +128,10 @@ function startOf(unit: 'week' | 'month') {
 }
 
 const filteredMovements = computed(() => {
-  if (dateFilter.value === 'all') return movements.value
-  const from = startOf(dateFilter.value === 'month' ? 'month' : 'week')
-  return movements.value.filter((m) => new Date(m.data_movimentacao) >= from)
+  const list = dateFilter.value === 'all'
+    ? movements.value
+    : movements.value.filter((m) => new Date(m.data_movimentacao) >= startOf(dateFilter.value === 'month' ? 'month' : 'week'))
+  return [...list].sort((a, b) => new Date(b.data_movimentacao).getTime() - new Date(a.data_movimentacao).getTime())
 })
 
 const pagedMovements = computed(() => filteredMovements.value.slice(0, visibleCount.value))

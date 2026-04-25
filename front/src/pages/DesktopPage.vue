@@ -91,7 +91,7 @@
               :key="f.value"
               class="filter-chip"
               :class="{ active: dateFilter === f.value }"
-              @click="dateFilter = f.value; visibleCount = 5"
+              @click="dateFilter = f.value; visibleCount = 4"
             >{{ f.label }}</button>
           </div>
         </div>
@@ -271,7 +271,7 @@ const loading = ref(false)
 const movements = ref<Movimentacao[]>([])
 const totalPessoas = ref(0)
 const dateFilter = ref('all')
-const visibleCount = ref(5)
+const visibleCount = ref(4)
 
 const movFormOpen = ref(false)
 const tipoSelecionado = ref<'entrada' | 'saida'>('entrada')
@@ -298,9 +298,10 @@ function startOf(unit: 'week' | 'month') {
 }
 
 const filteredMovements = computed(() => {
-  if (dateFilter.value === 'all') return movements.value
-  const from = startOf(dateFilter.value === 'month' ? 'month' : 'week')
-  return movements.value.filter((m) => new Date(m.data_movimentacao) >= from)
+  const list = dateFilter.value === 'all'
+    ? movements.value
+    : movements.value.filter((m) => new Date(m.data_movimentacao) >= startOf(dateFilter.value === 'month' ? 'month' : 'week'))
+  return [...list].sort((a, b) => new Date(b.data_movimentacao).getTime() - new Date(a.data_movimentacao).getTime())
 })
 
 const pagedMovements = computed(() => filteredMovements.value.slice(0, visibleCount.value))
@@ -544,13 +545,13 @@ function handleLogout() {
   background-color: #3A4147;
   border: 2px solid #305039;
   border-radius: 14px;
-  padding: 10px 12px;
+  padding: 14px 14px;
   cursor: pointer;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   text-align: left;
 }
 
