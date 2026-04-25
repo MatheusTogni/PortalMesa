@@ -59,7 +59,9 @@
             v-model.number="form.qtd_filhos"
             label="Quantos filhos (crianças) em casa?"
             prepend-inner-icon="mdi-account-child-outline"
-            type="number"
+            type="text"
+            inputmode="numeric"
+            pattern="[0-9]*"
             min="0"
             :rules="[(v: number) => v >= 0 || 'Mín. 0']"
           />

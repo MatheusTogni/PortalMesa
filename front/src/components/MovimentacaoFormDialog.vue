@@ -78,7 +78,9 @@
               <v-text-field
                 v-model.number="form.qtd_roupas"
                 label="Roupas"
-                type="number"
+                type="text"
+                inputmode="numeric"
+                pattern="[0-9]*"
                 min="0"
                 :rules="[(v) => v >= 0 || 'Mín. 0']"
               />
@@ -87,7 +89,9 @@
               <v-text-field
                 v-model.number="form.qtd_calcados"
                 label="Calçados"
-                type="number"
+                type="text"
+                inputmode="numeric"
+                pattern="[0-9]*"
                 min="0"
                 :rules="[(v) => v >= 0 || 'Mín. 0']"
               />
@@ -96,7 +100,9 @@
               <v-text-field
                 v-model.number="form.qtd_acessorios"
                 label="Acessórios"
-                type="number"
+                type="text"
+                inputmode="numeric"
+                pattern="[0-9]*"
                 min="0"
                 :rules="[(v) => v >= 0 || 'Mín. 0']"
               />

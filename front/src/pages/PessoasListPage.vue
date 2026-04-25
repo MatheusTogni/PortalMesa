@@ -25,7 +25,6 @@
     <v-card v-else-if="pessoas.length === 0" rounded="xl" class="pa-10 text-center" style="background-color: #3A4147; border: 2px solid #305039">
       <v-icon size="64" color="grey-lighten-1" class="mb-3">mdi-account-off-outline</v-icon>
       <p class="text-h6 font-weight-medium mb-1">Nenhuma pessoa encontrada</p>
-      <p class="text-body-2 text-medium-emphasis">Toque no + para cadastrar</p>
     </v-card>
 
     <!-- Lista -->
