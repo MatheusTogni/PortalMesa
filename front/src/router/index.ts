@@ -1,5 +1,20 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
+function isTokenValid(token: string | null): boolean {
+  if (!token) return false
+  try {
+    const payload = JSON.parse(atob(token.split('.')[1]))
+    return payload.exp * 1000 > Date.now()
+  } catch {
+    return false
+  }
+}
+
+function clearSession() {
+  localStorage.removeItem('token')
+  localStorage.removeItem('user')
+}
+
 const router = createRouter({
   history: createWebHistory(),
   routes: [
@@ -34,8 +49,12 @@ const router = createRouter({
 
 router.beforeEach((to) => {
   const token = localStorage.getItem('token')
-  if (!to.meta.public && !token) return '/login'
-  if (to.path === '/login' && token) return '/roupas'
+  const valid = isTokenValid(token)
+
+  if (!valid && token) clearSession()
+
+  if (!to.meta.public && !valid) return '/login'
+  if (to.path === '/login' && valid) return '/roupas'
 })
 
 export default router

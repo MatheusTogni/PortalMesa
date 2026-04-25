@@ -7,7 +7,7 @@ import { AuthService } from './auth.service';
   imports: [
     JwtModule.register({
       secret: process.env.JWT_SECRET ?? 'redime_jwt_secret_change_in_prod',
-      signOptions: { expiresIn: '7d' },
+      signOptions: { expiresIn: '8h' },
     }),
   ],
   controllers: [AuthController],

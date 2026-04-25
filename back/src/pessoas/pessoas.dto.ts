@@ -1,4 +1,4 @@
-import { IsString, IsNotEmpty, IsOptional, MaxLength } from 'class-validator';
+import { IsString, IsNotEmpty, IsOptional, IsInt, Min, MaxLength } from 'class-validator';
 
 export class CreatePessoaDto {
   @IsString()
@@ -20,6 +20,11 @@ export class CreatePessoaDto {
   @IsString()
   @MaxLength(100)
   bairro?: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  qtd_filhos?: number;
 }
 
 export class UpdatePessoaDto {
@@ -43,4 +48,9 @@ export class UpdatePessoaDto {
   @IsString()
   @MaxLength(100)
   bairro?: string;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  qtd_filhos?: number;
 }
