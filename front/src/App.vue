@@ -42,7 +42,7 @@
     <v-bottom-navigation
       v-if="auth.isAuthenticated && !isSubPage && !lgAndUp"
       v-model="activeTab"
-      color="primary"
+      color="#7EB8FF"
       grow
       elevation="8"
     >

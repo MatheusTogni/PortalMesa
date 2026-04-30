@@ -636,9 +636,9 @@ function handleLogout() {
 }
 
 .filter-chip.active {
-  border-color: #3E7DCA;
-  color: #3E7DCA;
-  background: rgba(62, 125, 202, 0.1);
+  border-color: #7EB8FF;
+  color: #7EB8FF;
+  background: rgba(126, 184, 255, 0.1);
 }
 
 /* Movements */

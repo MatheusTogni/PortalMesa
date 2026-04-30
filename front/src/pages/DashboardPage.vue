@@ -91,7 +91,7 @@
 
       <!-- Ver mais -->
       <div v-if="filteredMovements.length > visibleCount" class="text-center mt-4">
-        <v-btn variant="tonal" color="primary" rounded="lg" class="text-none" @click="visibleCount += 8">
+        <v-btn variant="tonal" color="#7EB8FF" rounded="lg" class="text-none" @click="visibleCount += 8">
           Ver mais ({{ filteredMovements.length - visibleCount }} restantes)
         </v-btn>
       </div>
@@ -221,9 +221,9 @@ onMounted(async () => {
 }
 
 .filter-chip.active {
-  border-color: #3E7DCA;
-  color: #3E7DCA;
-  background: rgba(62, 125, 202, 0.1);
+  border-color: #7EB8FF;
+  color: #7EB8FF;
+  background: rgba(126, 184, 255, 0.1);
 }
 
 /* Movement rows */
