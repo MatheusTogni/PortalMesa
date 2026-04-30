@@ -1,7 +1,7 @@
 <template>
   <v-dialog v-model="dialog" max-width="400" :persistent="loading">
     <v-card rounded="xl" class="pessoa-card">
-      <v-card-title class="px-6 py-4" style="display: flex; align-items: center; justify-content: space-between">
+      <v-card-title class="px-6 py-0" style="display: flex; align-items: center; justify-content: space-between">
         <span class="text-subtitle-1 font-weight-bold">{{ isEditing ? 'Editar Pessoa' : 'Nova Pessoa' }}</span>
         <v-btn icon="mdi-close" variant="text" size="large" :disabled="loading" @click="dialog = false" style="margin-right: -8px" />
       </v-card-title>

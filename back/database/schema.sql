@@ -1,5 +1,5 @@
 -- =============================================================
--- Redime — Script de criação do banco de dados
+-- Mesa — Script de criação do banco de dados
 -- PostgreSQL 14+
 -- Execute: psql -U <usuario> -d <banco> -f schema.sql
 -- =============================================================
@@ -58,7 +58,7 @@ CREATE INDEX IF NOT EXISTS idx_movimentacoes_data      ON movimentacoes_roupas (
 INSERT INTO usuarios (nome, email, senha_hash)
 VALUES (
   'Administrador',
-  'admin@redime.local',
+  'admin@mesa.local',
   crypt('admin123', gen_salt('bf', 10))
 )
 ON CONFLICT (email) DO NOTHING;

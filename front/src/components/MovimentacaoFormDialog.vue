@@ -8,7 +8,7 @@
     />
 
     <v-card rounded="xl" style="background-color: #3B4855; border: 2px solid #3E7DCA">
-      <v-card-title class="pa-4 pb-3" style="display: flex; align-items: center; justify-content: space-between">
+      <v-card-title class="px-4 py-0" style="display: flex; align-items: center; justify-content: space-between">
         <div style="display: flex; align-items: center; gap: 10px">
           <v-btn
             v-if="step === 2"

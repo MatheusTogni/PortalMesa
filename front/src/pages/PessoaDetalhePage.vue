@@ -146,7 +146,7 @@
         <v-divider style="opacity: 0.15" />
 
         <!-- Rodapé -->
-        <div class="d-flex align-center px-3 py-2" style="gap: 16px; flex-wrap: wrap">
+        <div class="d-flex align-center px-3 py-2" style="gap: 6px; flex-wrap: wrap">
           <div v-if="mov.qtd_roupas > 0" class="breakdown-chip">
             <v-icon size="10">mdi-hanger</v-icon> {{ mov.qtd_roupas }} Roupas
           </div>
@@ -202,11 +202,14 @@ import PessoaFormDialog from '@/components/PessoaFormDialog.vue'
 import MovimentacaoFormDialog from '@/components/MovimentacaoFormDialog.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 
+const props = defineProps<{ pessoaId?: string }>()
+const emit = defineEmits<{ deleted: [] }>()
+
 const route = useRoute()
 const router = useRouter()
 const snackbar = useSnackbarStore()
 
-const pessoaId = computed(() => route.params.id as string)
+const pessoaId = computed(() => props.pessoaId || (route.params.id as string))
 
 const loading = ref(true)
 const error = ref(false)
@@ -258,7 +261,11 @@ async function loadData() {
 async function deletePessoa() {
   await pessoasApi.remove(pessoaId.value)
   snackbar.notify('Pessoa excluída com sucesso')
-  router.push('/pessoas')
+  if (props.pessoaId) {
+    emit('deleted')
+  } else {
+    router.push('/pessoas')
+  }
 }
 
 async function deleteMovimentacao() {
@@ -323,6 +330,8 @@ onMounted(loadData)
   background: rgba(255, 255, 255, 0.08);
   border-radius: 8px;
   padding: 3px 12px;
+  margin-right: 6px;
+  margin-bottom: 4px;
 }
 
 .section-title {

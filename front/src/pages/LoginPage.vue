@@ -5,7 +5,7 @@
       <!-- Logo fora do card -->
       <div class="text-center mb-6">
         <div class="logo-circle mx-auto mb-4">
-          <img src="/logo.jpeg" alt="Redime" class="logo-img" />
+          <img src="/logo.jpeg" alt="Mesa" class="logo-img" />
         </div>
       </div>
 

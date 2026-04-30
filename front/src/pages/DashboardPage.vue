@@ -76,7 +76,7 @@
 
         <v-divider :style="{ opacity: 0.15 }" />
 
-        <div class="d-flex align-center px-3 py-2" style="gap: 28px">
+        <div class="d-flex align-center px-3 py-2" style="gap: 6px; flex-wrap: wrap">
           <div v-if="mov.qtd_roupas > 0" class="breakdown-chip">
             <v-icon size="10">mdi-hanger</v-icon> {{ mov.qtd_roupas }} Roupas
           </div>
@@ -147,10 +147,10 @@ const stats = computed(() => ({
 }))
 
 const statCards = computed(() => [
-  { label: 'Pessoas', value: totalPessoas.value, icon: 'mdi-account-group', iconColor: 'primary', iconClass: 'icon-primary' },
+  { label: 'Pessoas', value: totalPessoas.value, icon: 'mdi-account-group', iconColor: '#7EB8FF', iconClass: 'icon-primary' },
   { label: 'Peças entrada', value: stats.value.entradas, icon: 'mdi-arrow-down-circle', iconColor: 'success', iconClass: 'icon-success' },
   { label: 'Peças saída', value: stats.value.saidas, icon: 'mdi-arrow-up-circle', iconColor: 'warning', iconClass: 'icon-warning' },
-  { label: 'Total peças', value: stats.value.totalItens, icon: 'mdi-hanger', iconColor: 'primary', iconClass: 'icon-primary' },
+  { label: 'Total peças', value: stats.value.totalItens, icon: 'mdi-hanger', iconColor: '#7EB8FF', iconClass: 'icon-primary' },
 ])
 
 function formatDate(dateStr: string) {
@@ -197,7 +197,7 @@ onMounted(async () => {
   margin: 0 auto;
 }
 
-.icon-primary { background: rgba(62, 125, 202, 0.25); }
+.icon-primary { background: rgba(62, 125, 202, 0.45); }
 .icon-success { background: rgba(76, 175, 125, 0.18); }
 .icon-warning { background: rgba(255, 179, 0, 0.18); }
 
@@ -247,7 +247,8 @@ onMounted(async () => {
   background: #4CAF7D;
   border-radius: 8px;
   padding: 3px 12px;
-  margin-right: 12px;
+  margin-right: 6px;
+  margin-bottom: 4px;
 }
 
 .section-title {

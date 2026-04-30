@@ -32,7 +32,7 @@ export class JwtAuthGuard implements CanActivate {
 
     try {
       request.user = this.jwt.verify(token, {
-        secret: process.env.JWT_SECRET ?? 'redime_jwt_secret_change_in_prod',
+        secret: process.env.JWT_SECRET ?? 'mesa_jwt_secret_change_in_prod',
       });
       return true;
     } catch {

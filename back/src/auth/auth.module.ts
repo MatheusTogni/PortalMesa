@@ -6,7 +6,7 @@ import { AuthService } from './auth.service';
 @Module({
   imports: [
     JwtModule.register({
-      secret: process.env.JWT_SECRET ?? 'redime_jwt_secret_change_in_prod',
+      secret: process.env.JWT_SECRET ?? 'mesa_jwt_secret_change_in_prod',
       signOptions: { expiresIn: '8h' },
     }),
   ],

@@ -17,7 +17,7 @@
       />
       <v-app-bar-title>
         <div v-if="!isSubPage" class="d-flex align-center" style="gap: 8px">
-          <v-icon color="white">mdi-hand-heart</v-icon>
+          <v-icon class="mr-2" color="white">mdi-hand-heart</v-icon>
           <span class="font-weight-bold text-white">Oficinas</span>
         </div>
         <span v-else class="font-weight-semibold text-white">{{ isDetailPage ? 'Detalhes' : 'Pessoas' }}</span>

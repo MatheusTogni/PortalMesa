@@ -5,7 +5,7 @@
     <header class="desktop-header">
       <div style="display: flex; align-items: center; gap: 14px">
         <div class="logo-circle">
-          <img src="/logo.jpeg" alt="Redime" class="logo-img" />
+          <img src="/logo.jpeg" alt="Mesa" class="logo-img" />
         </div>
         <span class="text-h6 font-weight-bold text-white">Sistema de Doação de Roupas</span>
       </div>
@@ -60,8 +60,8 @@
           <p class="section-title">Pessoas</p>
           <div class="action-grid">
             <div class="action-card" @click="pessoaFormOpen = true">
-              <div class="action-icon-bg" style="background: rgba(62,125,202,0.2)">
-                <v-icon color="#3E7DCA">mdi-account-plus</v-icon>
+              <div class="action-icon-bg" style="background: rgba(62,125,202,0.45)">
+                <v-icon color="#7EB8FF">mdi-account-plus</v-icon>
               </div>
               <div>
                 <div class="text-body-2 font-weight-bold">Cadastrar</div>
@@ -69,8 +69,8 @@
               </div>
             </div>
             <div class="action-card" @click="pessoasListOpen = true">
-              <div class="action-icon-bg" style="background: rgba(62,125,202,0.2)">
-                <v-icon color="#3E7DCA">mdi-account-group</v-icon>
+              <div class="action-icon-bg" style="background: rgba(62,125,202,0.45)">
+                <v-icon color="#7EB8FF">mdi-account-group</v-icon>
               </div>
               <div>
                 <div class="text-body-2 font-weight-bold">Ver Lista</div>
@@ -118,7 +118,7 @@
                 background: mov.tipo === 'entrada' ? 'rgba(48,80,57,0.3)' : 'rgba(120,20,20,0.3)',
                 animationDelay: `${i * 35}ms`
               }"
-              @click="router.push(`/pessoas/${mov.pessoa_id}`)"
+              @click="openPessoaDetalhe(mov.pessoa_id)"
             >
               <div style="display: flex; align-items: center; gap: 10px; padding: 12px 12px 8px; flex-wrap: nowrap">
                 <v-chip
@@ -138,7 +138,7 @@
                 </v-chip>
               </div>
               <v-divider style="opacity: 0.15" />
-              <div class="d-flex align-center px-3 pt-2 pb-3" style="gap: 20px; flex-wrap: wrap">
+              <div class="d-flex align-center px-3 pt-2 pb-3" style="gap: 6px; flex-wrap: wrap">
                 <div v-if="mov.qtd_roupas > 0" class="breakdown-chip">
                   <v-icon size="10">mdi-hanger</v-icon> {{ mov.qtd_roupas }} Roupas
                 </div>
@@ -168,10 +168,28 @@
       @saved="onPessoaSalva"
     />
 
+    <!-- Pessoa Detalhe Dialog -->
+    <v-dialog v-model="pessoaDetalheOpen" max-width="560" scrollable>
+      <v-card rounded="xl" style="background-color: #3B4855; border: 2px solid #3E7DCA; max-height: 85vh">
+        <v-card-title class="px-6 py-0" style="display: flex; align-items: center; justify-content: space-between">
+          <span class="text-subtitle-1 font-weight-bold">Detalhes da Pessoa</span>
+          <v-btn icon="mdi-close" variant="text" size="large" @click="pessoaDetalheOpen = false" style="margin-right: -8px" />
+        </v-card-title>
+        <v-divider />
+        <v-card-text class="pa-0" style="overflow-y: auto">
+          <PessoaDetalhePage
+            v-if="pessoaDetalheOpen"
+            :pessoa-id="pessoaDetalheId"
+            @deleted="pessoaDetalheOpen = false; loadData()"
+          />
+        </v-card-text>
+      </v-card>
+    </v-dialog>
+
     <!-- People List Dialog -->
     <v-dialog v-model="pessoasListOpen" max-width="580" scrollable>
       <v-card rounded="xl" style="background-color: #3B4855; border: 2px solid #3E7DCA; max-height: 80vh">
-        <v-card-title class="px-6 py-4" style="display: flex; align-items: center; justify-content: space-between">
+        <v-card-title class="px-6 py-0" style="display: flex; align-items: center; justify-content: space-between">
           <span class="text-subtitle-1 font-weight-bold">Pessoas Cadastradas</span>
           <v-btn icon="mdi-close" variant="text" size="large" @click="pessoasListOpen = false" style="margin-right: -8px" />
         </v-card-title>
@@ -205,8 +223,7 @@
               :key="pessoa.id"
               rounded="xl"
               class="mb-3 pessoa-card"
-              :to="`/pessoas/${pessoa.id}`"
-              @click="pessoasListOpen = false"
+              @click="openPessoaDetalhe(pessoa.id); pessoasListOpen = false"
               ripple
             >
               <div style="display: flex; align-items: center; gap: 12px; padding: 16px; flex-wrap: nowrap">
@@ -256,6 +273,7 @@ import { pessoasApi, type Pessoa } from '@/api/pessoas.api'
 import { roupasApi, type Movimentacao } from '@/api/roupas.api'
 import MovimentacaoFormDialog from '@/components/MovimentacaoFormDialog.vue'
 import PessoaFormDialog from '@/components/PessoaFormDialog.vue'
+import PessoaDetalhePage from '@/pages/PessoaDetalhePage.vue'
 
 const auth = useAuthStore()
 const snackbar = useSnackbarStore()
@@ -270,6 +288,13 @@ const movFormOpen = ref(false)
 const tipoSelecionado = ref<'entrada' | 'saida'>('entrada')
 const pessoaFormOpen = ref(false)
 const pessoasListOpen = ref(false)
+const pessoaDetalheOpen = ref(false)
+const pessoaDetalheId = ref('')
+
+function openPessoaDetalhe(id: string) {
+  pessoaDetalheId.value = id
+  pessoaDetalheOpen.value = true
+}
 
 const loadingPessoas = ref(false)
 const pessoasList = ref<Pessoa[]>([])
@@ -310,10 +335,10 @@ const stats = computed(() => ({
 }))
 
 const statCards = computed(() => [
-  { label: 'Pessoas', value: totalPessoas.value, icon: 'mdi-account-group', iconColor: 'primary', iconClass: 'icon-primary' },
+  { label: 'Pessoas', value: totalPessoas.value, icon: 'mdi-account-group', iconColor: '#7EB8FF', iconClass: 'icon-primary' },
   { label: 'Peças entrada', value: stats.value.entradas, icon: 'mdi-arrow-down-circle', iconColor: 'success', iconClass: 'icon-success' },
   { label: 'Peças saída', value: stats.value.saidas, icon: 'mdi-arrow-up-circle', iconColor: 'warning', iconClass: 'icon-warning' },
-  { label: 'Total peças', value: stats.value.totalItens, icon: 'mdi-hanger', iconColor: 'primary', iconClass: 'icon-primary' },
+  { label: 'Total peças', value: stats.value.totalItens, icon: 'mdi-hanger', iconColor: '#7EB8FF', iconClass: 'icon-primary' },
 ])
 
 function lastMovByPessoa(pessoaId: string) {
@@ -511,7 +536,7 @@ function handleLogout() {
   margin-bottom: 4px;
 }
 
-.icon-primary { background: rgba(62, 125, 202, 0.25); }
+.icon-primary { background: rgba(62, 125, 202, 0.45); }
 .icon-success { background: rgba(76, 175, 125, 0.18); }
 .icon-warning { background: rgba(255, 179, 0, 0.18); }
 
@@ -667,6 +692,8 @@ function handleLogout() {
   background: #4CAF7D;
   border-radius: 8px;
   padding: 3px 12px;
+  margin-right: 6px;
+  margin-bottom: 4px;
 }
 
 /* People list dialog */

@@ -9,8 +9,8 @@
       ripple
     >
       <div style="display: flex; align-items: center; gap: 16px; padding: 24px; flex-wrap: nowrap">
-        <div class="action-icon-wrap" style="background: rgba(62,125,202,0.25); flex-shrink: 0">
-          <v-icon size="32" color="#3E7DCA">mdi-account-plus</v-icon>
+        <div class="action-icon-wrap" style="background: rgba(62,125,202,0.45); flex-shrink: 0">
+          <v-icon size="32" color="#7EB8FF">mdi-account-plus</v-icon>
         </div>
         <div style="flex: 1; min-width: 0">
           <div class="text-subtitle-1 font-weight-bold">Cadastrar Pessoa</div>
@@ -28,8 +28,8 @@
       ripple
     >
       <div style="display: flex; align-items: center; gap: 16px; padding: 24px; flex-wrap: nowrap">
-        <div class="action-icon-wrap" style="background: rgba(62,125,202,0.25); flex-shrink: 0">
-          <v-icon size="32" color="#3E7DCA">mdi-account-group</v-icon>
+        <div class="action-icon-wrap" style="background: rgba(62,125,202,0.45); flex-shrink: 0">
+          <v-icon size="32" color="#7EB8FF">mdi-account-group</v-icon>
         </div>
         <div style="flex: 1; min-width: 0">
           <div class="text-subtitle-1 font-weight-bold">Pessoas Cadastradas</div>
