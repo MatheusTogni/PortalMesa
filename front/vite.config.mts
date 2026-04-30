@@ -43,7 +43,7 @@ export default defineConfig({
         short_name: 'Oficinas Mesa',
         description: 'Oficinas Mesa',
         theme_color: '#3E7DCA',
-        background_color: '#ffffff',
+        background_color: '#3B4855',
         display: 'standalone',
         orientation: 'portrait',
         start_url: '/',
