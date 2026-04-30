@@ -176,15 +176,15 @@ onMounted(async () => {
 
 <style scoped>
 .stat-card {
-  background-color: #3A4147 !important;
-  border: 2px solid #305039 !important;
+  background-color: #47535F !important;
+  border: 2px solid #3E7DCA !important;
   transition: transform 0.18s ease, box-shadow 0.18s ease;
   animation: fadeSlideUp 0.35s ease both;
 }
 
 .stat-card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 8px 24px rgba(48, 80, 57, 0.35) !important;
+  box-shadow: 0 8px 24px rgba(62, 125, 202, 0.3) !important;
 }
 
 .icon-wrap {
@@ -197,7 +197,7 @@ onMounted(async () => {
   margin: 0 auto;
 }
 
-.icon-primary { background: rgba(48, 80, 57, 0.35); }
+.icon-primary { background: rgba(62, 125, 202, 0.25); }
 .icon-success { background: rgba(76, 175, 125, 0.18); }
 .icon-warning { background: rgba(255, 179, 0, 0.18); }
 
@@ -221,9 +221,9 @@ onMounted(async () => {
 }
 
 .filter-chip.active {
-  border-color: #4CAF7D;
-  color: #4CAF7D;
-  background: rgba(76, 175, 125, 0.1);
+  border-color: #3E7DCA;
+  color: #3E7DCA;
+  background: rgba(62, 125, 202, 0.1);
 }
 
 /* Movement rows */

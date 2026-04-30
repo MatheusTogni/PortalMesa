@@ -60,8 +60,8 @@
           <p class="section-title">Pessoas</p>
           <div class="action-grid">
             <div class="action-card" @click="pessoaFormOpen = true">
-              <div class="action-icon-bg" style="background: rgba(76,175,125,0.2)">
-                <v-icon color="#4CAF7D">mdi-account-plus</v-icon>
+              <div class="action-icon-bg" style="background: rgba(62,125,202,0.2)">
+                <v-icon color="#3E7DCA">mdi-account-plus</v-icon>
               </div>
               <div>
                 <div class="text-body-2 font-weight-bold">Cadastrar</div>
@@ -69,8 +69,8 @@
               </div>
             </div>
             <div class="action-card" @click="pessoasListOpen = true">
-              <div class="action-icon-bg" style="background: rgba(76,175,125,0.2)">
-                <v-icon color="#4CAF7D">mdi-account-group</v-icon>
+              <div class="action-icon-bg" style="background: rgba(62,125,202,0.2)">
+                <v-icon color="#3E7DCA">mdi-account-group</v-icon>
               </div>
               <div>
                 <div class="text-body-2 font-weight-bold">Ver Lista</div>
@@ -170,7 +170,7 @@
 
     <!-- People List Dialog -->
     <v-dialog v-model="pessoasListOpen" max-width="580" scrollable>
-      <v-card rounded="xl" style="background-color: #2E3539; border: 2px solid #305039; max-height: 80vh">
+      <v-card rounded="xl" style="background-color: #3B4855; border: 2px solid #3E7DCA; max-height: 80vh">
         <v-card-title class="px-6 py-4" style="display: flex; align-items: center; justify-content: space-between">
           <span class="text-subtitle-1 font-weight-bold">Pessoas Cadastradas</span>
           <v-btn icon="mdi-close" variant="text" size="large" @click="pessoasListOpen = false" style="margin-right: -8px" />
@@ -186,7 +186,7 @@
             rounded="xl"
             density="comfortable"
             hide-details
-            bg-color="#3A4147"
+            bg-color="#47535F"
             @update:model-value="debouncedPessoaSearch"
             @click:clear="onPessoaClear"
           />
@@ -210,7 +210,7 @@
               ripple
             >
               <div style="display: flex; align-items: center; gap: 12px; padding: 16px; flex-wrap: nowrap">
-                <v-avatar size="44" rounded="lg" style="flex-shrink: 0; background: linear-gradient(135deg, #305039, #4B5459)">
+                <v-avatar size="44" rounded="lg" style="flex-shrink: 0; background: linear-gradient(135deg, #3E7DCA, #576470)">
                   <span class="text-white font-weight-bold text-subtitle-2">{{ initials(pessoa.nome) }}</span>
                 </v-avatar>
                 <div style="flex: 1; min-width: 0; overflow: hidden">
@@ -410,7 +410,7 @@ function handleLogout() {
 .desktop-root {
   height: 100vh;
   overflow: hidden;
-  background-color: #2E3539;
+  background-color: #3B4855;
   display: flex;
   flex-direction: column;
 }
@@ -420,8 +420,8 @@ function handleLogout() {
   align-items: center;
   justify-content: space-between;
   padding: 16px 48px;
-  background-color: #252C30;
-  border-bottom: 1px solid rgba(48, 80, 57, 0.6);
+  background-color: #2E3A46;
+  border-bottom: 1px solid rgba(62, 125, 202, 0.5);
   position: sticky;
   top: 0;
   z-index: 10;
@@ -433,7 +433,7 @@ function handleLogout() {
   border-radius: 12px;
   overflow: hidden;
   flex-shrink: 0;
-  box-shadow: 0 4px 14px rgba(48, 80, 57, 0.5);
+  box-shadow: 0 4px 14px rgba(62, 125, 202, 0.4);
 }
 
 .logo-img {
@@ -462,8 +462,8 @@ function handleLogout() {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  background-color: #3A4147;
-  border: 2px solid #305039;
+  background-color: #47535F;
+  border: 2px solid #3E7DCA;
   border-radius: 16px;
   padding: 20px;
 }
@@ -485,8 +485,8 @@ function handleLogout() {
 }
 
 .stat-card {
-  background-color: #454d54;
-  border: 2px solid #305039;
+  background-color: #525F6D;
+  border: 2px solid #3E7DCA;
   border-radius: 14px;
   padding: 10px 8px;
   display: flex;
@@ -511,7 +511,7 @@ function handleLogout() {
   margin-bottom: 4px;
 }
 
-.icon-primary { background: rgba(48, 80, 57, 0.35); }
+.icon-primary { background: rgba(62, 125, 202, 0.25); }
 .icon-success { background: rgba(76, 175, 125, 0.18); }
 .icon-warning { background: rgba(255, 179, 0, 0.18); }
 
@@ -556,8 +556,8 @@ function handleLogout() {
 }
 
 .action-card {
-  background-color: #454d54;
-  border: 2px solid #305039;
+  background-color: #525F6D;
+  border: 2px solid #3E7DCA;
   border-radius: 14px;
   padding: 18px 16px;
   cursor: pointer;
@@ -573,7 +573,7 @@ function handleLogout() {
 
 .action-card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 10px 28px rgba(48, 80, 57, 0.35);
+  box-shadow: 0 10px 28px rgba(62, 125, 202, 0.25);
 }
 
 .action-desc {
@@ -611,9 +611,9 @@ function handleLogout() {
 }
 
 .filter-chip.active {
-  border-color: #4CAF7D;
-  color: #4CAF7D;
-  background: rgba(76, 175, 125, 0.1);
+  border-color: #3E7DCA;
+  color: #3E7DCA;
+  background: rgba(62, 125, 202, 0.1);
 }
 
 /* Movements */
@@ -621,8 +621,8 @@ function handleLogout() {
   flex: 1;
   display: flex;
   flex-direction: column;
-  background-color: #3A4147;
-  border: 2px solid #305039;
+  background-color: #47535F;
+  border: 2px solid #3E7DCA;
   border-radius: 16px;
   overflow: hidden;
   padding: 16px;
@@ -642,8 +642,8 @@ function handleLogout() {
   align-items: center;
   justify-content: center;
   padding: 72px 32px;
-  background-color: #3A4147;
-  border: 2px solid #305039;
+  background-color: #47535F;
+  border: 2px solid #3E7DCA;
   border-radius: 16px;
 }
 
@@ -671,14 +671,14 @@ function handleLogout() {
 
 /* People list dialog */
 .pessoa-card {
-  background-color: #3A4147 !important;
-  border: 2px solid #305039 !important;
+  background-color: #47535F !important;
+  border: 2px solid #3E7DCA !important;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .pessoa-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(48, 80, 57, 0.3) !important;
+  box-shadow: 0 6px 20px rgba(62, 125, 202, 0.25) !important;
 }
 
 @keyframes fadeSlideUp {

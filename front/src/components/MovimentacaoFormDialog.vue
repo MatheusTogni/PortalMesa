@@ -7,7 +7,7 @@
       @saved="onPessoaCriada"
     />
 
-    <v-card rounded="xl" style="background-color: #2E3539; border: 2px solid #305039">
+    <v-card rounded="xl" style="background-color: #3B4855; border: 2px solid #3E7DCA">
       <v-card-title class="pa-4 pb-3" style="display: flex; align-items: center; justify-content: space-between">
         <div style="display: flex; align-items: center; gap: 10px">
           <v-btn
@@ -336,7 +336,7 @@ async function save() {
 <style scoped>
 .confirm-box {
   background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(48, 80, 57, 0.5);
+  border: 1px solid rgba(62, 125, 202, 0.5);
   border-radius: 14px;
   padding: 16px;
 }

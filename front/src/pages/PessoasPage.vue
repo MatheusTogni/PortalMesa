@@ -9,8 +9,8 @@
       ripple
     >
       <div style="display: flex; align-items: center; gap: 16px; padding: 24px; flex-wrap: nowrap">
-        <div class="action-icon-wrap" style="background: rgba(76,175,125,0.25); flex-shrink: 0">
-          <v-icon size="32" color="#4CAF7D">mdi-account-plus</v-icon>
+        <div class="action-icon-wrap" style="background: rgba(62,125,202,0.25); flex-shrink: 0">
+          <v-icon size="32" color="#3E7DCA">mdi-account-plus</v-icon>
         </div>
         <div style="flex: 1; min-width: 0">
           <div class="text-subtitle-1 font-weight-bold">Cadastrar Pessoa</div>
@@ -28,8 +28,8 @@
       ripple
     >
       <div style="display: flex; align-items: center; gap: 16px; padding: 24px; flex-wrap: nowrap">
-        <div class="action-icon-wrap" style="background: rgba(76,175,125,0.25); flex-shrink: 0">
-          <v-icon size="32" color="#4CAF7D">mdi-account-group</v-icon>
+        <div class="action-icon-wrap" style="background: rgba(62,125,202,0.25); flex-shrink: 0">
+          <v-icon size="32" color="#3E7DCA">mdi-account-group</v-icon>
         </div>
         <div style="flex: 1; min-width: 0">
           <div class="text-subtitle-1 font-weight-bold">Pessoas Cadastradas</div>
@@ -67,13 +67,13 @@ function onPessoaSalva() {
 <style scoped>
 .action-card {
   cursor: pointer;
-  border: 3px solid #305039;
+  border: 3px solid #3E7DCA;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .action-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(48, 80, 57, 0.25) !important;
+  box-shadow: 0 8px 24px rgba(62, 125, 202, 0.25) !important;
 }
 
 .action-icon-wrap {

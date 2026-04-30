@@ -284,8 +284,8 @@ onMounted(loadData)
 
 <style scoped>
 .stat-card {
-  background-color: #3A4147 !important;
-  border: 2px solid #305039 !important;
+  background-color: #47535F !important;
+  border: 2px solid #3E7DCA !important;
 }
 
 .icon-wrap {
@@ -298,7 +298,7 @@ onMounted(loadData)
 }
 
 .icon-primary {
-  background: rgba(48, 80, 57, 0.35);
+  background: rgba(62, 125, 202, 0.25);
 }
 
 .icon-calcados {

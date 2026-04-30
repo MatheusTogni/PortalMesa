@@ -39,9 +39,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico', 'icons/*.png'],
       manifest: {
-        name: 'Roupas Redime',
-        short_name: 'Roupas Redime',
-        description: 'Sistema de gestão de doações de roupas',
+        name: 'Oficinas mesa',
+        short_name: 'Oficinas mesa',
+        description: 'Oficinas mesa',
         theme_color: '#305039',
         background_color: '#1e2a23',
         display: 'standalone',

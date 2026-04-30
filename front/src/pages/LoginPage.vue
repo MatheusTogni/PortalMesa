@@ -7,7 +7,6 @@
         <div class="logo-circle mx-auto mb-4">
           <img src="/logo.jpeg" alt="Redime" class="logo-img" />
         </div>
-        <p class="text-body-2 mt-1" style="color: rgba(255,255,255,0.6)">Sistema de Doação de Roupas</p>
       </div>
 
       <!-- Formulário -->
@@ -110,17 +109,17 @@ async function handleLogin() {
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #2E3539;
+  background-color: #3B4855;
   padding: 40px 24px;
   overflow-y: auto;
 }
 
 .logo-circle {
-  width: 96px;
-  height: 96px;
+  width: 200px;
+  height: 200px;
   border-radius: 24px;
   overflow: hidden;
-  box-shadow: 0 12px 32px rgba(48, 80, 57, 0.55);
+  box-shadow: 0 12px 32px rgba(62, 125, 202, 0.45);
 }
 
 .logo-img {

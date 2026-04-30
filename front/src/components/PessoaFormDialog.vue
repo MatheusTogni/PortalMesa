@@ -211,6 +211,6 @@ async function save() {
 
 <style scoped>
 .pessoa-card {
-  border: 1.5px solid #305039 !important;
+  border: 1.5px solid #3E7DCA !important;
 }
 </style>

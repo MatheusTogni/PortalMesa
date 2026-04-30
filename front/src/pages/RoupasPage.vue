@@ -71,13 +71,13 @@ function onMovSalva() {
 <style scoped>
 .action-card {
   cursor: pointer;
-  border: 3px solid #305039;
+  border: 3px solid #3E7DCA;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .action-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(48, 80, 57, 0.25) !important;
+  box-shadow: 0 8px 24px rgba(62, 125, 202, 0.25) !important;
 }
 
 .action-icon-wrap {

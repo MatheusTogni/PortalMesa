@@ -11,7 +11,7 @@
       density="comfortable"
       class="mb-4"
       hide-details
-      bg-color="#3A4147"
+      bg-color="#47535F"
       @update:model-value="debouncedSearch"
       @click:clear="onClear"
     />
@@ -22,7 +22,7 @@
     </div>
 
     <!-- Vazio -->
-    <v-card v-else-if="pessoas.length === 0" rounded="xl" class="pa-10 text-center" style="background-color: #3A4147; border: 2px solid #305039">
+    <v-card v-else-if="pessoas.length === 0" rounded="xl" class="pa-10 text-center" style="background-color: #47535F; border: 2px solid #3E7DCA">
       <v-icon size="64" color="grey-lighten-1" class="mb-3">mdi-account-off-outline</v-icon>
       <p class="text-h6 font-weight-medium mb-1">Nenhuma pessoa encontrada</p>
     </v-card>
@@ -142,17 +142,17 @@ onMounted(loadPessoas)
 
 <style scoped>
 .pessoa-card {
-  background-color: #3A4147 !important;
-  border: 2px solid #305039 !important;
+  background-color: #47535F !important;
+  border: 2px solid #3E7DCA !important;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .pessoa-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(48, 80, 57, 0.3) !important;
+  box-shadow: 0 6px 20px rgba(62, 125, 202, 0.3) !important;
 }
 
 .avatar-gradient {
-  background: linear-gradient(135deg, #305039, #4B5459) !important;
+  background: linear-gradient(135deg, #3E7DCA, #576470) !important;
 }
 </style>
