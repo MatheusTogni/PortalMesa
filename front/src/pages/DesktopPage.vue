@@ -7,7 +7,7 @@
         <div class="logo-circle">
           <img src="/logo.jpeg" alt="Mesa" class="logo-img" />
         </div>
-        <span class="text-h6 font-weight-bold text-white">Sistema de Doação de Roupas</span>
+        <span class="text-h6 font-weight-bold text-white">Doação de Roupas</span>
       </div>
       <div style="display: flex; align-items: center; gap: 10px">
         <v-btn variant="tonal" color="white" @click="handleLogout" prepend-icon="mdi-logout" class="text-none" rounded="lg">
