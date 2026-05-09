@@ -33,7 +33,7 @@
         </div>
         <div style="flex: 1; min-width: 0">
           <div class="text-subtitle-1 font-weight-bold">Relatórios Personalizados</div>
-          <div class="text-body-2" style="color: rgba(255,255,255,0.9)">Bairros, ranking de pessoas e mais</div>
+          <div class="text-body-2" style="color: rgba(255,255,255,0.9)">Bairros, ranking e mais</div>
         </div>
         <v-icon size="22" color="white" style="flex-shrink: 0">mdi-chevron-right</v-icon>
       </div>
