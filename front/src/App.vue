@@ -55,8 +55,8 @@
         <span>Pessoas</span>
       </v-btn>
       <v-btn value="relatorios" @click="router.push('/relatorios')">
-        <v-icon>mdi-chart-bar</v-icon>
-        <span>Relatórios</span>
+        <v-icon>mdi-swap-horizontal</v-icon>
+        <span>Movimentações</span>
       </v-btn>
     </v-bottom-navigation>
 

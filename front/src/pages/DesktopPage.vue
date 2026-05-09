@@ -37,22 +37,22 @@
         <div class="actions-wrapper">
           <p class="section-title">Roupas</p>
           <div class="action-grid">
-            <div class="action-card" @click="openMov('entrada')">
-              <div class="action-icon-bg" style="background: rgba(76,175,125,0.2)">
-                <v-icon color="#4CAF7D">mdi-arrow-down-circle</v-icon>
-              </div>
-              <div>
-                <div class="text-body-2 font-weight-bold">Entrada</div>
-                <div class="action-desc">Registrar entrada de roupas</div>
-              </div>
-            </div>
-            <div class="action-card" @click="openMov('saida')">
+            <div class="action-card" @click="movFormOpen = true">
               <div class="action-icon-bg" style="background: rgba(255,152,0,0.18)">
                 <v-icon color="#FF9800">mdi-arrow-up-circle</v-icon>
               </div>
               <div>
-                <div class="text-body-2 font-weight-bold">Saída</div>
+                <div class="text-body-2 font-weight-bold">Nova Saída</div>
                 <div class="action-desc">Registrar saída de roupas</div>
+              </div>
+            </div>
+            <div class="action-card" @click="relatorioOpen = true">
+              <div class="action-icon-bg" style="background: rgba(126,184,255,0.15)">
+                <v-icon color="#7EB8FF">mdi-chart-bar</v-icon>
+              </div>
+              <div>
+                <div class="text-body-2 font-weight-bold">Relatórios</div>
+                <div class="action-desc">Bairros, ranking e mais</div>
               </div>
             </div>
           </div>
@@ -159,9 +159,9 @@
     <!-- ── Dialogs ── -->
     <MovimentacaoFormDialog
       v-model="movFormOpen"
-      :tipo-inicial="tipoSelecionado"
       @saved="onMovSalva"
     />
+    <RelatoriosDialog v-model="relatorioOpen" />
     <PessoaFormDialog
       v-model="pessoaFormOpen"
       :pessoa="null"
@@ -169,7 +169,7 @@
     />
 
     <!-- Pessoa Detalhe Dialog -->
-    <v-dialog v-model="pessoaDetalheOpen" max-width="560" scrollable>
+    <v-dialog persistent v-model="pessoaDetalheOpen" max-width="560" scrollable>
       <v-card rounded="xl" style="background-color: #3B4855; border: 2px solid #3E7DCA; max-height: 85vh">
         <v-card-title class="px-6 py-0" style="display: flex; align-items: center; justify-content: space-between">
           <span class="text-subtitle-1 font-weight-bold">Detalhes da Pessoa</span>
@@ -187,7 +187,7 @@
     </v-dialog>
 
     <!-- People List Dialog -->
-    <v-dialog v-model="pessoasListOpen" max-width="580" scrollable>
+    <v-dialog persistent v-model="pessoasListOpen" max-width="580" scrollable>
       <v-card rounded="xl" style="background-color: #3B4855; border: 2px solid #3E7DCA; max-height: 80vh">
         <v-card-title class="px-6 py-0" style="display: flex; align-items: center; justify-content: space-between">
           <span class="text-subtitle-1 font-weight-bold">Pessoas Cadastradas</span>
@@ -223,7 +223,7 @@
               :key="pessoa.id"
               rounded="xl"
               class="mb-3 pessoa-card"
-              @click="openPessoaDetalhe(pessoa.id); pessoasListOpen = false"
+              @click="openPessoaDetalhe(pessoa.id)"
               ripple
             >
               <div style="display: flex; align-items: center; gap: 12px; padding: 16px; flex-wrap: nowrap">
@@ -274,6 +274,7 @@ import { roupasApi, type Movimentacao } from '@/api/roupas.api'
 import MovimentacaoFormDialog from '@/components/MovimentacaoFormDialog.vue'
 import PessoaFormDialog from '@/components/PessoaFormDialog.vue'
 import PessoaDetalhePage from '@/pages/PessoaDetalhePage.vue'
+import RelatoriosDialog from '@/components/RelatoriosDialog.vue'
 
 const auth = useAuthStore()
 const snackbar = useSnackbarStore()
@@ -281,11 +282,11 @@ const router = useRouter()
 
 const loading = ref(false)
 const movements = ref<Movimentacao[]>([])
-const totalPessoas = ref(0)
+const allPessoas = ref<Pessoa[]>([])
 const dateFilter = ref('all')
 
 const movFormOpen = ref(false)
-const tipoSelecionado = ref<'entrada' | 'saida'>('entrada')
+const relatorioOpen = ref(false)
 const pessoaFormOpen = ref(false)
 const pessoasListOpen = ref(false)
 const pessoaDetalheOpen = ref(false)
@@ -305,53 +306,59 @@ const filters = [
   { label: 'Tudo', value: 'all' },
   { label: 'Este mês', value: 'month' },
   { label: 'Esta semana', value: 'week' },
+  { label: 'Hoje', value: 'today' },
 ]
 
-function startOf(unit: 'week' | 'month') {
+function startOf(unit: 'today' | 'week' | 'month') {
   const d = new Date()
+  if (unit === 'today') return new Date(d.getFullYear(), d.getMonth(), d.getDate())
   if (unit === 'month') return new Date(d.getFullYear(), d.getMonth(), 1)
   const day = d.getDay()
   const diff = d.getDate() - day + (day === 0 ? -6 : 1)
   return new Date(d.getFullYear(), d.getMonth(), diff)
 }
 
+function filterUnit(): 'today' | 'week' | 'month' {
+  if (dateFilter.value === 'month') return 'month'
+  if (dateFilter.value === 'week') return 'week'
+  return 'today'
+}
+
+function parseLocalDate(str: string) {
+  const [y, m, d] = str.split('T')[0].split('-').map(Number)
+  return new Date(y, m - 1, d)
+}
+
 const filteredMovements = computed(() => {
   const list = dateFilter.value === 'all'
     ? movements.value
-    : movements.value.filter((m) => new Date(m.data_movimentacao) >= startOf(dateFilter.value === 'month' ? 'month' : 'week'))
-  return [...list].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+    : movements.value.filter((m) => parseLocalDate(m.data_movimentacao) >= startOf(filterUnit()))
+  return [...list].sort((a, b) => parseLocalDate(b.data_movimentacao).getTime() - parseLocalDate(a.data_movimentacao).getTime())
+})
+
+const filteredPessoas = computed(() => {
+  if (dateFilter.value === 'all') return allPessoas.value
+  const cutoff = startOf(filterUnit())
+  return allPessoas.value.filter((p) => new Date(p.created_at) >= cutoff)
 })
 
 
 
 const stats = computed(() => ({
-  entradas: filteredMovements.value
-    .filter((m) => m.tipo === 'entrada')
-    .reduce((s, m) => s + m.qtd_roupas + m.qtd_calcados + m.qtd_acessorios, 0),
-  saidas: filteredMovements.value
-    .filter((m) => m.tipo === 'saida')
-    .reduce((s, m) => s + m.qtd_roupas + m.qtd_calcados + m.qtd_acessorios, 0),
-  totalItens: filteredMovements.value.reduce((s, m) => s + m.qtd_roupas + m.qtd_calcados + m.qtd_acessorios, 0),
+  saidas: filteredMovements.value.reduce((s, m) => s + m.qtd_roupas + m.qtd_calcados + m.qtd_acessorios, 0),
 }))
 
 const statCards = computed(() => [
-  { label: 'Pessoas', value: totalPessoas.value, icon: 'mdi-account-group', iconColor: '#7EB8FF', iconClass: 'icon-primary' },
-  { label: 'Peças entrada', value: stats.value.entradas, icon: 'mdi-arrow-down-circle', iconColor: 'success', iconClass: 'icon-success' },
-  { label: 'Peças saída', value: stats.value.saidas, icon: 'mdi-arrow-up-circle', iconColor: 'warning', iconClass: 'icon-warning' },
-  { label: 'Total peças', value: stats.value.totalItens, icon: 'mdi-hanger', iconColor: '#7EB8FF', iconClass: 'icon-primary' },
+  { label: 'Pessoas', value: filteredPessoas.value.length, icon: 'mdi-account-group', iconColor: '#7EB8FF', iconClass: 'icon-primary' },
+  { label: 'Peças saídas', value: stats.value.saidas, icon: 'mdi-arrow-up-circle', iconColor: 'warning', iconClass: 'icon-warning' },
 ])
 
 function lastMovByPessoa(pessoaId: string) {
   return movements.value.find((m) => m.pessoa_id === pessoaId) ?? null
 }
 
-function openMov(tipo: 'entrada' | 'saida') {
-  tipoSelecionado.value = tipo
-  movFormOpen.value = true
-}
-
 function formatDate(dateStr: string) {
-  return new Date(dateStr).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })
+  return parseLocalDate(dateStr).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })
 }
 
 function initials(nome: string) {
@@ -373,8 +380,7 @@ function onKeyDown(e: KeyboardEvent) {
   const tag = (e.target as HTMLElement).tagName.toLowerCase()
   if (['input', 'textarea', 'select'].includes(tag)) return
   if (movFormOpen.value || pessoaFormOpen.value || pessoasListOpen.value) return
-  if (e.key === 'e' || e.key === 'E') openMov('entrada')
-  if (e.key === 's' || e.key === 'S') openMov('saida')
+  if (e.key === 's' || e.key === 'S') movFormOpen.value = true
 }
 
 onMounted(() => {
@@ -392,7 +398,7 @@ async function loadData() {
   try {
     const [movsRes, pessoasRes] = await Promise.all([roupasApi.list(), pessoasApi.list()])
     movements.value = movsRes.data
-    totalPessoas.value = pessoasRes.data.length
+    allPessoas.value = pessoasRes.data
   } finally {
     loading.value = false
   }

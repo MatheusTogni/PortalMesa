@@ -37,7 +37,7 @@
         </div>
 
         <div class="d-flex align-center" style="padding-top: 2px">
-          <v-btn icon="mdi-pencil-outline" variant="tonal" color="primary" size="small" @click="pessoaFormOpen = true" />
+          <v-btn icon="mdi-pencil-outline" variant="tonal" color="success" size="small" @click="pessoaFormOpen = true" />
           <v-btn icon="mdi-delete-outline" variant="tonal" color="error" size="small" style="margin-left: 12px" @click="confirmDeleteOpen = true" />
         </div>
       </div>
@@ -46,42 +46,7 @@
     <!-- Totais -->
     <v-card v-if="totais" rounded="xl" class="stat-card mb-4">
       <v-card-text class="pa-4">
-        <p class="section-title mb-3 text-center">Totais</p>
-
-        <!-- Entradas -->
-        <p class="text-caption font-weight-bold mb-2" style="color: #4CAF7D; letter-spacing: 0.05em">
-          <v-icon size="12" color="#4CAF7D">mdi-arrow-down-circle</v-icon> Entradas
-        </p>
-        <v-row dense class="mb-3">
-          <v-col cols="4" class="text-center">
-            <div class="icon-wrap icon-primary mx-auto mb-1">
-              <v-icon color="primary" size="18">mdi-hanger</v-icon>
-            </div>
-            <div class="text-h5 font-weight-bold" style="color: #4CAF7D">{{ totais.entrada_roupas }}</div>
-            <div class="text-caption text-medium-emphasis">Roupas</div>
-          </v-col>
-          <v-col cols="4" class="text-center">
-            <div class="icon-wrap icon-calcados mx-auto mb-1">
-              <v-icon color="pink" size="18">mdi-shoe-formal</v-icon>
-            </div>
-            <div class="text-h5 font-weight-bold" style="color: #4CAF7D">{{ totais.entrada_calcados }}</div>
-            <div class="text-caption text-medium-emphasis">Calçados (Pares)</div>
-          </v-col>
-          <v-col cols="4" class="text-center">
-            <div class="icon-wrap icon-warning mx-auto mb-1">
-              <v-icon color="warning" size="18">mdi-star</v-icon>
-            </div>
-            <div class="text-h5 font-weight-bold" style="color: #4CAF7D">{{ totais.entrada_acessorios }}</div>
-            <div class="text-caption text-medium-emphasis">Acessórios</div>
-          </v-col>
-        </v-row>
-
-        <v-divider style="opacity: 0.15; margin-bottom: 12px" />
-
-        <!-- Saídas -->
-        <p class="text-caption font-weight-bold mb-2" style="color: #FF5252; letter-spacing: 0.05em">
-          <v-icon size="12" color="#FF5252">mdi-arrow-up-circle</v-icon> Saídas
-        </p>
+        <p class="section-title mb-3 text-center">Total de Saídas</p>
         <v-row dense>
           <v-col cols="4" class="text-center">
             <div class="icon-wrap icon-primary mx-auto mb-1">
@@ -122,21 +87,14 @@
         :key="mov.id"
         class="mov-row rounded-xl"
         :class="{ 'mb-3': i < movimentos.length - 1 }"
-        :style="{
-          border: mov.tipo === 'entrada' ? '1.5px solid rgba(76,175,125,0.4)' : '1.5px solid rgba(255,82,82,0.4)',
-          background: mov.tipo === 'entrada' ? 'rgba(48,80,57,0.3)' : 'rgba(120,20,20,0.3)'
-        }"
+        style="border: 1.5px solid rgba(255,82,82,0.4); background: rgba(120,20,20,0.3)"
       >
         <!-- Topo -->
         <div style="display: flex; align-items: center; gap: 10px; padding: 12px 12px 8px; flex-wrap: nowrap">
-          <v-avatar :color="mov.tipo === 'entrada' ? 'success' : 'error'" size="36" rounded="lg" style="flex-shrink: 0">
-            <v-icon color="white" size="18">
-              {{ mov.tipo === 'entrada' ? 'mdi-arrow-down-circle' : 'mdi-arrow-up-circle' }}
-            </v-icon>
+          <v-avatar color="error" size="36" rounded="lg" style="flex-shrink: 0">
+            <v-icon color="white" size="18">mdi-arrow-up-circle</v-icon>
           </v-avatar>
-          <span class="text-body-2 font-weight-bold" :style="{ color: mov.tipo === 'entrada' ? '#4CAF7D' : '#FF5252', flexShrink: 0 }">
-            {{ mov.tipo === 'entrada' ? 'Entrada' : 'Saída' }}
-          </span>
+          <span class="text-body-2 font-weight-bold" style="color: #FF5252; flex-shrink: 0">Saída</span>
           <span style="flex: 1" />
           <v-chip color="orange" variant="tonal" size="x-small" rounded="lg" style="flex-shrink: 0; white-space: nowrap">
             {{ formatDate(mov.data_movimentacao) }}
@@ -157,6 +115,7 @@
             <v-icon size="10">mdi-star</v-icon> {{ mov.qtd_acessorios }} Acessórios
           </div>
           <span style="flex: 1" />
+          <v-btn icon="mdi-pencil-outline" variant="text" color="success" size="x-small" @click.stop="openEditMov(mov)" />
           <v-btn icon="mdi-delete-outline" variant="text" color="error" size="x-small" @click.stop="openConfirmDeleteMov(mov.id)" />
         </div>
 
@@ -175,6 +134,7 @@
     <MovimentacaoFormDialog
       v-model="movFormOpen"
       :pessoa-id="pessoaId"
+      :movimentacao="movEditando"
       @saved="onMovSalva"
     />
     <ConfirmDialog
@@ -219,6 +179,7 @@ const totais = ref<TotalPessoa | null>(null)
 
 const pessoaFormOpen = ref(false)
 const movFormOpen = ref(false)
+const movEditando = ref<Movimentacao | null>(null)
 const confirmDeleteOpen = ref(false)
 const confirmDeleteMovOpen = ref(false)
 const pendingDeleteMovId = ref<string | null>(null)
@@ -233,6 +194,16 @@ function formatDate(dateStr: string) {
     month: 'short',
     year: 'numeric',
   })
+}
+
+function openEditMov(mov: Movimentacao) {
+  movEditando.value = mov
+  movFormOpen.value = true
+}
+
+function openNewMov() {
+  movEditando.value = null
+  movFormOpen.value = true
 }
 
 function openConfirmDeleteMov(id: string) {

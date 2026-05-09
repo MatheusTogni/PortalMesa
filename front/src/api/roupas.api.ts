@@ -14,15 +14,16 @@ export interface Movimentacao {
 }
 
 export interface TotalPessoa {
-  entrada_roupas: number
-  entrada_calcados: number
-  entrada_acessorios: number
   saida_roupas: number
   saida_calcados: number
   saida_acessorios: number
 }
 
-export type CreateMovimentacaoData = Omit<Movimentacao, 'id' | 'created_at' | 'pessoa_nome'> & {
+export type CreateMovimentacaoData = {
+  pessoa_id: string
+  qtd_roupas: number
+  qtd_calcados: number
+  qtd_acessorios: number
   data_movimentacao?: string
   observacoes?: string
 }
@@ -39,6 +40,9 @@ export const roupasApi = {
 
   create: (data: CreateMovimentacaoData) =>
     api.post<Movimentacao>('/roupas', data),
+
+  update: (id: string, data: Partial<Omit<CreateMovimentacaoData, 'pessoa_id'>>) =>
+    api.patch<Movimentacao>(`/roupas/${id}`, data),
 
   remove: (id: string) =>
     api.delete(`/roupas/${id}`),

@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
-import { CreateMovimentacaoDto } from './roupas.dto';
+import { CreateMovimentacaoDto, UpdateMovimentacaoDto } from './roupas.dto';
 
 @Injectable()
 export class RoupasService {
@@ -30,28 +30,19 @@ export class RoupasService {
 
   async totalByPessoa(pessoaId: string) {
     const row = await this.db.queryOne<{
-      entrada_roupas: string;
-      entrada_calcados: string;
-      entrada_acessorios: string;
       saida_roupas: string;
       saida_calcados: string;
       saida_acessorios: string;
     }>(
       `SELECT
-         COALESCE(SUM(CASE WHEN tipo = 'entrada' THEN qtd_roupas     ELSE 0 END), 0) AS entrada_roupas,
-         COALESCE(SUM(CASE WHEN tipo = 'entrada' THEN qtd_calcados   ELSE 0 END), 0) AS entrada_calcados,
-         COALESCE(SUM(CASE WHEN tipo = 'entrada' THEN qtd_acessorios ELSE 0 END), 0) AS entrada_acessorios,
-         COALESCE(SUM(CASE WHEN tipo = 'saida'   THEN qtd_roupas     ELSE 0 END), 0) AS saida_roupas,
-         COALESCE(SUM(CASE WHEN tipo = 'saida'   THEN qtd_calcados   ELSE 0 END), 0) AS saida_calcados,
-         COALESCE(SUM(CASE WHEN tipo = 'saida'   THEN qtd_acessorios ELSE 0 END), 0) AS saida_acessorios
+         COALESCE(SUM(qtd_roupas),     0) AS saida_roupas,
+         COALESCE(SUM(qtd_calcados),   0) AS saida_calcados,
+         COALESCE(SUM(qtd_acessorios), 0) AS saida_acessorios
        FROM movimentacoes_roupas
-       WHERE pessoa_id = $1`,
+       WHERE pessoa_id = $1 AND tipo = 'saida'`,
       [pessoaId],
     );
     return {
-      entrada_roupas:     Number(row?.entrada_roupas ?? 0),
-      entrada_calcados:   Number(row?.entrada_calcados ?? 0),
-      entrada_acessorios: Number(row?.entrada_acessorios ?? 0),
       saida_roupas:       Number(row?.saida_roupas ?? 0),
       saida_calcados:     Number(row?.saida_calcados ?? 0),
       saida_acessorios:   Number(row?.saida_acessorios ?? 0),
@@ -66,7 +57,7 @@ export class RoupasService {
        RETURNING *`,
       [
         dto.pessoa_id,
-        dto.tipo,
+        'saida',
         dto.qtd_roupas,
         dto.qtd_calcados,
         dto.qtd_acessorios,
@@ -74,6 +65,28 @@ export class RoupasService {
         dto.observacoes ?? null,
       ],
     );
+  }
+
+  async update(id: string, dto: UpdateMovimentacaoDto) {
+    const sets: string[] = []
+    const values: unknown[] = []
+    let i = 1
+
+    if (dto.qtd_roupas !== undefined)     { sets.push(`qtd_roupas = $${i++}`);     values.push(dto.qtd_roupas) }
+    if (dto.qtd_calcados !== undefined)   { sets.push(`qtd_calcados = $${i++}`);   values.push(dto.qtd_calcados) }
+    if (dto.qtd_acessorios !== undefined) { sets.push(`qtd_acessorios = $${i++}`); values.push(dto.qtd_acessorios) }
+    if (dto.data_movimentacao !== undefined) { sets.push(`data_movimentacao = $${i++}`); values.push(dto.data_movimentacao) }
+    if ('observacoes' in dto) { sets.push(`observacoes = $${i++}`); values.push(dto.observacoes ?? null) }
+
+    if (sets.length === 0) throw new Error('Nenhum campo para atualizar')
+
+    values.push(id)
+    const row = await this.db.queryOne(
+      `UPDATE movimentacoes_roupas SET ${sets.join(', ')} WHERE id = $${i} RETURNING *`,
+      values,
+    )
+    if (!row) throw new NotFoundException('Movimentação não encontrada')
+    return row
   }
 
   async remove(id: string) {

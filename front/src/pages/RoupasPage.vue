@@ -1,30 +1,11 @@
 <template>
   <div class="px-5 pt-6 pb-6">
 
-    <!-- Card Entrada -->
-    <v-card
-      rounded="xl"
-      class="action-card mb-4"
-      @click="openMov('entrada')"
-      ripple
-    >
-      <div style="display: flex; align-items: center; gap: 16px; padding: 24px; flex-wrap: nowrap">
-        <div class="action-icon-wrap" style="background: rgba(76,175,125,0.25); flex-shrink: 0">
-          <v-icon size="32" color="#4CAF7D">mdi-arrow-down-circle</v-icon>
-        </div>
-        <div style="flex: 1; min-width: 0">
-          <div class="text-subtitle-1 font-weight-bold">Entrada</div>
-          <div class="text-body-2 text-medium-emphasis">Registrar entrada de roupas</div>
-        </div>
-        <v-icon size="22" color="white" style="flex-shrink: 0">mdi-chevron-right</v-icon>
-      </div>
-    </v-card>
-
     <!-- Card Saída -->
     <v-card
       rounded="xl"
       class="action-card"
-      @click="openMov('saida')"
+      @click="movFormOpen = true"
       ripple
     >
       <div style="display: flex; align-items: center; gap: 16px; padding: 24px; flex-wrap: nowrap">
@@ -32,19 +13,38 @@
           <v-icon size="32" color="#FF9800">mdi-arrow-up-circle</v-icon>
         </div>
         <div style="flex: 1; min-width: 0">
-          <div class="text-subtitle-1 font-weight-bold">Saída</div>
+          <div class="text-subtitle-1 font-weight-bold">Nova Saída</div>
           <div class="text-body-2 text-medium-emphasis">Registrar saída de roupas</div>
         </div>
         <v-icon size="22" color="white" style="flex-shrink: 0">mdi-chevron-right</v-icon>
       </div>
     </v-card>
 
-    <!-- Dialog -->
+    <!-- Card Relatórios Personalizados -->
+    <v-card
+      rounded="xl"
+      class="action-card mt-4"
+      @click="relatorioOpen = true"
+      ripple
+    >
+      <div style="display: flex; align-items: center; gap: 16px; padding: 24px; flex-wrap: nowrap">
+        <div class="action-icon-wrap" style="background: rgba(126,184,255,0.15); flex-shrink: 0">
+          <v-icon size="32" color="#7EB8FF">mdi-chart-bar</v-icon>
+        </div>
+        <div style="flex: 1; min-width: 0">
+          <div class="text-subtitle-1 font-weight-bold">Relatórios Personalizados</div>
+          <div class="text-body-2 text-medium-emphasis">Bairros, ranking de pessoas e mais</div>
+        </div>
+        <v-icon size="22" color="white" style="flex-shrink: 0">mdi-chevron-right</v-icon>
+      </div>
+    </v-card>
+
+    <!-- Dialogs -->
     <MovimentacaoFormDialog
       v-model="movFormOpen"
-      :tipo-inicial="tipoSelecionado"
       @saved="onMovSalva"
     />
+    <RelatoriosDialog v-model="relatorioOpen" />
   </div>
 </template>
 
@@ -52,16 +52,11 @@
 import { ref } from 'vue'
 import { useSnackbarStore } from '@/stores/snackbar.store'
 import MovimentacaoFormDialog from '@/components/MovimentacaoFormDialog.vue'
+import RelatoriosDialog from '@/components/RelatoriosDialog.vue'
 
 const snackbar = useSnackbarStore()
-
 const movFormOpen = ref(false)
-const tipoSelecionado = ref<'entrada' | 'saida'>('entrada')
-
-function openMov(tipo: 'entrada' | 'saida') {
-  tipoSelecionado.value = tipo
-  movFormOpen.value = true
-}
+const relatorioOpen = ref(false)
 
 function onMovSalva() {
   snackbar.notify('Movimentação registrada!')

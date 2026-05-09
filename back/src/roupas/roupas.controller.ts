@@ -1,9 +1,9 @@
 import {
-  Controller, Get, Post, Delete,
+  Controller, Get, Post, Patch, Delete,
   Param, Body, HttpCode, HttpStatus,
 } from '@nestjs/common';
 import { RoupasService } from './roupas.service';
-import { CreateMovimentacaoDto } from './roupas.dto';
+import { CreateMovimentacaoDto, UpdateMovimentacaoDto } from './roupas.dto';
 
 @Controller('roupas')
 export class RoupasController {
@@ -27,6 +27,11 @@ export class RoupasController {
   @Post()
   create(@Body() dto: CreateMovimentacaoDto) {
     return this.roupasService.create(dto);
+  }
+
+  @Patch(':id')
+  update(@Param('id') id: string, @Body() dto: UpdateMovimentacaoDto) {
+    return this.roupasService.update(id, dto);
   }
 
   @Delete(':id')

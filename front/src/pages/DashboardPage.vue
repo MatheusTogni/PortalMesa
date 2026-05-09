@@ -3,7 +3,7 @@
 
     <!-- 4 Cards 2x2 -->
     <v-row dense class="mb-4">
-      <v-col v-for="(card, i) in statCards" :key="card.label" cols="6">
+      <v-col v-for="(card, i) in statCards" :key="card.label" cols="6" sm="6">
         <v-card rounded="xl" class="stat-card" :style="{ animationDelay: `${i * 60}ms` }">
           <v-card-text class="pa-5 d-flex flex-column align-center text-center">
             <div class="icon-wrap mb-3" :class="card.iconClass">
@@ -103,13 +103,13 @@
 <script lang="ts" setup>
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { pessoasApi } from '@/api/pessoas.api'
+import { pessoasApi, type Pessoa } from '@/api/pessoas.api'
 import { roupasApi, type Movimentacao } from '@/api/roupas.api'
 
 const router = useRouter()
 const loading = ref(false)
 const movements = ref<Movimentacao[]>([])
-const totalPessoas = ref(0)
+const allPessoas = ref<Pessoa[]>([])
 const dateFilter = ref('all')
 const visibleCount = ref(8)
 
@@ -117,44 +117,55 @@ const filters = [
   { label: 'Tudo', value: 'all' },
   { label: 'Este mês', value: 'month' },
   { label: 'Esta semana', value: 'week' },
+  { label: 'Hoje', value: 'today' },
 ]
 
-function startOf(unit: 'week' | 'month') {
+function startOf(unit: 'today' | 'week' | 'month') {
   const d = new Date()
+  if (unit === 'today') return new Date(d.getFullYear(), d.getMonth(), d.getDate())
   if (unit === 'month') return new Date(d.getFullYear(), d.getMonth(), 1)
   const day = d.getDay()
   const diff = d.getDate() - day + (day === 0 ? -6 : 1)
   return new Date(d.getFullYear(), d.getMonth(), diff)
 }
 
+function filterUnit(): 'today' | 'week' | 'month' {
+  if (dateFilter.value === 'month') return 'month'
+  if (dateFilter.value === 'week') return 'week'
+  return 'today'
+}
+
+function parseLocalDate(str: string) {
+  const [y, m, d] = str.split('T')[0].split('-').map(Number)
+  return new Date(y, m - 1, d)
+}
+
 const filteredMovements = computed(() => {
   const list = dateFilter.value === 'all'
     ? movements.value
-    : movements.value.filter((m) => new Date(m.data_movimentacao) >= startOf(dateFilter.value === 'month' ? 'month' : 'week'))
-  return [...list].sort((a, b) => new Date(b.data_movimentacao).getTime() - new Date(a.data_movimentacao).getTime())
+    : movements.value.filter((m) => parseLocalDate(m.data_movimentacao) >= startOf(filterUnit()))
+  return [...list].sort((a, b) => parseLocalDate(b.data_movimentacao).getTime() - parseLocalDate(a.data_movimentacao).getTime())
+})
+
+const filteredPessoas = computed(() => {
+  if (dateFilter.value === 'all') return allPessoas.value
+  const cutoff = startOf(filterUnit())
+  return allPessoas.value.filter((p) => new Date(p.created_at) >= cutoff)
 })
 
 const pagedMovements = computed(() => filteredMovements.value.slice(0, visibleCount.value))
 
 const stats = computed(() => ({
-  entradas: filteredMovements.value
-    .filter((m) => m.tipo === 'entrada')
-    .reduce((s, m) => s + m.qtd_roupas + m.qtd_calcados + m.qtd_acessorios, 0),
-  saidas: filteredMovements.value
-    .filter((m) => m.tipo === 'saida')
-    .reduce((s, m) => s + m.qtd_roupas + m.qtd_calcados + m.qtd_acessorios, 0),
-  totalItens: filteredMovements.value.reduce((s, m) => s + m.qtd_roupas + m.qtd_calcados + m.qtd_acessorios, 0),
+  saidas: filteredMovements.value.reduce((s, m) => s + m.qtd_roupas + m.qtd_calcados + m.qtd_acessorios, 0),
 }))
 
 const statCards = computed(() => [
-  { label: 'Pessoas', value: totalPessoas.value, icon: 'mdi-account-group', iconColor: '#7EB8FF', iconClass: 'icon-primary' },
-  { label: 'Peças entrada', value: stats.value.entradas, icon: 'mdi-arrow-down-circle', iconColor: 'success', iconClass: 'icon-success' },
-  { label: 'Peças saída', value: stats.value.saidas, icon: 'mdi-arrow-up-circle', iconColor: 'warning', iconClass: 'icon-warning' },
-  { label: 'Total peças', value: stats.value.totalItens, icon: 'mdi-hanger', iconColor: '#7EB8FF', iconClass: 'icon-primary' },
+  { label: 'Pessoas', value: filteredPessoas.value.length, icon: 'mdi-account-group', iconColor: '#7EB8FF', iconClass: 'icon-primary' },
+  { label: 'Peças saídas', value: stats.value.saidas, icon: 'mdi-arrow-up-circle', iconColor: 'warning', iconClass: 'icon-warning' },
 ])
 
 function formatDate(dateStr: string) {
-  return new Date(dateStr).toLocaleDateString('pt-BR', {
+  return parseLocalDate(dateStr).toLocaleDateString('pt-BR', {
     day: '2-digit', month: 'short', year: 'numeric',
   })
 }
@@ -167,7 +178,7 @@ onMounted(async () => {
       pessoasApi.list(),
     ])
     movements.value = movsRes.data
-    totalPessoas.value = pessoasRes.data.length
+    allPessoas.value = pessoasRes.data
   } finally {
     loading.value = false
   }

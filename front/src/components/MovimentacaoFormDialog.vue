@@ -1,5 +1,5 @@
 <template>
-  <v-dialog v-model="dialog" max-width="480" :persistent="loading">
+  <v-dialog persistent v-model="dialog" max-width="480" :persistent="loading">
     <PessoaFormDialog
       v-model="pessoaFormOpen"
       :pessoa="null"
@@ -20,7 +20,7 @@
             style="margin-left: -6px"
           />
           <span class="text-subtitle-1 font-weight-bold">
-            {{ step === 1 ? (form.tipo === 'entrada' ? 'Nova Entrada' : 'Nova Saída') : 'Confirmar Registro' }}
+            {{ step === 1 ? (isEditing ? 'Editar Saída' : 'Nova Saída') : 'Confirmar Registro' }}
           </span>
         </div>
         <v-btn icon="mdi-close" variant="text" size="large" :disabled="loading" @click="dialog = false" style="margin-right: -8px" />
@@ -32,7 +32,7 @@
         <v-form ref="formRef" @submit.prevent="goToConfirm">
 
           <v-autocomplete
-            v-if="!pessoaId"
+            v-if="!pessoaId && !isEditing"
             v-model="selectedPessoaId"
             :items="pessoas"
             item-title="nome"
@@ -62,10 +62,16 @@
             </template>
           </v-autocomplete>
 
-          <div v-if="ultimaMov" class="mb-3 px-1">
-            <span class="text-caption" :style="{ color: ultimaMov.tipo === 'entrada' ? '#4CAF7D' : '#FF5252' }">
-              <v-icon size="11">{{ ultimaMov.tipo === 'entrada' ? 'mdi-arrow-down-circle' : 'mdi-arrow-up-circle' }}</v-icon>
-              Última Movimentação: <br>{{ ultimaMov.tipo === 'entrada' ? 'Entrada' : 'Saída' }} em {{ formatDate(ultimaMov.data_movimentacao) }}
+          <div v-if="isEditing" class="mb-3 px-1">
+            <span class="text-caption text-medium-emphasis">
+              <v-icon size="11" class="mr-1">mdi-account</v-icon>{{ movimentacao.pessoa_nome }}
+            </span>
+          </div>
+
+          <div v-else-if="ultimaMov" class="mb-3 px-1">
+            <span class="text-caption" style="color: #FF5252">
+              <v-icon size="11">mdi-arrow-up-circle</v-icon>
+              Última Saída em {{ formatDate(ultimaMov.data_movimentacao) }}
             </span>
           </div>
           <div v-else-if="selectedPessoaId && !loadingUltimaMov" class="mb-3 px-1">
@@ -129,20 +135,8 @@
       <v-card-text v-else class="pa-4">
         <div class="confirm-box mb-3">
           <div class="confirm-row">
-            <span class="confirm-label">Tipo</span>
-            <v-chip
-              size="small"
-              rounded="lg"
-              :color="form.tipo === 'entrada' ? 'success' : 'warning'"
-              variant="tonal"
-            >
-              {{ form.tipo === 'entrada' ? 'Entrada' : 'Saída' }}
-            </v-chip>
-          </div>
-          <v-divider class="my-2" style="opacity: 0.15" />
-          <div class="confirm-row">
             <span class="confirm-label">Pessoa</span>
-            <span class="confirm-value">{{ pessoaNomeSelecionado }}</span>
+            <span class="confirm-value">{{ isEditing ? movimentacao.pessoa_nome : pessoaNomeSelecionado }}</span>
           </div>
           <v-divider class="my-2" style="opacity: 0.15" />
           <div class="confirm-row">
@@ -209,7 +203,7 @@ import PessoaFormDialog from '@/components/PessoaFormDialog.vue'
 const props = defineProps({
   modelValue: Boolean,
   pessoaId: String,
-  tipoInicial: { type: String, default: 'entrada' },
+  movimentacao: { type: Object, default: null },
 })
 
 const emit = defineEmits(['update:modelValue', 'saved'])
@@ -218,6 +212,8 @@ const dialog = computed({
   get: () => props.modelValue,
   set: (v) => emit('update:modelValue', v),
 })
+
+const isEditing = computed(() => !!props.movimentacao)
 
 const formRef = ref()
 const loading = ref(false)
@@ -230,17 +226,18 @@ const pessoaFormOpen = ref(false)
 const pessoaSearchQuery = ref('')
 const step = ref(1)
 
-const pessoaNomeSelecionado = computed(() => {
-  if (props.pessoaId) return ''
-  return pessoas.value.find((p) => p.id === selectedPessoaId.value)?.nome ?? ''
-})
+const pessoaNomeSelecionado = computed(() =>
+  pessoas.value.find((p) => p.id === selectedPessoaId.value)?.nome ?? ''
+)
 
 const totalItens = computed(() =>
   (form.value.qtd_roupas || 0) + (form.value.qtd_calcados || 0) + (form.value.qtd_acessorios || 0)
 )
 
 function formatDate(dateStr) {
-  return new Date(dateStr).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })
+  if (!dateStr) return ''
+  const [y, m, d] = dateStr.split('T')[0].split('-').map(Number)
+  return new Date(y, m - 1, d).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })
 }
 
 async function onPessoaSelected(id) {
@@ -256,7 +253,6 @@ async function onPessoaSelected(id) {
 }
 
 const form = ref({
-  tipo: 'entrada',
   qtd_roupas: 0,
   qtd_calcados: 0,
   qtd_acessorios: 0,
@@ -267,19 +263,28 @@ const form = ref({
 watch(
   () => props.modelValue,
   async (open) => {
-    if (open) {
-      step.value = 1
+    if (!open) return
+    step.value = 1
+    selectedPessoaId.value = null
+    ultimaMov.value = null
+
+    if (isEditing.value) {
+      const mov = props.movimentacao
       form.value = {
-        tipo: props.tipoInicial,
+        qtd_roupas: mov.qtd_roupas,
+        qtd_calcados: mov.qtd_calcados,
+        qtd_acessorios: mov.qtd_acessorios,
+        data_movimentacao: mov.data_movimentacao.split('T')[0],
+        observacoes: mov.observacoes || '',
+      }
+    } else {
+      form.value = {
         qtd_roupas: 0,
         qtd_calcados: 0,
         qtd_acessorios: 0,
         data_movimentacao: new Date().toISOString().split('T')[0],
         observacoes: '',
       }
-      selectedPessoaId.value = null
-      ultimaMov.value = null
-
       if (!props.pessoaId) {
         loadingPessoas.value = true
         try {
@@ -305,26 +310,32 @@ async function onPessoaCriada(pessoa) {
 async function goToConfirm() {
   const { valid } = await formRef.value.validate()
   if (!valid) return
-  const pessoaId = props.pessoaId ?? selectedPessoaId.value
-  if (!pessoaId) return
+  if (!isEditing.value && !props.pessoaId && !selectedPessoaId.value) return
   step.value = 2
 }
 
 async function save() {
-  const pessoaId = props.pessoaId ?? selectedPessoaId.value
-  if (!pessoaId) return
-
   loading.value = true
   try {
-    await roupasApi.create({
-      pessoa_id: pessoaId,
-      tipo: form.value.tipo,
-      qtd_roupas: form.value.qtd_roupas,
-      qtd_calcados: form.value.qtd_calcados,
-      qtd_acessorios: form.value.qtd_acessorios,
-      data_movimentacao: form.value.data_movimentacao || undefined,
-      observacoes: form.value.observacoes || undefined,
-    })
+    if (isEditing.value) {
+      await roupasApi.update(props.movimentacao.id, {
+        qtd_roupas: form.value.qtd_roupas,
+        qtd_calcados: form.value.qtd_calcados,
+        qtd_acessorios: form.value.qtd_acessorios,
+        data_movimentacao: form.value.data_movimentacao || undefined,
+        observacoes: form.value.observacoes || undefined,
+      })
+    } else {
+      const pessoaId = props.pessoaId ?? selectedPessoaId.value
+      await roupasApi.create({
+        pessoa_id: pessoaId,
+        qtd_roupas: form.value.qtd_roupas,
+        qtd_calcados: form.value.qtd_calcados,
+        qtd_acessorios: form.value.qtd_acessorios,
+        data_movimentacao: form.value.data_movimentacao || undefined,
+        observacoes: form.value.observacoes || undefined,
+      })
+    }
     emit('saved')
     dialog.value = false
   } finally {
