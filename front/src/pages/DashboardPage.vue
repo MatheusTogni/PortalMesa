@@ -27,10 +27,56 @@
           :key="f.value"
           class="filter-chip"
           :class="{ active: dateFilter === f.value }"
-          @click="dateFilter = f.value"
+          @click="selectFilter(f.value)"
         >{{ f.label }}</button>
       </div>
     </div>
+
+    <!-- Dialog Filtro Personalizado -->
+    <v-dialog v-model="customDateOpen" max-width="340" persistent>
+      <v-card rounded="xl" style="background-color: #3B4855; border: 2px solid #3E7DCA">
+        <v-card-title class="px-6 py-0" style="display: flex; align-items: center; justify-content: space-between">
+          <span class="text-subtitle-1 font-weight-bold">Período personalizado</span>
+          <v-btn icon="mdi-close" variant="text" size="large" @click="cancelCustomFilter" style="margin-right: -8px" />
+        </v-card-title>
+        <v-divider />
+        <v-card-text class="px-5 pt-4 pb-4">
+          <v-text-field
+            v-model="customDateStart"
+            label="Data inicial"
+            type="date"
+            variant="outlined"
+            rounded="lg"
+            density="comfortable"
+            bg-color="#47535F"
+            hide-details
+            class="mb-3"
+          />
+          <v-text-field
+            v-model="customDateEnd"
+            label="Data final"
+            type="date"
+            variant="outlined"
+            rounded="lg"
+            density="comfortable"
+            bg-color="#47535F"
+            hide-details
+          />
+        </v-card-text>
+        <v-card-actions class="px-5 pb-5" style="gap: 8px">
+          <v-btn variant="flat" color="error" rounded="lg" class="text-none" @click="cancelCustomFilter">Fechar</v-btn>
+          <v-spacer />
+          <v-btn
+            color="success"
+            variant="flat"
+            rounded="lg"
+            class="text-none"
+            :disabled="!customDateStart || !customDateEnd"
+            @click="applyCustomFilter"
+          >Buscar</v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
 
     <div v-if="loading" style="position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 10">
       <v-progress-circular indeterminate color="primary" size="48" />
@@ -118,7 +164,35 @@ const filters = [
   { label: 'Este mês', value: 'month' },
   { label: 'Esta semana', value: 'week' },
   { label: 'Hoje', value: 'today' },
+  { label: 'Personalizado', value: 'custom' },
 ]
+
+const customDateOpen = ref(false)
+const customDateStart = ref('')
+const customDateEnd = ref('')
+
+function selectFilter(value: string) {
+  if (value === 'custom') {
+    customDateOpen.value = true
+  } else {
+    dateFilter.value = value
+    visibleCount.value = 8
+  }
+}
+
+function applyCustomFilter() {
+  if (!customDateStart.value || !customDateEnd.value) return
+  dateFilter.value = 'custom'
+  visibleCount.value = 8
+  customDateOpen.value = false
+}
+
+function cancelCustomFilter() {
+  customDateOpen.value = false
+  if (dateFilter.value === 'custom' && (!customDateStart.value || !customDateEnd.value)) {
+    dateFilter.value = 'all'
+  }
+}
 
 function startOf(unit: 'today' | 'week' | 'month') {
   const d = new Date()
@@ -141,9 +215,19 @@ function parseLocalDate(str: string) {
 }
 
 const filteredMovements = computed(() => {
-  const list = dateFilter.value === 'all'
-    ? movements.value
-    : movements.value.filter((m) => parseLocalDate(m.data_movimentacao) >= startOf(filterUnit()))
+  let list: Movimentacao[]
+  if (dateFilter.value === 'all') {
+    list = movements.value
+  } else if (dateFilter.value === 'custom') {
+    const start = new Date(customDateStart.value + 'T00:00:00')
+    const end = new Date(customDateEnd.value + 'T00:00:00')
+    list = movements.value.filter((m) => {
+      const d = parseLocalDate(m.data_movimentacao)
+      return d >= start && d <= end
+    })
+  } else {
+    list = movements.value.filter((m) => parseLocalDate(m.data_movimentacao) >= startOf(filterUnit()))
+  }
   return [...list].sort((a, b) => {
     const diff = parseLocalDate(b.data_movimentacao).getTime() - parseLocalDate(a.data_movimentacao).getTime()
     return diff !== 0 ? diff : new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
@@ -152,6 +236,15 @@ const filteredMovements = computed(() => {
 
 const filteredPessoas = computed(() => {
   if (dateFilter.value === 'all') return allPessoas.value
+  if (dateFilter.value === 'custom') {
+    if (!customDateStart.value || !customDateEnd.value) return allPessoas.value
+    const start = new Date(customDateStart.value + 'T00:00:00')
+    const end = new Date(customDateEnd.value + 'T23:59:59')
+    return allPessoas.value.filter((p) => {
+      const d = new Date(p.created_at)
+      return d >= start && d <= end
+    })
+  }
   const cutoff = startOf(filterUnit())
   return allPessoas.value.filter((p) => new Date(p.created_at) >= cutoff)
 })
@@ -227,7 +320,7 @@ onMounted(async () => {
   padding: 4px 10px;
   border-radius: 20px;
   border: 1.5px solid rgba(255, 255, 255, 0.15);
-  color: rgba(255, 255, 255, 0.45);
+  color: rgba(255, 255, 255, 0.75);
   background: transparent;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -270,7 +363,7 @@ onMounted(async () => {
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.45);
+  color: rgba(255, 255, 255, 0.7);
 }
 
 @keyframes fadeSlideUp {

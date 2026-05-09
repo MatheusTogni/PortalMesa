@@ -14,7 +14,7 @@
         </div>
         <div style="flex: 1; min-width: 0">
           <div class="text-subtitle-1 font-weight-bold">Nova Saída</div>
-          <div class="text-body-2 text-medium-emphasis">Registrar saída de roupas</div>
+          <div class="text-body-2" style="color: rgba(255,255,255,0.9)">Registrar saída de roupas</div>
         </div>
         <v-icon size="22" color="white" style="flex-shrink: 0">mdi-chevron-right</v-icon>
       </div>
@@ -28,12 +28,12 @@
       ripple
     >
       <div style="display: flex; align-items: center; gap: 16px; padding: 24px; flex-wrap: nowrap">
-        <div class="action-icon-wrap" style="background: rgba(126,184,255,0.15); flex-shrink: 0">
+        <div class="action-icon-wrap" style="background: rgba(62,125,202,0.45); flex-shrink: 0">
           <v-icon size="32" color="#7EB8FF">mdi-chart-bar</v-icon>
         </div>
         <div style="flex: 1; min-width: 0">
           <div class="text-subtitle-1 font-weight-bold">Relatórios Personalizados</div>
-          <div class="text-body-2 text-medium-emphasis">Bairros, ranking de pessoas e mais</div>
+          <div class="text-body-2" style="color: rgba(255,255,255,0.9)">Bairros, ranking de pessoas e mais</div>
         </div>
         <v-icon size="22" color="white" style="flex-shrink: 0">mdi-chevron-right</v-icon>
       </div>

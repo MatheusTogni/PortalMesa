@@ -15,7 +15,7 @@
           v-model="form.login"
           label="Login"
           type="text"
-          prepend-inner-icon="mdi-email-outline"
+          prepend-inner-icon="mdi-account-outline"
           :rules="emailRules"
           class="mb-4"
           autofocus
