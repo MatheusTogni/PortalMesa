@@ -144,7 +144,10 @@ const filteredMovements = computed(() => {
   const list = dateFilter.value === 'all'
     ? movements.value
     : movements.value.filter((m) => parseLocalDate(m.data_movimentacao) >= startOf(filterUnit()))
-  return [...list].sort((a, b) => parseLocalDate(b.data_movimentacao).getTime() - parseLocalDate(a.data_movimentacao).getTime())
+  return [...list].sort((a, b) => {
+    const diff = parseLocalDate(b.data_movimentacao).getTime() - parseLocalDate(a.data_movimentacao).getTime()
+    return diff !== 0 ? diff : new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+  })
 })
 
 const filteredPessoas = computed(() => {

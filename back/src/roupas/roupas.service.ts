@@ -23,7 +23,7 @@ export class RoupasService {
               data_movimentacao, observacoes, created_at
        FROM movimentacoes_roupas
        WHERE pessoa_id = $1
-       ORDER BY data_movimentacao DESC`,
+       ORDER BY data_movimentacao DESC, created_at DESC`,
       [pessoaId],
     );
   }
