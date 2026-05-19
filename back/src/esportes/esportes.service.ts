@@ -211,9 +211,12 @@ export class EsportesService {
 
   // ─── Chamadas ─────────────────────────────────────────────────────────────────
 
-  async findAllChamadas(atividadeId?: string) {
-    const where = atividadeId ? `WHERE c.atividade_id = $1` : '';
-    const params = atividadeId ? [atividadeId] : [];
+  async findAllChamadas(atividadeId?: string, modulo?: string) {
+    const conditions: string[] = [];
+    const params: string[] = [];
+    if (atividadeId) { params.push(atividadeId); conditions.push(`c.atividade_id = $${params.length}`); }
+    if (modulo)      { params.push(modulo);      conditions.push(`e.modulo = $${params.length}`); }
+    const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
     return this.db.query(
       `SELECT c.*, e.nome AS atividade_nome, e.modulo,
               COUNT(cf.aluno_id)::int AS total_presentes

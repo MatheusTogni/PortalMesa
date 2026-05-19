@@ -99,8 +99,11 @@ export class EsportesController {
   // ─── Chamadas ─────────────────────────────────────────────────────────────────
 
   @Get('chamadas/lista')
-  findAllChamadas(@Query('atividadeId') atividadeId?: string) {
-    return this.svc.findAllChamadas(atividadeId);
+  findAllChamadas(
+    @Query('atividadeId') atividadeId?: string,
+    @Query('modulo') modulo?: string,
+  ) {
+    return this.svc.findAllChamadas(atividadeId, modulo);
   }
 
   @Get('chamadas/:id')

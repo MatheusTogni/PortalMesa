@@ -62,6 +62,18 @@ const router = createRouter({
       path: '/esportes-alunos',
       component: () => import('@/pages/EsportesAlunosPage.vue'),
     },
+    {
+      path: '/artes',
+      component: () => import('@/pages/ArtesPage.vue'),
+    },
+    {
+      path: '/artes-lista',
+      component: () => import('@/pages/ArtesListPage.vue'),
+    },
+    {
+      path: '/artes-alunos',
+      component: () => import('@/pages/ArtesAlunosPage.vue'),
+    },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
 })

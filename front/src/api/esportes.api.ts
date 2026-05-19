@@ -108,8 +108,13 @@ export const esportesApi = {
     api.delete(`/esportes/vincular/${alunoId}/${atividadeId}`),
 
   // Chamadas
-  listChamadas: (atividadeId?: string) =>
-    api.get<Chamada[]>('/esportes/chamadas/lista', { params: atividadeId ? { atividadeId } : undefined }),
+  listChamadas: (atividadeId?: string, modulo?: string) =>
+    api.get<Chamada[]>('/esportes/chamadas/lista', {
+      params: {
+        ...(atividadeId ? { atividadeId } : {}),
+        ...(modulo ? { modulo } : {}),
+      },
+    }),
 
   getChamada: (id: string) =>
     api.get<ChamadaDetalhes>(`/esportes/chamadas/${id}`),

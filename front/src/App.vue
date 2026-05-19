@@ -37,6 +37,7 @@
       <template v-if="auth.isAuthenticated && lgAndUp && !isDetailPage">
         <DesktopPage v-if="modulo === 'roupas'" />
         <DesktopEsportesPage v-else-if="modulo === 'esportes'" />
+        <DesktopArtesPage v-else-if="modulo === 'artes'" />
         <DesktopPage v-else />
       </template>
       <router-view v-else />
@@ -62,6 +63,20 @@
         <v-btn value="esportes-lista" @click="router.push('/esportes-lista')">
           <v-icon>mdi-clipboard-list-outline</v-icon>
           <span>Modalidades</span>
+        </v-btn>
+      </template>
+      <template v-else-if="modulo === 'artes'">
+        <v-btn value="artes" @click="router.push('/artes')">
+          <v-icon>mdi-palette-outline</v-icon>
+          <span>Artes</span>
+        </v-btn>
+        <v-btn value="artes-alunos" @click="router.push('/artes-alunos')">
+          <v-icon>mdi-account-group</v-icon>
+          <span>Alunos</span>
+        </v-btn>
+        <v-btn value="artes-lista" @click="router.push('/artes-lista')">
+          <v-icon>mdi-clipboard-list-outline</v-icon>
+          <span>Oficinas</span>
         </v-btn>
       </template>
       <template v-else>
@@ -105,6 +120,7 @@ import { useAuthStore } from '@/stores/auth.store'
 import { useSnackbarStore } from '@/stores/snackbar.store'
 import DesktopPage from '@/pages/DesktopPage.vue'
 import DesktopEsportesPage from '@/pages/DesktopEsportesPage.vue'
+import DesktopArtesPage from '@/pages/DesktopArtesPage.vue'
 
 const { lgAndUp } = useDisplay()
 
@@ -120,11 +136,13 @@ const modulo = computed(() => {
 
 const moduloTitle = computed(() => {
   if (modulo.value === 'esportes') return 'Esportes'
+  if (modulo.value === 'artes') return 'Oficina de Artes'
   return 'Doação de Roupas'
 })
 
 const moduloIcon = computed(() => {
   if (modulo.value === 'esportes') return 'mdi-trophy-outline'
+  if (modulo.value === 'artes') return 'mdi-palette-outline'
   return 'mdi-hand-heart'
 })
 
@@ -136,7 +154,9 @@ const isSubPage = computed(
   () => isDetailPage.value
     || route.path === '/pessoas-lista'
     || route.path === '/esportes-lista'
-    || route.path === '/esportes-alunos',
+    || route.path === '/esportes-alunos'
+    || route.path === '/artes-lista'
+    || route.path === '/artes-alunos',
 )
 
 const subPageTitle = computed(() => {
@@ -144,6 +164,8 @@ const subPageTitle = computed(() => {
   if (route.path === '/pessoas-lista') return 'Pessoas'
   if (route.path === '/esportes-lista') return 'Modalidades'
   if (route.path === '/esportes-alunos') return 'Alunos'
+  if (route.path === '/artes-lista') return 'Oficinas'
+  if (route.path === '/artes-alunos') return 'Alunos'
   return ''
 })
 
@@ -154,9 +176,12 @@ watch(
     if (path.startsWith('/esportes-alunos')) activeTab.value = 'esportes-alunos'
     else if (path.startsWith('/esportes-lista')) activeTab.value = 'esportes-lista'
     else if (path.startsWith('/esportes')) activeTab.value = 'esportes'
+    else if (path.startsWith('/artes-alunos')) activeTab.value = 'artes-alunos'
+    else if (path.startsWith('/artes-lista')) activeTab.value = 'artes-lista'
+    else if (path.startsWith('/artes')) activeTab.value = 'artes'
     else if (path.startsWith('/pessoas')) activeTab.value = 'pessoas'
     else if (path === '/relatorios') activeTab.value = 'relatorios'
-    else activeTab.value = modulo.value === 'esportes' ? 'esportes' : 'roupas'
+    else activeTab.value = modulo.value === 'esportes' ? 'esportes' : modulo.value === 'artes' ? 'artes' : 'roupas'
   },
   { immediate: true },
 )
