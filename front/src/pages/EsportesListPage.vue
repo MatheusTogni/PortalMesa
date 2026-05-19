@@ -1,21 +1,22 @@
 ﻿<template>
   <div class="px-5 pt-4" style="padding-bottom: 96px">
 
-    <div class="d-flex align-center mb-4" style="gap: 10px">
-      <v-text-field
-        v-model="search"
-        :placeholder="`Buscar ${moduloLabel.toLowerCase()}...`"
-        prepend-inner-icon="mdi-magnify"
-        clearable
-        variant="outlined"
-        rounded="xl"
-        density="comfortable"
-        hide-details
-        bg-color="#47535F"
-        style="flex: 1"
-        @update:model-value="debouncedSearch"
-        @click:clear="onClear"
-      />
+    <div style="display: flex; flex-wrap: nowrap; align-items: center; gap: 10px; margin-bottom: 16px">
+      <div style="flex: 1; min-width: 0">
+        <v-text-field
+          v-model="search"
+          :placeholder="`Buscar ${moduloLabel.toLowerCase()}...`"
+          prepend-inner-icon="mdi-magnify"
+          clearable
+          variant="outlined"
+          rounded="xl"
+          density="comfortable"
+          hide-details
+          bg-color="#47535F"
+          @update:model-value="debouncedSearch"
+          @click:clear="onClear"
+        />
+      </div>
       <v-btn
         variant="flat"
         :color="moduloIconColor"
