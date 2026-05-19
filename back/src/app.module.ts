@@ -4,6 +4,7 @@ import { ConfigModule } from '@nestjs/config';
 import { DatabaseModule } from './database/database.module';
 import { PessoasModule } from './pessoas/pessoas.module';
 import { RoupasModule } from './roupas/roupas.module';
+import { EsportesModule } from './esportes/esportes.module';
 import { AuthModule } from './auth/auth.module';
 import { JwtAuthGuard } from './auth/jwt.guard';
 
@@ -14,6 +15,7 @@ import { JwtAuthGuard } from './auth/jwt.guard';
     AuthModule,
     PessoasModule,
     RoupasModule,
+    EsportesModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: JwtAuthGuard },

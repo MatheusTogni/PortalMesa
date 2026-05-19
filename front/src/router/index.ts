@@ -18,7 +18,13 @@ function clearSession() {
 const router = createRouter({
   history: createWebHistory(),
   routes: [
-    { path: '/', redirect: '/roupas' },
+    {
+      path: '/',
+      redirect: () => {
+        const user = JSON.parse(localStorage.getItem('user') || '{}')
+        return `/${user.modulo ?? 'roupas'}`
+      },
+    },
     {
       path: '/login',
       component: () => import('@/pages/LoginPage.vue'),
@@ -43,6 +49,18 @@ const router = createRouter({
     {
       path: '/relatorios',
       component: () => import('@/pages/DashboardPage.vue'),
+    },
+    {
+      path: '/esportes',
+      component: () => import('@/pages/EsportesPage.vue'),
+    },
+    {
+      path: '/esportes-lista',
+      component: () => import('@/pages/EsportesListPage.vue'),
+    },
+    {
+      path: '/esportes-alunos',
+      component: () => import('@/pages/EsportesAlunosPage.vue'),
     },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
