@@ -45,6 +45,7 @@
 
       <!-- Botão fora do card -->
       <v-btn
+        type="submit"
         color="primary"
         size="large"
         block
@@ -93,7 +94,8 @@ async function handleLogin() {
   errorMsg.value = ''
   try {
     await auth.login(form.value.login, form.value.senha)
-    router.push('/roupas')
+    const user = JSON.parse(localStorage.getItem('user') || '{}')
+    router.push(`/${user.modulo ?? 'roupas'}`)
   } catch (e: any) {
     errorMsg.value = e.response?.data?.message || 'Credenciais inválidas'
   } finally {
