@@ -281,7 +281,7 @@ const statCards = computed(() => [
   {
     label: 'Presença média',
     value: chamadas.value.length
-      ? `${Math.round(chamadas.value.reduce((s, c) => s + (c.total_presentes ?? 0), 0) / chamadas.value.length)}`,
+      ? `${Math.round(chamadas.value.reduce((s, c) => s + (c.total_presentes ?? 0), 0) / chamadas.value.length)}`
       : '0',
     icon: 'mdi-chart-bar',
     iconColor: '#7EB8FF',

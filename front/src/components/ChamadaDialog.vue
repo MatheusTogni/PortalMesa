@@ -30,13 +30,13 @@
             <template #item="{ item, props: iProps }">
               <v-list-item v-bind="iProps">
                 <template #prepend>
-                  <v-icon size="18" :color="item.raw.modulo === 'esportes' ? '#FF9800' : '#CE93D8'" class="mr-2">
-                    {{ item.raw.modulo === 'esportes' ? 'mdi-trophy-outline' : 'mdi-palette-outline' }}
+                  <v-icon size="18" :color="(item as any).raw.modulo === 'esportes' ? '#FF9800' : '#CE93D8'" class="mr-2">
+                    {{ (item as any).raw.modulo === 'esportes' ? 'mdi-trophy-outline' : 'mdi-palette-outline' }}
                   </v-icon>
                 </template>
                 <template #append>
-                  <v-chip size="x-small" :color="item.raw.modulo === 'esportes' ? 'warning' : 'purple'" variant="tonal" rounded="lg">
-                    {{ item.raw.modulo === 'esportes' ? 'Esporte' : 'Arte' }}
+                  <v-chip size="x-small" :color="(item as any).raw.modulo === 'esportes' ? 'warning' : 'purple'" variant="tonal" rounded="lg">
+                    {{ (item as any).raw.modulo === 'esportes' ? 'Esporte' : 'Arte' }}
                   </v-chip>
                 </template>
               </v-list-item>
