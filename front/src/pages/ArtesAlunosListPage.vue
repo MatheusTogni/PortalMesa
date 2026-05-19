@@ -99,14 +99,14 @@
             <span class="text-body-2" style="color: rgba(255,255,255,0.7)">{{ alunoSelecionado.observacoes }}</span>
           </div>
 
-          <!-- Oficinas vinculadas -->
+          <!-- Técnicas vinculadas -->
           <div class="mt-3">
-            <div class="text-caption text-medium-emphasis mb-2">Oficinas vinculadas</div>
+            <div class="text-caption text-medium-emphasis mb-2">Técnicas vinculadas</div>
             <div v-if="loadingAtividadesAluno" class="d-flex justify-center py-2">
               <v-progress-circular indeterminate color="purple" size="24" />
             </div>
             <div v-else-if="atividadesDoAluno.length === 0" class="text-caption" style="color: rgba(255,255,255,0.5)">
-              Nenhuma oficina vinculada
+              Nenhuma técnica vinculada
             </div>
             <div v-else style="display: flex; flex-wrap: wrap; gap: 6px">
               <v-chip

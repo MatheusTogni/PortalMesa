@@ -93,7 +93,10 @@ async function handleLogin() {
   try {
     await auth.login(form.value.login, form.value.senha)
     const user = JSON.parse(localStorage.getItem('user') || '{}')
-    router.push(`/${user.modulo ?? 'roupas'}`)
+    const modulo = user.modulo ?? 'roupas'
+    if (modulo === 'esportes') router.push('/esportes-chamadas')
+    else if (modulo === 'artes') router.push('/artes-chamadas')
+    else router.push(`/${modulo}`)
   } catch (e: any) {
     errorMsg.value = e.response?.data?.message || 'Credenciais inválidas'
   } finally {

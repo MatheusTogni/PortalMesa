@@ -7,7 +7,7 @@
         <div class="logo-circle">
           <img src="/logo.jpeg" alt="Mesa" class="logo-img" />
         </div>
-        <span class="text-h6 font-weight-bold text-white">Oficina de Artes</span>
+        <span class="text-h6 font-weight-bold text-white">Técnicas de Artes</span>
       </div>
       <div style="display: flex; align-items: center; gap: 10px">
         <v-btn variant="tonal" color="white" @click="handleLogout" prepend-icon="mdi-logout" class="text-none" rounded="lg">
@@ -62,7 +62,7 @@
               </div>
               <div>
                 <div class="text-body-2 font-weight-bold">Nova Arte</div>
-                <div class="action-desc">Cadastrar oficina</div>
+                <div class="action-desc">Cadastrar técnica</div>
               </div>
             </div>
             <div class="action-card" @click="novoAlunoOpen = true">
@@ -77,7 +77,7 @@
           </div>
 
           <!-- Artes list -->
-          <p class="section-title">Oficinas</p>
+          <p class="section-title">Técnicas</p>
           <div v-if="loading" class="d-flex justify-center py-4">
             <v-progress-circular indeterminate color="purple" size="32" />
           </div>
@@ -270,7 +270,7 @@ const chamadasFiltradas = computed(() => {
 })
 
 const statCards = computed(() => [
-  { label: 'Oficinas', value: artes.value.length, icon: 'mdi-palette-outline', iconColor: '#CE93D8', iconClass: 'icon-purple' },
+  { label: 'Técnicas', value: artes.value.length, icon: 'mdi-palette-outline', iconColor: '#CE93D8', iconClass: 'icon-purple' },
   { label: 'Alunos', value: alunos.value.length, icon: 'mdi-account-group', iconColor: '#CE93D8', iconClass: 'icon-purple' },
   { label: 'Chamadas', value: chamadas.value.length, icon: 'mdi-clipboard-check-outline', iconColor: '#4CAF7D', iconClass: 'icon-success' },
   {

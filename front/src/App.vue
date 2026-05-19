@@ -76,7 +76,7 @@
         </v-btn>
         <v-btn value="artes" @click="router.push('/artes')">
           <v-icon>mdi-palette-outline</v-icon>
-          <span>Oficinas</span>
+          <span>Técnicas</span>
         </v-btn>
       </template>
       <template v-else>
@@ -133,7 +133,7 @@ const modulo = computed(() => auth.user?.modulo ?? 'roupas')
 
 const moduloTitle = computed(() => {
   if (modulo.value === 'esportes') return 'Esportes'
-  if (modulo.value === 'artes') return 'Oficina de Artes'
+  if (modulo.value === 'artes') return 'Técnicas de Artes'
   return 'Doação de Roupas'
 })
 
@@ -173,7 +173,7 @@ const subPageTitle = computed(() => {
   if (route.path === '/pessoas-lista') return 'Pessoas'
   if (route.path === '/esportes-lista') return 'Modalidades'
   if (route.path === '/esportes-alunos-lista') return 'Lista de Alunos'
-  if (route.path === '/artes-lista') return 'Oficinas'
+  if (route.path === '/artes-lista') return 'Técnicas'
   if (route.path === '/artes-alunos-lista') return 'Lista de Alunos'
   return ''
 })
