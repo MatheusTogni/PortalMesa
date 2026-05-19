@@ -129,10 +129,7 @@ const snackbar = useSnackbarStore()
 const route = useRoute()
 const router = useRouter()
 
-const modulo = computed(() => {
-  const user = JSON.parse(localStorage.getItem('user') || '{}')
-  return user.modulo ?? 'roupas'
-})
+const modulo = computed(() => auth.user?.modulo ?? 'roupas')
 
 const moduloTitle = computed(() => {
   if (modulo.value === 'esportes') return 'Esportes'

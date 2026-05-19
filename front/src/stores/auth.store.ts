@@ -6,6 +6,7 @@ interface User {
   id: string
   nome: string
   login: string
+  modulo: string
 }
 
 export const useAuthStore = defineStore('auth', () => {

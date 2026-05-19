@@ -52,6 +52,7 @@
         :loading="loading"
         rounded="xl"
         height="54"
+        @keydown.enter="handleLogin"
         class="text-none font-weight-bold mt-5"
         @click="handleLogin"
       >
