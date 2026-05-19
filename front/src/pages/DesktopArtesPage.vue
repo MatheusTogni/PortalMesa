@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="desktop-root">
 
     <!-- ── Header ── -->
@@ -239,7 +239,7 @@ import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth.store'
 import { useSnackbarStore } from '@/stores/snackbar.store'
-import { esportesApi, type Atividade, type Aluno, type Chamada, type ChamadaDetalhes } from '@/api/esportes.api'
+import { atividadesApi, type Atividade, type Aluno, type Chamada, type ChamadaDetalhes } from '@/api/atividades.api'
 import ChamadaDialog from '@/components/ChamadaDialog.vue'
 import RelatorioEsportesDialog from '@/components/RelatorioEsportesDialog.vue'
 import EsporteFormDialog from '@/components/EsporteFormDialog.vue'
@@ -293,9 +293,9 @@ async function loadData() {
   loadingChamadas.value = true
   try {
     const [artRes, aluRes, chamRes] = await Promise.all([
-      esportesApi.listAtividades('artes'),
-      esportesApi.listAlunos(),
-      esportesApi.listChamadas(undefined, 'artes'),
+      atividadesApi.listAtividades('artes'),
+      atividadesApi.listAlunos(),
+      atividadesApi.listChamadas(undefined, 'artes'),
     ])
     artes.value = artRes.data
     alunos.value = aluRes.data
@@ -311,7 +311,7 @@ async function openChamadaDetalhe(chamada: Chamada) {
   chamadaDetalheOpen.value = true
   loadingDetalhe.value = true
   try {
-    const { data } = await esportesApi.getChamada(chamada.id)
+    const { data } = await atividadesApi.getChamada(chamada.id)
     chamadaDetalhes.value = data
   } finally {
     loadingDetalhe.value = false

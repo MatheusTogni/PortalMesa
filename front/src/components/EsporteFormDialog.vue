@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-dialog persistent v-model="dialog" max-width="440">
     <v-card rounded="xl" class="atividade-card">
       <v-card-title class="px-6 py-0" style="display: flex; align-items: center; justify-content: space-between">
@@ -76,7 +76,7 @@
 
 <script lang="ts" setup>
 import { ref, computed, watch } from 'vue'
-import { esportesApi, type Atividade } from '@/api/esportes.api'
+import { atividadesApi, type Atividade } from '@/api/atividades.api'
 
 const props = defineProps<{
   modelValue: boolean
@@ -131,9 +131,9 @@ async function save() {
       horario: form.value.horario || undefined,
     }
     if (isEditing.value) {
-      await esportesApi.updateAtividade(props.atividade!.id, data)
+      await atividadesApi.updateAtividade(props.atividade!.id, data)
     } else {
-      await esportesApi.createAtividade(data)
+      await atividadesApi.createAtividade(data)
     }
     emit('saved')
     dialog.value = false

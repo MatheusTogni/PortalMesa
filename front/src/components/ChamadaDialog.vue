@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-dialog persistent v-model="dialog" max-width="480">
     <v-card rounded="xl" class="chamada-card">
       <v-card-title class="px-6 py-0" style="display: flex; align-items: center; justify-content: space-between">
@@ -181,7 +181,7 @@
 
 <script lang="ts" setup>
 import { ref, computed, watch } from 'vue'
-import { esportesApi, type Atividade, type Aluno } from '@/api/esportes.api'
+import { atividadesApi, type Atividade, type Aluno } from '@/api/atividades.api'
 
 const props = defineProps<{
   modelValue: boolean
@@ -229,7 +229,7 @@ watch(
         data_aula: new Date().toISOString().split('T')[0],
         observacoes: '',
       }
-      const { data } = await esportesApi.listAtividades(props.modulo)
+      const { data } = await atividadesApi.listAtividades(props.modulo)
       atividades.value = data.filter((e) => e.ativo)
       if (form.value.atividade_id) {
         await carregarAlunos(form.value.atividade_id)
@@ -247,7 +247,7 @@ async function onAtividadeChange(id: string) {
 async function carregarAlunos(atividadeId: string) {
   loadingAlunos.value = true
   try {
-    const { data } = await esportesApi.alunosByAtividade(atividadeId)
+    const { data } = await atividadesApi.alunosByAtividade(atividadeId)
     alunos.value = data
     presentes.value = data.map((a) => a.id)
   } finally {
@@ -284,7 +284,7 @@ function formatDate(str: string) {
 async function save() {
   loading.value = true
   try {
-    await esportesApi.createChamada({
+    await atividadesApi.createChamada({
       atividade_id: form.value.atividade_id,
       data_aula: form.value.data_aula,
       observacoes: form.value.observacoes || undefined,

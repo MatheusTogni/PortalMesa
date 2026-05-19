@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-dialog persistent v-model="dialog" max-width="440">
     <v-card rounded="xl" class="aluno-card">
       <v-card-title class="px-6 py-0" style="display: flex; align-items: center; justify-content: space-between">
@@ -136,7 +136,7 @@
 
 <script lang="ts" setup>
 import { ref, computed, watch } from 'vue'
-import { esportesApi, type Aluno } from '@/api/esportes.api'
+import { atividadesApi, type Aluno } from '@/api/atividades.api'
 
 const props = defineProps<{
   modelValue: boolean
@@ -229,10 +229,10 @@ async function save() {
     }
 
     if (isEditing.value) {
-      const { data: atualizado } = await esportesApi.updateAluno(props.aluno!.id, data)
+      const { data: atualizado } = await atividadesApi.updateAluno(props.aluno!.id, data)
       emit('saved', atualizado)
     } else {
-      const { data: criado } = await esportesApi.createAluno(data)
+      const { data: criado } = await atividadesApi.createAluno(data)
       emit('saved', criado)
     }
     dialog.value = false

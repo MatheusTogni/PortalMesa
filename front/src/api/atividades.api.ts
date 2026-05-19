@@ -61,55 +61,55 @@ export interface RelatorioFrequencia {
   percentual_frequencia: number
 }
 
-export const esportesApi = {
+export const atividadesApi = {
   // Atividades
   listAtividades: (modulo?: string) =>
-    api.get<Atividade[]>('/esportes', { params: modulo ? { modulo } : undefined }),
+    api.get<Atividade[]>('/atividades', { params: modulo ? { modulo } : undefined }),
 
   getAtividade: (id: string) =>
-    api.get<Atividade>(`/esportes/${id}`),
+    api.get<Atividade>(`/atividades/${id}`),
 
   createAtividade: (data: { nome: string; modulo: string; descricao?: string; local?: string; horario?: string }) =>
-    api.post<Atividade>('/esportes', data),
+    api.post<Atividade>('/atividades', data),
 
   updateAtividade: (id: string, data: Partial<Omit<Atividade, 'id' | 'modulo' | 'total_alunos' | 'created_at' | 'updated_at'>>) =>
-    api.patch<Atividade>(`/esportes/${id}`, data),
+    api.patch<Atividade>(`/atividades/${id}`, data),
 
   removeAtividade: (id: string) =>
-    api.delete(`/esportes/${id}`),
+    api.delete(`/atividades/${id}`),
 
   // Alunos
   listAlunos: (search?: string) =>
-    api.get<Aluno[]>('/esportes/alunos/lista', { params: search ? { search } : undefined }),
+    api.get<Aluno[]>('/atividades/alunos/lista', { params: search ? { search } : undefined }),
 
   getAluno: (id: string) =>
-    api.get<Aluno>(`/esportes/alunos/${id}`),
+    api.get<Aluno>(`/atividades/alunos/${id}`),
 
   createAluno: (data: Omit<Aluno, 'id' | 'ativo' | 'created_at' | 'updated_at'>) =>
-    api.post<Aluno>('/esportes/alunos', data),
+    api.post<Aluno>('/atividades/alunos', data),
 
   updateAluno: (id: string, data: Partial<Omit<Aluno, 'id' | 'created_at' | 'updated_at'>>) =>
-    api.patch<Aluno>(`/esportes/alunos/${id}`, data),
+    api.patch<Aluno>(`/atividades/alunos/${id}`, data),
 
   removeAluno: (id: string) =>
-    api.delete(`/esportes/alunos/${id}`),
+    api.delete(`/atividades/alunos/${id}`),
 
   // Vínculos
   alunosByAtividade: (atividadeId: string) =>
-    api.get<Aluno[]>(`/esportes/${atividadeId}/alunos`),
+    api.get<Aluno[]>(`/atividades/${atividadeId}/alunos`),
 
   atividadesByAluno: (alunoId: string) =>
-    api.get<Atividade[]>(`/esportes/alunos/${alunoId}/atividades`),
+    api.get<Atividade[]>(`/atividades/alunos/${alunoId}/atividades`),
 
   vincular: (aluno_id: string, atividade_id: string) =>
-    api.post('/esportes/vincular', { aluno_id, atividade_id }),
+    api.post('/atividades/vincular', { aluno_id, atividade_id }),
 
   desvincular: (alunoId: string, atividadeId: string) =>
-    api.delete(`/esportes/vincular/${alunoId}/${atividadeId}`),
+    api.delete(`/atividades/vincular/${alunoId}/${atividadeId}`),
 
   // Chamadas
   listChamadas: (atividadeId?: string, modulo?: string) =>
-    api.get<Chamada[]>('/esportes/chamadas/lista', {
+    api.get<Chamada[]>('/atividades/chamadas/lista', {
       params: {
         ...(atividadeId ? { atividadeId } : {}),
         ...(modulo ? { modulo } : {}),
@@ -117,14 +117,14 @@ export const esportesApi = {
     }),
 
   getChamada: (id: string) =>
-    api.get<ChamadaDetalhes>(`/esportes/chamadas/${id}`),
+    api.get<ChamadaDetalhes>(`/atividades/chamadas/${id}`),
 
   createChamada: (data: { atividade_id: string; data_aula?: string; observacoes?: string; alunos_presentes: string[] }) =>
-    api.post<ChamadaDetalhes>('/esportes/chamadas', data),
+    api.post<ChamadaDetalhes>('/atividades/chamadas', data),
 
   // Relatórios
   relatorioFrequencia: (atividadeId?: string, alunoId?: string, modulo?: string) =>
-    api.get<RelatorioFrequencia[]>('/esportes/relatorio/frequencia', {
+    api.get<RelatorioFrequencia[]>('/atividades/relatorio/frequencia', {
       params: {
         ...(atividadeId ? { atividadeId } : {}),
         ...(alunoId ? { alunoId } : {}),
@@ -133,5 +133,5 @@ export const esportesApi = {
     }),
 
   frequenciaByAluno: (alunoId: string) =>
-    api.get<FrequenciaItem[]>(`/esportes/relatorio/aluno/${alunoId}`),
+    api.get<FrequenciaItem[]>(`/atividades/relatorio/aluno/${alunoId}`),
 }

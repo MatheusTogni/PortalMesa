@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="px-5 pt-4 pb-6">
 
     <div class="grid-acoes">
@@ -78,7 +78,7 @@
 
 <script lang="ts" setup>
 import { ref, onMounted } from 'vue'
-import { esportesApi, type Chamada } from '@/api/esportes.api'
+import { atividadesApi, type Chamada } from '@/api/atividades.api'
 import { useSnackbarStore } from '@/stores/snackbar.store'
 import ChamadaDialog from '@/components/ChamadaDialog.vue'
 import RelatorioEsportesDialog from '@/components/RelatorioEsportesDialog.vue'
@@ -94,7 +94,7 @@ onMounted(carregarChamadas)
 async function carregarChamadas() {
   loading.value = true
   try {
-    const { data } = await esportesApi.listChamadas(undefined, 'artes')
+    const { data } = await atividadesApi.listChamadas(undefined, 'artes')
     chamadas.value = data
   } finally {
     loading.value = false

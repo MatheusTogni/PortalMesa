@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="px-5 pt-4 pb-6">
 
     <div class="d-flex align-center mb-4" style="gap: 12px">
@@ -139,7 +139,7 @@
 <script lang="ts" setup>
 import { ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
-import { esportesApi, type Atividade } from '@/api/esportes.api'
+import { atividadesApi, type Atividade } from '@/api/atividades.api'
 import { useSnackbarStore } from '@/stores/snackbar.store'
 import EsporteFormDialog from '@/components/EsporteFormDialog.vue'
 import VincularAlunoDialog from '@/components/VincularAlunoDialog.vue'
@@ -175,7 +175,7 @@ onMounted(carregarAtividades)
 async function carregarAtividades() {
   loading.value = true
   try {
-    const { data } = await esportesApi.listAtividades(modulo.value)
+    const { data } = await atividadesApi.listAtividades(modulo.value)
     const q = search.value.toLowerCase()
     atividades.value = q ? data.filter((e) => e.nome.toLowerCase().includes(q)) : data
   } finally {
@@ -212,7 +212,7 @@ async function deleteAtividade() {
   if (!atividadeSelecionada.value) return
   loadingDelete.value = true
   try {
-    await esportesApi.removeAtividade(atividadeSelecionada.value.id)
+    await atividadesApi.removeAtividade(atividadeSelecionada.value.id)
     snackbar.notify(`${moduloLabel.value} excluído`, 'success')
     deleteConfirmOpen.value = false
     detalheOpen.value = false

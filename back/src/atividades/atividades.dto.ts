@@ -1,6 +1,6 @@
 import { IsString, IsNotEmpty, IsOptional, IsUUID, IsDateString, IsBoolean, IsArray, IsIn } from 'class-validator';
 
-export class CreateEsporteDto {
+export class CreateAtividadeDto {
   @IsString()
   @IsNotEmpty()
   nome: string;
@@ -23,7 +23,7 @@ export class CreateEsporteDto {
   horario?: string;
 }
 
-export class UpdateEsporteDto {
+export class UpdateAtividadeDto {
   @IsOptional()
   @IsString()
   @IsNotEmpty()

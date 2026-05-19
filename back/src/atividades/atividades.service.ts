@@ -1,17 +1,17 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
 import {
-  CreateEsporteDto, UpdateEsporteDto,
+  CreateAtividadeDto, UpdateAtividadeDto,
   CreateAlunoDto, UpdateAlunoDto,
   VincularAlunoAtividadeDto,
   CreateChamadaDto,
-} from './esportes.dto';
+} from './atividades.dto';
 
 @Injectable()
-export class EsportesService {
+export class AtividadesService {
   constructor(private readonly db: DatabaseService) {}
 
-  // ─── Atividades (esportes / artes) ───────────────────────────────────────────
+  // ─── Atividades ───────────────────────────────────────────────────────────────
 
   async findAllAtividades(modulo?: string) {
     const where = modulo ? `WHERE e.modulo = $1` : '';
@@ -40,7 +40,7 @@ export class EsportesService {
     return row;
   }
 
-  async createAtividade(dto: CreateEsporteDto) {
+  async createAtividade(dto: CreateAtividadeDto) {
     return this.db.queryOne(
       `INSERT INTO atividades (nome, modulo, descricao, local, horario)
        VALUES ($1, $2, $3, $4, $5)
@@ -49,7 +49,7 @@ export class EsportesService {
     );
   }
 
-  async updateAtividade(id: string, dto: UpdateEsporteDto) {
+  async updateAtividade(id: string, dto: UpdateAtividadeDto) {
     const sets: string[] = [];
     const values: unknown[] = [];
     let i = 1;

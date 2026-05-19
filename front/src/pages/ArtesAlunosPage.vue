@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="px-5 pt-4 pb-6">
 
     <div class="d-flex align-center mb-4" style="gap: 12px">
@@ -163,7 +163,7 @@
 
 <script lang="ts" setup>
 import { ref, onMounted } from 'vue'
-import { esportesApi, type Aluno, type Atividade } from '@/api/esportes.api'
+import { atividadesApi, type Aluno, type Atividade } from '@/api/atividades.api'
 import { useSnackbarStore } from '@/stores/snackbar.store'
 import AlunoFormDialog from '@/components/AlunoFormDialog.vue'
 
@@ -187,7 +187,7 @@ onMounted(carregarAlunos)
 async function carregarAlunos() {
   loading.value = true
   try {
-    const { data } = await esportesApi.listAlunos(search.value || undefined)
+    const { data } = await atividadesApi.listAlunos(search.value || undefined)
     alunos.value = data
   } finally {
     loading.value = false
@@ -209,7 +209,7 @@ async function openDetalhe(aluno: Aluno) {
   detalheOpen.value = true
   loadingAtividadesAluno.value = true
   try {
-    const { data } = await esportesApi.atividadesByAluno(aluno.id)
+    const { data } = await atividadesApi.atividadesByAluno(aluno.id)
     atividadesDoAluno.value = data
   } finally {
     loadingAtividadesAluno.value = false
@@ -225,7 +225,7 @@ async function deleteAluno() {
   if (!alunoSelecionado.value) return
   loadingDelete.value = true
   try {
-    await esportesApi.removeAluno(alunoSelecionado.value.id)
+    await atividadesApi.removeAluno(alunoSelecionado.value.id)
     snackbar.notify('Aluno removido', 'success')
     deleteConfirmOpen.value = false
     detalheOpen.value = false

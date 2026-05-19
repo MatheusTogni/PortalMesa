@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-dialog persistent v-model="dialog" max-width="560" scrollable>
     <v-card rounded="xl" class="relatorio-card" style="max-height: 85vh">
       <v-card-title class="px-6 py-0" style="display: flex; align-items: center; justify-content: space-between">
@@ -126,7 +126,7 @@
 
 <script lang="ts" setup>
 import { ref, computed, watch } from 'vue'
-import { esportesApi, type Atividade, type Aluno, type RelatorioFrequencia } from '@/api/esportes.api'
+import { atividadesApi, type Atividade, type Aluno, type RelatorioFrequencia } from '@/api/atividades.api'
 
 const props = defineProps<{
   modelValue: boolean
@@ -170,8 +170,8 @@ watch(
       filtroAtividade.value = ''
       filtroAluno.value = ''
       const [esp, alu] = await Promise.all([
-        esportesApi.listAtividades(),
-        esportesApi.listAlunos(),
+        atividadesApi.listAtividades(),
+        atividadesApi.listAlunos(),
       ])
       todasAtividades.value = esp.data
       alunos.value = alu.data
@@ -188,7 +188,7 @@ function onFiltroChange() {
 async function carregarRelatorio() {
   loading.value = true
   try {
-    const { data } = await esportesApi.relatorioFrequencia(
+    const { data } = await atividadesApi.relatorioFrequencia(
       filtroAtividade.value || undefined,
       filtroAluno.value || undefined,
       filtroModulo.value || undefined,

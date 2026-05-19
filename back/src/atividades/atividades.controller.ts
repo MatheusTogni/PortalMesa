@@ -2,17 +2,17 @@ import {
   Controller, Get, Post, Patch, Delete,
   Param, Body, Query, HttpCode, HttpStatus,
 } from '@nestjs/common';
-import { EsportesService } from './esportes.service';
+import { AtividadesService } from './atividades.service';
 import {
-  CreateEsporteDto, UpdateEsporteDto,
+  CreateAtividadeDto, UpdateAtividadeDto,
   CreateAlunoDto, UpdateAlunoDto,
   VincularAlunoAtividadeDto,
   CreateChamadaDto,
-} from './esportes.dto';
+} from './atividades.dto';
 
-@Controller('esportes')
-export class EsportesController {
-  constructor(private readonly svc: EsportesService) {}
+@Controller('atividades')
+export class AtividadesController {
+  constructor(private readonly svc: AtividadesService) {}
 
   // ─── Atividades ──────────────────────────────────────────────────────────────
 
@@ -21,25 +21,9 @@ export class EsportesController {
     return this.svc.findAllAtividades(modulo);
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.svc.findOneAtividade(id);
-  }
-
   @Post()
-  create(@Body() dto: CreateEsporteDto) {
+  create(@Body() dto: CreateAtividadeDto) {
     return this.svc.createAtividade(dto);
-  }
-
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() dto: UpdateEsporteDto) {
-    return this.svc.updateAtividade(id, dto);
-  }
-
-  @Delete(':id')
-  @HttpCode(HttpStatus.NO_CONTENT)
-  remove(@Param('id') id: string) {
-    return this.svc.removeAtividade(id);
   }
 
   // ─── Alunos ──────────────────────────────────────────────────────────────────
@@ -47,6 +31,11 @@ export class EsportesController {
   @Get('alunos/lista')
   findAllAlunos(@Query('search') search?: string) {
     return this.svc.findAllAlunos(search);
+  }
+
+  @Get('alunos/:id/atividades')
+  findAtividadesByAluno(@Param('id') alunoId: string) {
+    return this.svc.findAtividadesByAluno(alunoId);
   }
 
   @Get('alunos/:id')
@@ -71,16 +60,6 @@ export class EsportesController {
   }
 
   // ─── Vínculos ────────────────────────────────────────────────────────────────
-
-  @Get(':atividadeId/alunos')
-  findAlunosByAtividade(@Param('atividadeId') atividadeId: string) {
-    return this.svc.findAlunosByAtividade(atividadeId);
-  }
-
-  @Get('alunos/:alunoId/atividades')
-  findAtividadesByAluno(@Param('alunoId') alunoId: string) {
-    return this.svc.findAtividadesByAluno(alunoId);
-  }
 
   @Post('vincular')
   vincular(@Body() dto: VincularAlunoAtividadeDto) {
@@ -130,5 +109,28 @@ export class EsportesController {
   @Get('relatorio/aluno/:alunoId')
   frequenciaByAluno(@Param('alunoId') alunoId: string) {
     return this.svc.frequenciaByAluno(alunoId);
+  }
+
+  // ─── Atividades (rotas com :id devem vir por último) ─────────────────────────
+
+  @Get(':id/alunos')
+  findAlunosByAtividade(@Param('id') atividadeId: string) {
+    return this.svc.findAlunosByAtividade(atividadeId);
+  }
+
+  @Get(':id')
+  findOne(@Param('id') id: string) {
+    return this.svc.findOneAtividade(id);
+  }
+
+  @Patch(':id')
+  update(@Param('id') id: string, @Body() dto: UpdateAtividadeDto) {
+    return this.svc.updateAtividade(id, dto);
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  remove(@Param('id') id: string) {
+    return this.svc.removeAtividade(id);
   }
 }

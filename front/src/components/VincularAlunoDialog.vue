@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <v-dialog persistent v-model="dialog" max-width="440">
     <v-card rounded="xl" class="vincular-card">
       <v-card-title class="px-6 py-0" style="display: flex; align-items: center; justify-content: space-between">
@@ -74,7 +74,7 @@
 
 <script lang="ts" setup>
 import { ref, computed, watch } from 'vue'
-import { esportesApi, type Aluno } from '@/api/esportes.api'
+import { atividadesApi, type Aluno } from '@/api/atividades.api'
 import { useSnackbarStore } from '@/stores/snackbar.store'
 
 const props = defineProps<{
@@ -120,8 +120,8 @@ async function carregarDados() {
   loadingAlunos.value = true
   try {
     const [todosRes, vinculadosRes] = await Promise.all([
-      esportesApi.listAlunos(),
-      esportesApi.alunosByAtividade(props.atividadeId),
+      atividadesApi.listAlunos(),
+      atividadesApi.alunosByAtividade(props.atividadeId),
     ])
     todosAlunos.value = todosRes.data
     vinculadosIds.value = vinculadosRes.data.map((a) => a.id)
@@ -135,11 +135,11 @@ async function toggleVinculo(aluno: Aluno) {
   loading.value = true
   try {
     if (vinculadosIds.value.includes(aluno.id)) {
-      await esportesApi.desvincular(aluno.id, props.atividadeId)
+      await atividadesApi.desvincular(aluno.id, props.atividadeId)
       vinculadosIds.value = vinculadosIds.value.filter((id) => id !== aluno.id)
       snackbar.notify(`${aluno.nome} desvinculado`, 'info')
     } else {
-      await esportesApi.vincular(aluno.id, props.atividadeId)
+      await atividadesApi.vincular(aluno.id, props.atividadeId)
       vinculadosIds.value.push(aluno.id)
       snackbar.notify(`${aluno.nome} vinculado!`, 'success')
     }
