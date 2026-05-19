@@ -22,7 +22,10 @@ const router = createRouter({
       path: '/',
       redirect: () => {
         const user = JSON.parse(localStorage.getItem('user') || '{}')
-        return `/${user.modulo ?? 'roupas'}`
+        const modulo = user.modulo ?? 'roupas'
+        if (modulo === 'esportes') return '/esportes-chamadas'
+        if (modulo === 'artes') return '/artes-chamadas'
+        return `/${modulo}`
       },
     },
     {
@@ -63,6 +66,14 @@ const router = createRouter({
       component: () => import('@/pages/EsportesAlunosPage.vue'),
     },
     {
+      path: '/esportes-alunos-lista',
+      component: () => import('@/pages/EsportesAlunosListPage.vue'),
+    },
+    {
+      path: '/esportes-chamadas',
+      component: () => import('@/pages/EsportesChamadasPage.vue'),
+    },
+    {
       path: '/artes',
       component: () => import('@/pages/ArtesPage.vue'),
     },
@@ -73,6 +84,14 @@ const router = createRouter({
     {
       path: '/artes-alunos',
       component: () => import('@/pages/ArtesAlunosPage.vue'),
+    },
+    {
+      path: '/artes-alunos-lista',
+      component: () => import('@/pages/ArtesAlunosListPage.vue'),
+    },
+    {
+      path: '/artes-chamadas',
+      component: () => import('@/pages/ArtesChamadasPage.vue'),
     },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
@@ -87,7 +106,10 @@ router.beforeEach((to) => {
   if (!to.meta.public && !valid) return '/login'
   if (to.path === '/login' && valid) {
     const user = JSON.parse(localStorage.getItem('user') || '{}')
-    return `/${user.modulo ?? 'roupas'}`
+    const modulo = user.modulo ?? 'roupas'
+    if (modulo === 'esportes') return '/esportes-chamadas'
+    if (modulo === 'artes') return '/artes-chamadas'
+    return `/${modulo}`
   }
 })
 

@@ -52,30 +52,30 @@
       elevation="8"
     >
       <template v-if="modulo === 'esportes'">
-        <v-btn value="esportes" @click="router.push('/esportes')">
-          <v-icon>mdi-trophy-outline</v-icon>
-          <span>Esportes</span>
+        <v-btn value="esportes-chamadas" @click="router.push('/esportes-chamadas')">
+          <v-icon>mdi-clipboard-check-outline</v-icon>
+          <span>Chamadas</span>
         </v-btn>
         <v-btn value="esportes-alunos" @click="router.push('/esportes-alunos')">
           <v-icon>mdi-account-group</v-icon>
           <span>Alunos</span>
         </v-btn>
-        <v-btn value="esportes-lista" @click="router.push('/esportes-lista')">
-          <v-icon>mdi-clipboard-list-outline</v-icon>
-          <span>Modalidades</span>
+        <v-btn value="esportes" @click="router.push('/esportes')">
+          <v-icon>mdi-trophy-outline</v-icon>
+          <span>Esportes</span>
         </v-btn>
       </template>
       <template v-else-if="modulo === 'artes'">
-        <v-btn value="artes" @click="router.push('/artes')">
-          <v-icon>mdi-palette-outline</v-icon>
-          <span>Artes</span>
+        <v-btn value="artes-chamadas" @click="router.push('/artes-chamadas')">
+          <v-icon>mdi-clipboard-check-outline</v-icon>
+          <span>Chamadas</span>
         </v-btn>
         <v-btn value="artes-alunos" @click="router.push('/artes-alunos')">
           <v-icon>mdi-account-group</v-icon>
           <span>Alunos</span>
         </v-btn>
-        <v-btn value="artes-lista" @click="router.push('/artes-lista')">
-          <v-icon>mdi-clipboard-list-outline</v-icon>
+        <v-btn value="artes" @click="router.push('/artes')">
+          <v-icon>mdi-palette-outline</v-icon>
           <span>Oficinas</span>
         </v-btn>
       </template>
@@ -163,18 +163,18 @@ const isSubPage = computed(
   () => isDetailPage.value
     || route.path === '/pessoas-lista'
     || route.path === '/esportes-lista'
-    || route.path === '/esportes-alunos'
+    || route.path === '/esportes-alunos-lista'
     || route.path === '/artes-lista'
-    || route.path === '/artes-alunos',
+    || route.path === '/artes-alunos-lista',
 )
 
 const subPageTitle = computed(() => {
   if (isDetailPage.value) return 'Detalhes'
   if (route.path === '/pessoas-lista') return 'Pessoas'
   if (route.path === '/esportes-lista') return 'Modalidades'
-  if (route.path === '/esportes-alunos') return 'Alunos'
+  if (route.path === '/esportes-alunos-lista') return 'Lista de Alunos'
   if (route.path === '/artes-lista') return 'Oficinas'
-  if (route.path === '/artes-alunos') return 'Alunos'
+  if (route.path === '/artes-alunos-lista') return 'Lista de Alunos'
   return ''
 })
 
@@ -182,11 +182,15 @@ const activeTab = ref('roupas')
 watch(
   () => route.path,
   (path) => {
-    if (path.startsWith('/esportes-alunos')) activeTab.value = 'esportes-alunos'
-    else if (path.startsWith('/esportes-lista')) activeTab.value = 'esportes-lista'
+    if (path === '/esportes-alunos-lista') activeTab.value = 'esportes-alunos'
+    else if (path === '/esportes-alunos') activeTab.value = 'esportes-alunos'
+    else if (path === '/esportes-chamadas') activeTab.value = 'esportes-chamadas'
+    else if (path.startsWith('/esportes-lista')) activeTab.value = 'esportes'
     else if (path.startsWith('/esportes')) activeTab.value = 'esportes'
-    else if (path.startsWith('/artes-alunos')) activeTab.value = 'artes-alunos'
-    else if (path.startsWith('/artes-lista')) activeTab.value = 'artes-lista'
+    else if (path === '/artes-alunos-lista') activeTab.value = 'artes-alunos'
+    else if (path === '/artes-alunos') activeTab.value = 'artes-alunos'
+    else if (path === '/artes-chamadas') activeTab.value = 'artes-chamadas'
+    else if (path.startsWith('/artes-lista')) activeTab.value = 'artes'
     else if (path.startsWith('/artes')) activeTab.value = 'artes'
     else if (path.startsWith('/pessoas')) activeTab.value = 'pessoas'
     else if (path === '/relatorios') activeTab.value = 'relatorios'
