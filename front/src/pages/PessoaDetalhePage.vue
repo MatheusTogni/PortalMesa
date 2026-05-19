@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <!-- Carregando -->
   <div v-if="loading" style="position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 10">
     <v-progress-circular indeterminate color="primary" size="48" />
@@ -185,6 +185,7 @@ const confirmDeleteMovOpen = ref(false)
 const pendingDeleteMovId = ref<string | null>(null)
 
 function initials(nome: string) {
+  if (!nome) return ''
   return nome.split(' ').slice(0, 2).map((n) => n[0]).join('').toUpperCase()
 }
 

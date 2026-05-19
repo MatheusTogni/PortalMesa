@@ -41,24 +41,21 @@
         >
           {{ errorMsg }}
         </v-alert>
-      </v-form>
 
-      <!-- Botão fora do card -->
-      <v-btn
-        type="submit"
-        color="primary"
-        size="large"
-        block
-        :loading="loading"
-        rounded="xl"
-        height="54"
-        @keydown.enter="handleLogin"
-        class="text-none font-weight-bold mt-5"
-        @click="handleLogin"
-      >
-        <v-icon start>mdi-login</v-icon>
-        Entrar
-      </v-btn>
+        <v-btn
+          type="submit"
+          color="primary"
+          size="large"
+          block
+          :loading="loading"
+          rounded="xl"
+          height="54"
+          class="text-none font-weight-bold mt-5"
+        >
+          <v-icon start>mdi-login</v-icon>
+          Entrar
+        </v-btn>
+      </v-form>
 
     </div>
   </div>
