@@ -18,7 +18,7 @@
       />
       <v-btn
         icon="mdi-plus"
-        color="primary"
+        color="warning"
         rounded="lg"
         size="large"
         @click="novoAlunoOpen = true"
@@ -27,7 +27,7 @@
     </div>
 
     <div v-if="loading" class="d-flex justify-center py-10">
-      <v-progress-circular indeterminate color="primary" size="48" />
+      <v-progress-circular indeterminate color="warning" size="48" />
     </div>
 
     <div v-else-if="alunos.length === 0" class="text-center py-10">
@@ -46,7 +46,7 @@
         ripple
       >
         <div style="display: flex; align-items: center; gap: 14px; padding: 16px; flex-wrap: nowrap">
-          <v-avatar size="44" rounded="lg" style="flex-shrink: 0; background: linear-gradient(135deg, #3E7DCA, #576470)">
+          <v-avatar size="44" rounded="lg" style="flex-shrink: 0; background: linear-gradient(135deg, #FF9800, #E65100)">
             <span class="text-white font-weight-bold text-subtitle-2">{{ initials(aluno.nome) }}</span>
           </v-avatar>
           <div style="flex: 1; min-width: 0; overflow: hidden">
@@ -65,7 +65,7 @@
 
     <!-- Dialog detalhe aluno -->
     <v-dialog persistent v-model="detalheOpen" max-width="440">
-      <v-card rounded="xl" style="background-color: #3B4855; border: 1.5px solid #3E7DCA">
+      <v-card rounded="xl" style="background-color: #3B4855; border: 1.5px solid #FF9800">
         <v-card-title class="px-6 py-0" style="display: flex; align-items: center; justify-content: space-between">
           <span class="text-subtitle-1 font-weight-bold text-truncate">{{ alunoSelecionado?.nome }}</span>
           <v-btn icon="mdi-close" variant="text" size="large" @click="detalheOpen = false" style="margin-right: -8px; flex-shrink: 0" />
@@ -73,19 +73,19 @@
         <v-divider />
         <v-card-text class="pa-5">
           <div v-if="alunoSelecionado?.telefone" class="d-flex align-center mb-3" style="gap: 8px">
-            <v-icon size="16" color="#7EB8FF">mdi-phone-outline</v-icon>
+            <v-icon size="16" color="#FFB74D">mdi-phone-outline</v-icon>
             <span class="text-body-2">{{ alunoSelecionado.telefone }}</span>
           </div>
           <div v-if="alunoSelecionado?.data_nascimento" class="d-flex align-center mb-3" style="gap: 8px">
-            <v-icon size="16" color="#7EB8FF">mdi-cake-variant-outline</v-icon>
+            <v-icon size="16" color="#FFB74D">mdi-cake-variant-outline</v-icon>
             <span class="text-body-2">{{ formatDate(alunoSelecionado.data_nascimento) }}</span>
           </div>
           <div v-if="alunoSelecionado?.bairro" class="d-flex align-center mb-3" style="gap: 8px">
-            <v-icon size="16" color="#7EB8FF">mdi-map-marker-outline</v-icon>
+            <v-icon size="16" color="#FFB74D">mdi-map-marker-outline</v-icon>
             <span class="text-body-2">{{ alunoSelecionado.bairro }}</span>
           </div>
           <div v-if="alunoSelecionado?.responsavel" class="d-flex align-center mb-3" style="gap: 8px">
-            <v-icon size="16" color="#7EB8FF">mdi-account-supervisor-outline</v-icon>
+            <v-icon size="16" color="#FFB74D">mdi-account-supervisor-outline</v-icon>
             <span class="text-body-2">{{ alunoSelecionado.responsavel }}</span>
             <span v-if="alunoSelecionado.telefone_responsavel" class="text-caption text-medium-emphasis">
               ({{ alunoSelecionado.telefone_responsavel }})
@@ -100,7 +100,7 @@
           <div class="mt-3">
             <div class="text-caption text-medium-emphasis mb-2">Atividades vinculadas</div>
             <div v-if="loadingEsportesAluno" class="d-flex justify-center py-2">
-              <v-progress-circular indeterminate color="primary" size="24" />
+              <v-progress-circular indeterminate color="warning" size="24" />
             </div>
             <div v-else-if="atividadesDoAluno.length === 0" class="text-caption" style="color: rgba(255,255,255,0.5)">
               Nenhuma atividade vinculada
@@ -156,8 +156,8 @@
       </v-card>
     </v-dialog>
 
-    <AlunoFormDialog v-model="novoAlunoOpen" @saved="onAlunoSalvo" />
-    <AlunoFormDialog v-model="editarOpen" :aluno="alunoSelecionado" @saved="onAlunoEditado" />
+    <AlunoFormDialog v-model="novoAlunoOpen" modulo="esportes" @saved="onAlunoSalvo" />
+    <AlunoFormDialog v-model="editarOpen" :aluno="alunoSelecionado" modulo="esportes" @saved="onAlunoEditado" />
   </div>
 </template>
 
@@ -261,7 +261,7 @@ function formatDate(str: string) {
 <style scoped>
 .aluno-card {
   background-color: #47535F !important;
-  border: 2px solid #3E7DCA !important;
+  border: 2px solid #FF9800 !important;
   cursor: pointer;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }

@@ -49,7 +49,7 @@
             </div>
             <div class="action-card" @click="relatorioOpen = true">
               <div class="action-icon-bg" style="background: rgba(62,125,202,0.45)">
-                <v-icon color="#7EB8FF">mdi-chart-bar</v-icon>
+                <v-icon color="#FFB74D">mdi-chart-bar</v-icon>
               </div>
               <div>
                 <div class="text-body-2 font-weight-bold">Relatório</div>
@@ -67,7 +67,7 @@
             </div>
             <div class="action-card" @click="novoAlunoOpen = true">
               <div class="action-icon-bg" style="background: rgba(62,125,202,0.45)">
-                <v-icon color="#7EB8FF">mdi-account-plus</v-icon>
+                <v-icon color="#FFB74D">mdi-account-plus</v-icon>
               </div>
               <div>
                 <div class="text-body-2 font-weight-bold">Novo Aluno</div>
@@ -79,7 +79,7 @@
           <!-- Esportes list -->
           <p class="section-title">Modalidades</p>
           <div v-if="loading" class="d-flex justify-center py-4">
-            <v-progress-circular indeterminate color="primary" size="32" />
+            <v-progress-circular indeterminate color="warning" size="32" />
           </div>
           <div v-else-if="esportes.length === 0" class="text-center py-4">
             <v-icon size="32" color="grey" class="mb-1">mdi-trophy-outline</v-icon>
@@ -100,7 +100,7 @@
                 <div class="text-body-2 font-weight-semibold text-truncate">{{ esporte.nome }}</div>
                 <div v-if="esporte.horario" class="text-caption" style="color: rgba(255,255,255,0.5)">{{ esporte.horario }}</div>
               </div>
-              <v-chip size="x-small" rounded="lg" color="primary" variant="tonal" style="flex-shrink: 0">
+              <v-chip size="x-small" rounded="lg" color="warning" variant="tonal" style="flex-shrink: 0">
                 {{ esporte.total_alunos }}
               </v-chip>
             </div>
@@ -121,7 +121,7 @@
         </div>
 
         <div v-if="loadingChamadas" class="d-flex justify-center align-center" style="height: 240px">
-          <v-progress-circular indeterminate color="primary" size="48" />
+          <v-progress-circular indeterminate color="warning" size="48" />
         </div>
 
         <div v-else-if="chamadasFiltradas.length === 0" class="empty-state">
@@ -143,7 +143,7 @@
                 <v-chip
                   size="x-small"
                   rounded="lg"
-                  color="primary"
+                  color="warning"
                   variant="flat"
                   style="flex-shrink: 0; font-weight: 700"
                 >
@@ -170,11 +170,11 @@
     <ChamadaDialog v-model="chamadaOpen" @saved="onChamadaSalva" />
     <RelatorioEsportesDialog v-model="relatorioOpen" />
     <EsporteFormDialog v-model="novoEsporteOpen" :modulo="moduloAtual" @saved="onEsporteSalvo" />
-    <AlunoFormDialog v-model="novoAlunoOpen" @saved="onAlunoSalvo" />
+    <AlunoFormDialog v-model="novoAlunoOpen" modulo="esportes" @saved="onAlunoSalvo" />
 
     <!-- Chamada detalhe -->
     <v-dialog persistent v-model="chamadaDetalheOpen" max-width="480" scrollable>
-      <v-card rounded="xl" style="background-color: #3B4855; border: 2px solid #3E7DCA; max-height: 80vh">
+      <v-card rounded="xl" style="background-color: #3B4855; border: 2px solid #FF9800; max-height: 80vh">
         <v-card-title class="px-6 py-0" style="display: flex; align-items: center; justify-content: space-between">
           <span class="text-subtitle-1 font-weight-bold">Detalhes da Chamada</span>
           <v-btn icon="mdi-close" variant="text" size="large" @click="chamadaDetalheOpen = false" style="margin-right: -8px" />
@@ -183,11 +183,11 @@
         <v-card-text class="pa-5" style="overflow-y: auto">
           <div v-if="chamadaDetalhes">
             <div class="d-flex align-center mb-3" style="gap: 8px">
-              <v-icon size="18" color="#7EB8FF">mdi-trophy-outline</v-icon>
+              <v-icon size="18" color="#FFB74D">mdi-trophy-outline</v-icon>
               <span class="text-body-2 font-weight-bold">{{ chamadaDetalhes.atividade_nome }}</span>
             </div>
             <div class="d-flex align-center mb-4" style="gap: 8px">
-              <v-icon size="18" color="#7EB8FF">mdi-calendar</v-icon>
+              <v-icon size="18" color="#FFB74D">mdi-calendar</v-icon>
               <span class="text-body-2">{{ formatDate(chamadaDetalhes.data_aula) }}</span>
             </div>
 
@@ -196,7 +196,7 @@
             </div>
 
             <div v-if="loadingDetalhe" class="d-flex justify-center py-4">
-              <v-progress-circular indeterminate color="primary" size="32" />
+              <v-progress-circular indeterminate color="warning" size="32" />
             </div>
             <div v-else class="freq-detalhe-list">
               <div
@@ -205,7 +205,7 @@
                 class="freq-detalhe-row"
                 :class="{ presente: freq.presente }"
               >
-                <v-avatar size="30" rounded="lg" style="flex-shrink: 0; background: linear-gradient(135deg, #3E7DCA, #576470)">
+                <v-avatar size="30" rounded="lg" style="flex-shrink: 0; background: linear-gradient(135deg, #FF9800, #E65100)">
                   <span class="text-white font-weight-bold" style="font-size: 10px">{{ initials(freq.aluno_nome) }}</span>
                 </v-avatar>
                 <span class="text-body-2 text-truncate" style="flex: 1">{{ freq.aluno_nome }}</span>
@@ -276,7 +276,7 @@ const chamadasFiltradas = computed(() => {
 
 const statCards = computed(() => [
   { label: 'Esportes', value: esportes.value.length, icon: 'mdi-trophy-outline', iconColor: '#FF9800', iconClass: 'icon-warning' },
-  { label: 'Alunos', value: alunos.value.length, icon: 'mdi-account-group', iconColor: '#7EB8FF', iconClass: 'icon-primary' },
+  { label: 'Alunos', value: alunos.value.length, icon: 'mdi-account-group', iconColor: '#FFB74D', iconClass: 'icon-warning' },
   { label: 'Chamadas', value: chamadas.value.length, icon: 'mdi-clipboard-check-outline', iconColor: '#4CAF7D', iconClass: 'icon-success' },
   {
     label: 'Presença média',
@@ -284,8 +284,8 @@ const statCards = computed(() => [
       ? `${Math.round(chamadas.value.reduce((s, c) => s + (c.total_presentes ?? 0), 0) / chamadas.value.length)}`
       : '0',
     icon: 'mdi-chart-bar',
-    iconColor: '#7EB8FF',
-    iconClass: 'icon-primary',
+    iconColor: '#FFB74D',
+    iconClass: 'icon-warning',
   },
 ])
 
@@ -427,7 +427,7 @@ function handleLogout() {
   display: flex;
   flex-direction: column;
   background-color: #47535F;
-  border: 2px solid #3E7DCA;
+  border: 2px solid #FF9800;
   border-radius: 16px;
   padding: 20px;
 }
@@ -449,7 +449,7 @@ function handleLogout() {
 
 .stat-card {
   background-color: #525F6D;
-  border: 2px solid #3E7DCA;
+  border: 2px solid #FF9800;
   border-radius: 14px;
   padding: 10px 8px;
   display: flex;
@@ -474,7 +474,7 @@ function handleLogout() {
   margin-bottom: 4px;
 }
 
-.icon-primary { background: rgba(62, 125, 202, 0.45); }
+.icon-warning { background: rgba(62, 125, 202, 0.45); }
 .icon-success { background: rgba(76, 175, 125, 0.18); }
 .icon-warning { background: rgba(255, 179, 0, 0.18); }
 
@@ -515,7 +515,7 @@ function handleLogout() {
 
 .action-card {
   background-color: #525F6D;
-  border: 2px solid #3E7DCA;
+  border: 2px solid #FF9800;
   border-radius: 14px;
   padding: 18px 16px;
   cursor: pointer;
@@ -570,7 +570,7 @@ function handleLogout() {
 
 .esporte-mini-row:hover,
 .esporte-mini-row.active {
-  border-color: #7EB8FF;
+  border-color: #FFB74D;
   background: rgba(62,125,202,0.15);
 }
 
@@ -589,11 +589,11 @@ function handleLogout() {
   display: inline-flex;
   align-items: center;
   background: rgba(62,125,202,0.2);
-  border: 1px solid #7EB8FF;
+  border: 1px solid #FFB74D;
   border-radius: 20px;
   padding: 2px 8px;
   font-size: 11px;
-  color: #7EB8FF;
+  color: #FFB74D;
   margin-left: 8px;
   text-transform: none;
   letter-spacing: 0;
@@ -604,7 +604,7 @@ function handleLogout() {
   display: flex;
   flex-direction: column;
   background-color: #47535F;
-  border: 2px solid #3E7DCA;
+  border: 2px solid #FF9800;
   border-radius: 16px;
   overflow: hidden;
   padding: 16px;
@@ -625,7 +625,7 @@ function handleLogout() {
   justify-content: center;
   padding: 72px 32px;
   background-color: #47535F;
-  border: 2px solid #3E7DCA;
+  border: 2px solid #FF9800;
   border-radius: 16px;
 }
 

@@ -81,6 +81,7 @@ const props = defineProps<{
   modelValue: boolean
   atividadeId: string
   atividadeNome: string
+  modulo?: string
 }>()
 
 const emit = defineEmits<{
@@ -92,6 +93,8 @@ const dialog = computed({
   get: () => props.modelValue,
   set: (v) => emit('update:modelValue', v),
 })
+
+const moduloCor = computed(() => props.modulo === 'artes' ? '#9C27B0' : '#FF9800')
 
 const snackbar = useSnackbarStore()
 const loadingAlunos = ref(false)
@@ -161,7 +164,7 @@ function initials(nome: string) {
 
 <style scoped>
 .vincular-card {
-  border: 1.5px solid #3E7DCA !important;
+  border: 1.5px solid v-bind(moduloCor) !important;
   background-color: #3B4855 !important;
 }
 

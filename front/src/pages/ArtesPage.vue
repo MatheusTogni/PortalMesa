@@ -20,7 +20,7 @@
 
       <div class="acao-card" @click="$router.push('/artes-alunos')">
         <div class="acao-icon" style="background: rgba(62,125,202,0.2)">
-          <v-icon size="28" color="#7EB8FF">mdi-account-group</v-icon>
+          <v-icon size="28" color="#CE93D8">mdi-account-group</v-icon>
         </div>
         <div class="text-body-2 font-weight-bold mt-2">Alunos</div>
         <div class="text-caption" style="color: rgba(255,255,255,0.6)">Lista de alunos</div>
@@ -28,7 +28,7 @@
 
       <div class="acao-card" @click="relatorioOpen = true">
         <div class="acao-icon" style="background: rgba(62,125,202,0.45)">
-          <v-icon size="28" color="#7EB8FF">mdi-chart-bar</v-icon>
+          <v-icon size="28" color="#CE93D8">mdi-chart-bar</v-icon>
         </div>
         <div class="text-body-2 font-weight-bold mt-2">Relatório</div>
         <div class="text-caption" style="color: rgba(255,255,255,0.6)">Frequência dos alunos</div>
@@ -37,7 +37,7 @@
 
     <div class="mt-5">
       <div v-if="loading" class="d-flex justify-center py-6">
-        <v-progress-circular indeterminate color="primary" size="40" />
+        <v-progress-circular indeterminate color="purple" size="40" />
       </div>
       <div v-else>
         <p class="section-label">Últimas chamadas</p>
@@ -122,7 +122,7 @@ function formatDate(str: string) {
 
 .acao-card {
   background-color: #47535F;
-  border: 2px solid #3E7DCA;
+  border: 2px solid #9C27B0;
   border-radius: 16px;
   padding: 18px 16px;
   cursor: pointer;

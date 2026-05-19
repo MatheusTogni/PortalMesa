@@ -18,7 +18,7 @@
       />
       <v-btn
         icon="mdi-plus"
-        color="primary"
+        color="warning"
         rounded="lg"
         size="large"
         @click="novaAtividadeOpen = true"
@@ -27,7 +27,7 @@
     </div>
 
     <div v-if="loading" class="d-flex justify-center py-10">
-      <v-progress-circular indeterminate color="primary" size="48" />
+      <v-progress-circular indeterminate color="warning" size="48" />
     </div>
 
     <div v-else-if="atividades.length === 0" class="text-center py-10">
@@ -59,7 +59,7 @@
             </div>
           </div>
           <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0">
-            <v-chip size="x-small" rounded="lg" color="primary" variant="tonal">
+            <v-chip size="x-small" rounded="lg" color="warning" variant="tonal">
               {{ atividade.total_alunos }} aluno{{ atividade.total_alunos !== 1 ? 's' : '' }}
             </v-chip>
             <v-chip v-if="!atividade.ativo" size="x-small" rounded="lg" color="error" variant="tonal">Inativo</v-chip>
@@ -70,7 +70,7 @@
 
     <!-- Dialog detalhe -->
     <v-dialog persistent v-model="detalheOpen" max-width="440">
-      <v-card rounded="xl" style="background-color: #3B4855; border: 1.5px solid #3E7DCA">
+      <v-card rounded="xl" style="background-color: #3B4855; border: 1.5px solid #FF9800">
         <v-card-title class="px-6 py-0" style="display: flex; align-items: center; justify-content: space-between">
           <span class="text-subtitle-1 font-weight-bold">{{ atividadeSelecionada?.nome }}</span>
           <v-btn icon="mdi-close" variant="text" size="large" @click="detalheOpen = false" style="margin-right: -8px" />
@@ -82,21 +82,21 @@
             <div class="text-body-2">{{ atividadeSelecionada.descricao }}</div>
           </div>
           <div v-if="atividadeSelecionada?.local" class="mb-3 d-flex align-center" style="gap: 8px">
-            <v-icon size="16" color="#7EB8FF">mdi-map-marker-outline</v-icon>
+            <v-icon size="16" color="#FFB74D">mdi-map-marker-outline</v-icon>
             <span class="text-body-2">{{ atividadeSelecionada.local }}</span>
           </div>
           <div v-if="atividadeSelecionada?.horario" class="mb-4 d-flex align-center" style="gap: 8px">
-            <v-icon size="16" color="#7EB8FF">mdi-clock-outline</v-icon>
+            <v-icon size="16" color="#FFB74D">mdi-clock-outline</v-icon>
             <span class="text-body-2">{{ atividadeSelecionada.horario }}</span>
           </div>
           <div class="d-flex align-center" style="gap: 8px">
-            <v-icon size="16" color="#7EB8FF">mdi-account-group</v-icon>
+            <v-icon size="16" color="#FFB74D">mdi-account-group</v-icon>
             <span class="text-body-2">{{ atividadeSelecionada?.total_alunos ?? 0 }} aluno(s) vinculado(s)</span>
           </div>
         </v-card-text>
         <v-divider />
         <v-card-actions class="pa-4" style="gap: 8px; flex-wrap: wrap">
-          <v-btn variant="flat" color="primary" rounded="lg" class="text-none flex-grow-1" prepend-icon="mdi-link-variant" @click="openVincular">
+          <v-btn variant="flat" color="warning" rounded="lg" class="text-none flex-grow-1" prepend-icon="mdi-link-variant" @click="openVincular">
             Vínculos
           </v-btn>
           <v-btn variant="flat" color="secondary" rounded="lg" class="text-none flex-grow-1" prepend-icon="mdi-pencil-outline" @click="openEditar">
@@ -131,6 +131,7 @@
       v-model="vincularOpen"
       :atividade-id="atividadeSelecionada.id"
       :atividade-nome="atividadeSelecionada.nome"
+      modulo="esportes"
       @changed="carregarAtividades"
     />
   </div>
@@ -231,7 +232,7 @@ async function onSaved() {
 <style scoped>
 .atividade-card {
   background-color: #47535F !important;
-  border: 2px solid #3E7DCA !important;
+  border: 2px solid #FF9800 !important;
   cursor: pointer;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }

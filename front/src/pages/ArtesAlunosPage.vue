@@ -18,7 +18,7 @@
       />
       <v-btn
         icon="mdi-plus"
-        color="primary"
+        color="purple"
         rounded="lg"
         size="large"
         @click="novoAlunoOpen = true"
@@ -27,7 +27,7 @@
     </div>
 
     <div v-if="loading" class="d-flex justify-center py-10">
-      <v-progress-circular indeterminate color="primary" size="48" />
+      <v-progress-circular indeterminate color="purple" size="48" />
     </div>
 
     <div v-else-if="alunos.length === 0" class="text-center py-10">
@@ -46,7 +46,7 @@
         ripple
       >
         <div style="display: flex; align-items: center; gap: 14px; padding: 16px; flex-wrap: nowrap">
-          <v-avatar size="44" rounded="lg" style="flex-shrink: 0; background: linear-gradient(135deg, #9C27B0, #576470)">
+          <v-avatar size="44" rounded="lg" style="flex-shrink: 0; background: linear-gradient(135deg, #9C27B0, #4A148C)">
             <span class="text-white font-weight-bold text-subtitle-2">{{ initials(aluno.nome) }}</span>
           </v-avatar>
           <div style="flex: 1; min-width: 0; overflow: hidden">
@@ -156,8 +156,8 @@
       </v-card>
     </v-dialog>
 
-    <AlunoFormDialog v-model="novoAlunoOpen" @saved="onAlunoSalvo" />
-    <AlunoFormDialog v-model="editarOpen" :aluno="alunoSelecionado" @saved="onAlunoEditado" />
+    <AlunoFormDialog v-model="novoAlunoOpen" modulo="artes" @saved="onAlunoSalvo" />
+    <AlunoFormDialog v-model="editarOpen" :aluno="alunoSelecionado" modulo="artes" @saved="onAlunoEditado" />
   </div>
 </template>
 

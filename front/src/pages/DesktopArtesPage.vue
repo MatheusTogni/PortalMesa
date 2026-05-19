@@ -49,7 +49,7 @@
             </div>
             <div class="action-card" @click="relatorioOpen = true">
               <div class="action-icon-bg" style="background: rgba(62,125,202,0.45)">
-                <v-icon color="#7EB8FF">mdi-chart-bar</v-icon>
+                <v-icon color="#CE93D8">mdi-chart-bar</v-icon>
               </div>
               <div>
                 <div class="text-body-2 font-weight-bold">Relatório</div>
@@ -67,7 +67,7 @@
             </div>
             <div class="action-card" @click="novoAlunoOpen = true">
               <div class="action-icon-bg" style="background: rgba(62,125,202,0.45)">
-                <v-icon color="#7EB8FF">mdi-account-plus</v-icon>
+                <v-icon color="#CE93D8">mdi-account-plus</v-icon>
               </div>
               <div>
                 <div class="text-body-2 font-weight-bold">Novo Aluno</div>
@@ -170,7 +170,7 @@
     <ChamadaDialog v-model="chamadaOpen" modulo="artes" @saved="onChamadaSalva" />
     <RelatorioEsportesDialog v-model="relatorioOpen" modulo-inicial="artes" />
     <EsporteFormDialog v-model="novaArteOpen" modulo="artes" @saved="onArteSalva" />
-    <AlunoFormDialog v-model="novoAlunoOpen" @saved="onAlunoSalvo" />
+    <AlunoFormDialog v-model="novoAlunoOpen" modulo="artes" @saved="onAlunoSalvo" />
 
     <!-- Chamada detalhe -->
     <v-dialog persistent v-model="chamadaDetalheOpen" max-width="480" scrollable>
@@ -205,7 +205,7 @@
                 class="freq-detalhe-row"
                 :class="{ presente: freq.presente }"
               >
-                <v-avatar size="30" rounded="lg" style="flex-shrink: 0; background: linear-gradient(135deg, #9C27B0, #576470)">
+                <v-avatar size="30" rounded="lg" style="flex-shrink: 0; background: linear-gradient(135deg, #9C27B0, #4A148C)">
                   <span class="text-white font-weight-bold" style="font-size: 10px">{{ initials(freq.aluno_nome) }}</span>
                 </v-avatar>
                 <span class="text-body-2 text-truncate" style="flex: 1">{{ freq.aluno_nome }}</span>
@@ -271,7 +271,7 @@ const chamadasFiltradas = computed(() => {
 
 const statCards = computed(() => [
   { label: 'Oficinas', value: artes.value.length, icon: 'mdi-palette-outline', iconColor: '#CE93D8', iconClass: 'icon-purple' },
-  { label: 'Alunos', value: alunos.value.length, icon: 'mdi-account-group', iconColor: '#7EB8FF', iconClass: 'icon-primary' },
+  { label: 'Alunos', value: alunos.value.length, icon: 'mdi-account-group', iconColor: '#CE93D8', iconClass: 'icon-purple' },
   { label: 'Chamadas', value: chamadas.value.length, icon: 'mdi-clipboard-check-outline', iconColor: '#4CAF7D', iconClass: 'icon-success' },
   {
     label: 'Presença média',
@@ -279,8 +279,8 @@ const statCards = computed(() => [
       ? `${Math.round(chamadas.value.reduce((s, c) => s + (c.total_presentes ?? 0), 0) / chamadas.value.length)}`
       : '0',
     icon: 'mdi-chart-bar',
-    iconColor: '#7EB8FF',
-    iconClass: 'icon-primary',
+    iconColor: '#CE93D8',
+    iconClass: 'icon-purple',
   },
 ])
 
@@ -469,7 +469,7 @@ function handleLogout() {
   margin-bottom: 4px;
 }
 
-.icon-primary { background: rgba(62, 125, 202, 0.45); }
+.icon-purple { background: rgba(62, 125, 202, 0.45); }
 .icon-success { background: rgba(76, 175, 125, 0.18); }
 .icon-purple  { background: rgba(206, 147, 216, 0.18); }
 

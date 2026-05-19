@@ -18,7 +18,7 @@
       />
       <v-btn
         icon="mdi-plus"
-        color="primary"
+        color="purple"
         rounded="lg"
         size="large"
         @click="novaAtividadeOpen = true"
@@ -27,7 +27,7 @@
     </div>
 
     <div v-if="loading" class="d-flex justify-center py-10">
-      <v-progress-circular indeterminate color="primary" size="48" />
+      <v-progress-circular indeterminate color="purple" size="48" />
     </div>
 
     <div v-else-if="atividades.length === 0" class="text-center py-10">
@@ -131,6 +131,7 @@
       v-model="vincularOpen"
       :atividade-id="atividadeSelecionada.id"
       :atividade-nome="atividadeSelecionada.nome"
+      modulo="artes"
       @changed="carregarAtividades"
     />
   </div>

@@ -141,6 +141,7 @@ import { atividadesApi, type Aluno } from '@/api/atividades.api'
 const props = defineProps<{
   modelValue: boolean
   aluno?: Aluno | null
+  modulo?: string
 }>()
 
 const emit = defineEmits<{
@@ -156,6 +157,7 @@ const dialog = computed({
 const formRef = ref()
 const loading = ref(false)
 const isEditing = computed(() => !!props.aluno)
+const moduloCor = computed(() => props.modulo === 'artes' ? '#9C27B0' : '#FF9800')
 const bairroSelecionado = ref('')
 const bairroOutro = ref('')
 
@@ -244,7 +246,7 @@ async function save() {
 
 <style scoped>
 .aluno-card {
-  border: 1.5px solid #3E7DCA !important;
+  border: 1.5px solid v-bind(moduloCor) !important;
   background-color: #3B4855 !important;
 }
 </style>

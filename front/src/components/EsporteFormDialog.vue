@@ -100,6 +100,7 @@ const isEditing = computed(() => !!props.atividade)
 
 const moduloLabel = computed(() => props.modulo === 'esportes' ? 'Esporte' : 'Arte')
 const moduloIcon = computed(() => props.modulo === 'esportes' ? 'mdi-trophy-outline' : 'mdi-palette-outline')
+const moduloCor = computed(() => props.modulo === 'esportes' ? '#FF9800' : '#9C27B0')
 
 const form = ref({ nome: '', descricao: '', local: '', horario: '' })
 
@@ -145,7 +146,7 @@ async function save() {
 
 <style scoped>
 .atividade-card {
-  border: 1.5px solid #3E7DCA !important;
+  border: 1.5px solid v-bind(moduloCor) !important;
   background-color: #3B4855 !important;
 }
 </style>

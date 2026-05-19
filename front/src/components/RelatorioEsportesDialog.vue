@@ -133,6 +133,8 @@ const props = defineProps<{
   moduloInicial?: string
 }>()
 
+const moduloCor = computed(() => props.moduloInicial === 'artes' ? '#9C27B0' : '#FF9800')
+
 const emit = defineEmits<{
   (e: 'update:modelValue', v: boolean): void
 }>()
@@ -232,7 +234,7 @@ function initials(nome: string) {
 
 <style scoped>
 .relatorio-card {
-  border: 1.5px solid #3E7DCA !important;
+  border: 1.5px solid v-bind(moduloCor) !important;
   background-color: #3B4855 !important;
 }
 

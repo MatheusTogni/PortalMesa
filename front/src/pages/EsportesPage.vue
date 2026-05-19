@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="px-5 pt-6 pb-6">
 
     <!-- Card Nova Chamada -->
@@ -48,7 +48,7 @@
     >
       <div style="display: flex; align-items: center; gap: 16px; padding: 24px; flex-wrap: nowrap">
         <div class="action-icon-wrap" style="background: rgba(62,125,202,0.3); flex-shrink: 0">
-          <v-icon size="32" color="#7EB8FF">mdi-account-group</v-icon>
+          <v-icon size="32" color="#FFB74D">mdi-account-group</v-icon>
         </div>
         <div style="flex: 1; min-width: 0">
           <div class="text-subtitle-1 font-weight-bold">Alunos</div>
@@ -67,7 +67,7 @@
     >
       <div style="display: flex; align-items: center; gap: 16px; padding: 24px; flex-wrap: nowrap">
         <div class="action-icon-wrap" style="background: rgba(62,125,202,0.45); flex-shrink: 0">
-          <v-icon size="32" color="#7EB8FF">mdi-chart-bar</v-icon>
+          <v-icon size="32" color="#FFB74D">mdi-chart-bar</v-icon>
         </div>
         <div style="flex: 1; min-width: 0">
           <div class="text-subtitle-1 font-weight-bold">Relatório de Frequência</div>
@@ -102,7 +102,7 @@ function onChamadaSalva() {
 <style scoped>
 .action-card {
   cursor: pointer;
-  border: 3px solid #3E7DCA;
+  border: 3px solid #FF9800;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 

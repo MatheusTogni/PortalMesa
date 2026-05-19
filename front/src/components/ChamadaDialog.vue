@@ -199,6 +199,8 @@ const dialog = computed({
   set: (v) => emit('update:modelValue', v),
 })
 
+const moduloCor = computed(() => props.modulo === 'artes' ? '#9C27B0' : '#FF9800')
+
 const formRef = ref()
 const loading = ref(false)
 const loadingAlunos = ref(false)
@@ -301,7 +303,7 @@ async function save() {
 
 <style scoped>
 .chamada-card {
-  border: 1.5px solid #3E7DCA !important;
+  border: 1.5px solid v-bind(moduloCor) !important;
   background-color: #3B4855 !important;
 }
 
