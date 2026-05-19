@@ -17,15 +17,15 @@
         @click:clear="onClear"
       />
       <v-btn
-        icon="mdi-plus"
+        variant="flat"
         color="#CE93D8"
         rounded="lg"
-        size="default"
-        height="48"
-        width="48"
+        style="height: 48px; width: 48px; min-width: 48px; flex-shrink: 0"
         @click="novaAtividadeOpen = true"
         elevation="2"
-      />
+      >
+        <v-icon color="white">mdi-plus</v-icon>
+      </v-btn>
     </div>
 
     <div v-if="loading" class="d-flex justify-center py-10">

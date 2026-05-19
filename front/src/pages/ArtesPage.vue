@@ -19,7 +19,7 @@
       </div>
 
       <div class="acao-card" @click="$router.push('/artes-alunos')">
-        <div class="acao-icon" style="background: rgba(62,125,202,0.2)">
+        <div class="acao-icon" style="background: rgba(206,147,216,0.18)">
           <v-icon size="28" color="#CE93D8">mdi-account-group</v-icon>
         </div>
         <div class="text-body-2 font-weight-bold mt-2">Alunos</div>
@@ -27,7 +27,7 @@
       </div>
 
       <div class="acao-card" @click="relatorioOpen = true">
-        <div class="acao-icon" style="background: rgba(62,125,202,0.45)">
+        <div class="acao-icon" style="background: rgba(206,147,216,0.18)">
           <v-icon size="28" color="#CE93D8">mdi-chart-bar</v-icon>
         </div>
         <div class="text-body-2 font-weight-bold mt-2">Relatório</div>
@@ -135,7 +135,7 @@ function formatDate(str: string) {
 
 .acao-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(62, 125, 202, 0.25);
+  box-shadow: 0 6px 20px rgba(206, 147, 216, 0.25);
 }
 
 .acao-icon {

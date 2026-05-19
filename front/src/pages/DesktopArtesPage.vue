@@ -469,9 +469,8 @@ function handleLogout() {
   margin-bottom: 4px;
 }
 
-.icon-purple { background: rgba(62, 125, 202, 0.45); }
+.icon-purple { background: rgba(206, 147, 216, 0.18); }
 .icon-success { background: rgba(76, 175, 125, 0.18); }
-.icon-purple  { background: rgba(206, 147, 216, 0.18); }
 
 .stat-number {
   font-size: 22px;

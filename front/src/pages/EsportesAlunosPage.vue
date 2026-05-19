@@ -17,15 +17,15 @@
         @click:clear="onClear"
       />
       <v-btn
-        icon="mdi-plus"
+        variant="flat"
         color="#FF9800"
         rounded="lg"
-        size="default"
-        height="48"
-        width="48"
+        style="height: 48px; width: 48px; min-width: 48px; flex-shrink: 0"
         @click="novoAlunoOpen = true"
         elevation="2"
-      />
+      >
+        <v-icon color="white">mdi-plus</v-icon>
+      </v-btn>
     </div>
 
     <div v-if="loading" class="d-flex justify-center py-10">
@@ -270,6 +270,6 @@ function formatDate(str: string) {
 
 .aluno-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(62, 125, 202, 0.25) !important;
+  box-shadow: 0 6px 20px rgba(255, 152, 0, 0.25) !important;
 }
 </style>

@@ -47,8 +47,8 @@
       ripple
     >
       <div style="display: flex; align-items: center; gap: 16px; padding: 24px; flex-wrap: nowrap">
-        <div class="action-icon-wrap" style="background: rgba(62,125,202,0.3); flex-shrink: 0">
-          <v-icon size="32" color="#FFB74D">mdi-account-group</v-icon>
+        <div class="action-icon-wrap" style="background: rgba(255,152,0,0.2); flex-shrink: 0">
+          <v-icon size="32" color="#FF9800">mdi-account-group</v-icon>
         </div>
         <div style="flex: 1; min-width: 0">
           <div class="text-subtitle-1 font-weight-bold">Alunos</div>
@@ -66,8 +66,8 @@
       ripple
     >
       <div style="display: flex; align-items: center; gap: 16px; padding: 24px; flex-wrap: nowrap">
-        <div class="action-icon-wrap" style="background: rgba(62,125,202,0.45); flex-shrink: 0">
-          <v-icon size="32" color="#FFB74D">mdi-chart-bar</v-icon>
+        <div class="action-icon-wrap" style="background: rgba(255,152,0,0.2); flex-shrink: 0">
+          <v-icon size="32" color="#FF9800">mdi-chart-bar</v-icon>
         </div>
         <div style="flex: 1; min-width: 0">
           <div class="text-subtitle-1 font-weight-bold">Relatório de Frequência</div>
@@ -108,7 +108,7 @@ function onChamadaSalva() {
 
 .action-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(62, 125, 202, 0.25) !important;
+  box-shadow: 0 8px 24px rgba(255, 152, 0, 0.25) !important;
 }
 
 .action-icon-wrap {

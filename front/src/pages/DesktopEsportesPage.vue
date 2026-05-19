@@ -49,7 +49,7 @@
             </div>
             <div class="action-card" @click="relatorioOpen = true">
               <div class="action-icon-bg" style="background: rgba(62,125,202,0.45)">
-                <v-icon color="#FFB74D">mdi-chart-bar</v-icon>
+                <v-icon color="#FF9800">mdi-chart-bar</v-icon>
               </div>
               <div>
                 <div class="text-body-2 font-weight-bold">Relatório</div>
@@ -67,7 +67,7 @@
             </div>
             <div class="action-card" @click="novoAlunoOpen = true">
               <div class="action-icon-bg" style="background: rgba(62,125,202,0.45)">
-                <v-icon color="#FFB74D">mdi-account-plus</v-icon>
+                <v-icon color="#FF9800">mdi-account-plus</v-icon>
               </div>
               <div>
                 <div class="text-body-2 font-weight-bold">Novo Aluno</div>
@@ -183,11 +183,11 @@
         <v-card-text class="pa-5" style="overflow-y: auto">
           <div v-if="chamadaDetalhes">
             <div class="d-flex align-center mb-3" style="gap: 8px">
-              <v-icon size="18" color="#FFB74D">mdi-trophy-outline</v-icon>
+              <v-icon size="18" color="#FF9800">mdi-trophy-outline</v-icon>
               <span class="text-body-2 font-weight-bold">{{ chamadaDetalhes.atividade_nome }}</span>
             </div>
             <div class="d-flex align-center mb-4" style="gap: 8px">
-              <v-icon size="18" color="#FFB74D">mdi-calendar</v-icon>
+              <v-icon size="18" color="#FF9800">mdi-calendar</v-icon>
               <span class="text-body-2">{{ formatDate(chamadaDetalhes.data_aula) }}</span>
             </div>
 
@@ -276,7 +276,7 @@ const chamadasFiltradas = computed(() => {
 
 const statCards = computed(() => [
   { label: 'Esportes', value: esportes.value.length, icon: 'mdi-trophy-outline', iconColor: '#FF9800', iconClass: 'icon-warning' },
-  { label: 'Alunos', value: alunos.value.length, icon: 'mdi-account-group', iconColor: '#FFB74D', iconClass: 'icon-warning' },
+  { label: 'Alunos', value: alunos.value.length, icon: 'mdi-account-group', iconColor: '#FF9800', iconClass: 'icon-warning' },
   { label: 'Chamadas', value: chamadas.value.length, icon: 'mdi-clipboard-check-outline', iconColor: '#4CAF7D', iconClass: 'icon-success' },
   {
     label: 'Presença média',
@@ -284,7 +284,7 @@ const statCards = computed(() => [
       ? `${Math.round(chamadas.value.reduce((s, c) => s + (c.total_presentes ?? 0), 0) / chamadas.value.length)}`
       : '0',
     icon: 'mdi-chart-bar',
-    iconColor: '#FFB74D',
+    iconColor: '#FF9800',
     iconClass: 'icon-warning',
   },
 ])
@@ -385,7 +385,7 @@ function handleLogout() {
   justify-content: space-between;
   padding: 16px 48px;
   background-color: #2E3A46;
-  border-bottom: 1px solid rgba(62, 125, 202, 0.5);
+  border-bottom: 1px solid rgba(255, 152, 0, 0.5);
   position: sticky;
   top: 0;
   z-index: 10;
@@ -397,7 +397,7 @@ function handleLogout() {
   border-radius: 12px;
   overflow: hidden;
   flex-shrink: 0;
-  box-shadow: 0 4px 14px rgba(62, 125, 202, 0.4);
+  box-shadow: 0 4px 14px rgba(255, 152, 0, 0.4);
 }
 
 .logo-img {
@@ -474,9 +474,8 @@ function handleLogout() {
   margin-bottom: 4px;
 }
 
-.icon-warning { background: rgba(62, 125, 202, 0.45); }
+.icon-warning { background: rgba(255, 152, 0, 0.18); }
 .icon-success { background: rgba(76, 175, 125, 0.18); }
-.icon-warning { background: rgba(255, 179, 0, 0.18); }
 
 .stat-number {
   font-size: 22px;
@@ -530,7 +529,7 @@ function handleLogout() {
 
 .action-card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 10px 28px rgba(62, 125, 202, 0.25);
+  box-shadow: 0 10px 28px rgba(255, 152, 0, 0.25);
 }
 
 .action-desc {
@@ -570,7 +569,7 @@ function handleLogout() {
 
 .esporte-mini-row:hover,
 .esporte-mini-row.active {
-  border-color: #FFB74D;
+  border-color: #FF9800;
   background: rgba(62,125,202,0.15);
 }
 
@@ -589,11 +588,11 @@ function handleLogout() {
   display: inline-flex;
   align-items: center;
   background: rgba(62,125,202,0.2);
-  border: 1px solid #FFB74D;
+  border: 1px solid #FF9800;
   border-radius: 20px;
   padding: 2px 8px;
   font-size: 11px;
-  color: #FFB74D;
+  color: #FF9800;
   margin-left: 8px;
   text-transform: none;
   letter-spacing: 0;

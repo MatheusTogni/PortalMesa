@@ -138,8 +138,8 @@ const moduloTitle = computed(() => {
 })
 
 const moduloBarColor = computed(() => {
-  if (modulo.value === 'esportes') return '#E65100'
-  if (modulo.value === 'artes') return '#6A1B9A'
+  if (modulo.value === 'esportes') return '#FF9800'
+  if (modulo.value === 'artes') return '#9C27B0'
   return 'primary'
 })
 
