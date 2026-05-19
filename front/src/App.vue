@@ -4,12 +4,12 @@
     <!-- App Bar (mobile ou detalhe no desktop) -->
     <v-app-bar
       v-if="auth.isAuthenticated && (!lgAndUp || isDetailPage)"
-      color="primary"
+      :color="moduloBarColor"
       flat
       density="comfortable"
     >
       <v-btn
-        v-if="isSubPage"
+        v-if="isDetailPage"
         icon="mdi-arrow-left"
         @click="router.back()"
         variant="text"
@@ -45,9 +45,9 @@
 
     <!-- Bottom Navigation (mobile only) -->
     <v-bottom-navigation
-      v-if="auth.isAuthenticated && !isSubPage && !lgAndUp"
+      v-if="auth.isAuthenticated && !isDetailPage && !lgAndUp"
       v-model="activeTab"
-      color="#7EB8FF"
+      :color="moduloNavColor"
       grow
       elevation="8"
     >
@@ -135,6 +135,18 @@ const moduloTitle = computed(() => {
   if (modulo.value === 'esportes') return 'Esportes'
   if (modulo.value === 'artes') return 'Oficina de Artes'
   return 'Doação de Roupas'
+})
+
+const moduloBarColor = computed(() => {
+  if (modulo.value === 'esportes') return '#E65100'
+  if (modulo.value === 'artes') return '#6A1B9A'
+  return 'primary'
+})
+
+const moduloNavColor = computed(() => {
+  if (modulo.value === 'esportes') return '#FF9800'
+  if (modulo.value === 'artes') return '#CE93D8'
+  return '#7EB8FF'
 })
 
 const moduloIcon = computed(() => {

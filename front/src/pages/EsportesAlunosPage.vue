@@ -1,7 +1,7 @@
 ﻿<template>
-  <div class="px-5 pt-4 pb-6">
+  <div class="px-5 pt-4" style="padding-bottom: 96px">
 
-    <div class="d-flex align-center mb-4" style="gap: 12px">
+    <div class="d-flex align-center mb-4" style="gap: 10px">
       <v-text-field
         v-model="search"
         placeholder="Buscar aluno..."
@@ -18,9 +18,11 @@
       />
       <v-btn
         icon="mdi-plus"
-        color="warning"
+        color="#FF9800"
         rounded="lg"
-        size="large"
+        size="default"
+        height="48"
+        width="48"
         @click="novoAlunoOpen = true"
         elevation="2"
       />
