@@ -5,7 +5,9 @@
  */
 
 import { createVuetify } from 'vuetify'
-import { aliases, mdi } from 'vuetify/iconsets/mdi-svg'
+import { aliases } from 'vuetify/iconsets/mdi-svg'
+import type { IconSet, IconProps } from 'vuetify'
+import { h } from 'vue'
 import {
   mdiArrowLeft,
   mdiHandHeart,
@@ -49,51 +51,66 @@ import {
 import '../styles/layers.css'
 import 'vuetify/styles'
 
+const iconPaths: Record<string, string> = {
+  'arrow-left': mdiArrowLeft,
+  'hand-heart': mdiHandHeart,
+  logout: mdiLogout,
+  hanger: mdiHanger,
+  'account-group': mdiAccountGroup,
+  'swap-horizontal': mdiSwapHorizontal,
+  close: mdiClose,
+  'chart-bar': mdiChartBar,
+  'map-marker': mdiMapMarker,
+  'map-marker-outline': mdiMapMarkerOutline,
+  'calendar-check': mdiCalendarCheck,
+  'shoe-formal': mdiShoeFormal,
+  star: mdiStar,
+  'rocket-launch-outline': mdiRocketLaunchOutline,
+  'open-in-new': mdiOpenInNew,
+  text: mdiText,
+  'widgets-outline': mdiWidgetsOutline,
+  'account-group-outline': mdiAccountGroupOutline,
+  'arrow-up-circle': mdiArrowUpCircle,
+  'chevron-right': mdiChevronRight,
+  'alert-circle-outline': mdiAlertCircleOutline,
+  'account-outline': mdiAccountOutline,
+  'phone-outline': mdiPhoneOutline,
+  'home-outline': mdiHomeOutline,
+  'account-child-outline': mdiAccountChildOutline,
+  'account-plus': mdiAccountPlus,
+  account: mdiAccount,
+  phone: mdiPhone,
+  home: mdiHome,
+  'pencil-outline': mdiPencilOutline,
+  'delete-outline': mdiDeleteOutline,
+  'inbox-outline': mdiInboxOutline,
+  magnify: mdiMagnify,
+  'account-off-outline': mdiAccountOffOutline,
+  'lock-outline': mdiLockOutline,
+  'eye-off-outline': mdiEyeOffOutline,
+  'eye-outline': mdiEyeOutline,
+  login: mdiLogin,
+}
+
+const mdiCustom: IconSet = {
+  component: (props: IconProps) => {
+    const name = String(props.icon).replace(/^mdi-/, '')
+    const path = iconPaths[name] ?? ''
+    return h('svg', {
+      xmlns: 'http://www.w3.org/2000/svg',
+      viewBox: '0 0 24 24',
+      role: 'img',
+      'aria-hidden': 'true',
+      style: 'width: 1em; height: 1em; fill: currentColor; display: inline-block;',
+    }, [h('path', { d: path })])
+  },
+}
+
 export default createVuetify({
   icons: {
     defaultSet: 'mdi',
-    aliases: {
-      ...aliases,
-      'arrow-left': mdiArrowLeft,
-      'hand-heart': mdiHandHeart,
-      logout: mdiLogout,
-      hanger: mdiHanger,
-      'account-group': mdiAccountGroup,
-      'swap-horizontal': mdiSwapHorizontal,
-      close: mdiClose,
-      'chart-bar': mdiChartBar,
-      'map-marker': mdiMapMarker,
-      'map-marker-outline': mdiMapMarkerOutline,
-      'calendar-check': mdiCalendarCheck,
-      'shoe-formal': mdiShoeFormal,
-      star: mdiStar,
-      'rocket-launch-outline': mdiRocketLaunchOutline,
-      'open-in-new': mdiOpenInNew,
-      text: mdiText,
-      'widgets-outline': mdiWidgetsOutline,
-      'account-group-outline': mdiAccountGroupOutline,
-      'arrow-up-circle': mdiArrowUpCircle,
-      'chevron-right': mdiChevronRight,
-      'alert-circle-outline': mdiAlertCircleOutline,
-      'account-outline': mdiAccountOutline,
-      'phone-outline': mdiPhoneOutline,
-      'home-outline': mdiHomeOutline,
-      'account-child-outline': mdiAccountChildOutline,
-      'account-plus': mdiAccountPlus,
-      account: mdiAccount,
-      phone: mdiPhone,
-      home: mdiHome,
-      'pencil-outline': mdiPencilOutline,
-      'delete-outline': mdiDeleteOutline,
-      'inbox-outline': mdiInboxOutline,
-      magnify: mdiMagnify,
-      'account-off-outline': mdiAccountOffOutline,
-      'lock-outline': mdiLockOutline,
-      'eye-off-outline': mdiEyeOffOutline,
-      'eye-outline': mdiEyeOutline,
-      login: mdiLogin,
-    },
-    sets: { mdi },
+    aliases,
+    sets: { mdi: mdiCustom },
   },
   theme: {
     defaultTheme: 'dark',

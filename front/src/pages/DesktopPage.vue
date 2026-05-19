@@ -312,7 +312,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted, defineAsyncComponent } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth.store'
 import { useSnackbarStore } from '@/stores/snackbar.store'
@@ -320,7 +320,7 @@ import { pessoasApi, type Pessoa } from '@/api/pessoas.api'
 import { roupasApi, type Movimentacao } from '@/api/roupas.api'
 import MovimentacaoFormDialog from '@/components/MovimentacaoFormDialog.vue'
 import PessoaFormDialog from '@/components/PessoaFormDialog.vue'
-import PessoaDetalhePage from '@/pages/PessoaDetalhePage.vue'
+const PessoaDetalhePage = defineAsyncComponent(() => import('@/pages/PessoaDetalhePage.vue'))
 import RelatoriosDialog from '@/components/RelatoriosDialog.vue'
 
 const auth = useAuthStore()
