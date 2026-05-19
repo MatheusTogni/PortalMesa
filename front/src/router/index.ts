@@ -35,63 +35,63 @@ const router = createRouter({
     },
     {
       path: '/roupas',
-      component: () => import('@/pages/RoupasPage.vue'),
+      component: () => import('@/pages/roupas/RoupasPage.vue'),
     },
     {
       path: '/pessoas',
-      component: () => import('@/pages/PessoasPage.vue'),
+      component: () => import('@/pages/roupas/PessoasPage.vue'),
     },
     {
       path: '/pessoas-lista',
-      component: () => import('@/pages/PessoasListPage.vue'),
+      component: () => import('@/pages/roupas/PessoasListPage.vue'),
     },
     {
       path: '/pessoas/:id',
-      component: () => import('@/pages/PessoaDetalhePage.vue'),
+      component: () => import('@/pages/roupas/PessoaDetalhePage.vue'),
     },
     {
       path: '/relatorios',
-      component: () => import('@/pages/DashboardPage.vue'),
+      component: () => import('@/pages/roupas/DashboardPage.vue'),
     },
     {
       path: '/esportes',
-      component: () => import('@/pages/EsportesPage.vue'),
+      component: () => import('@/pages/esportes/EsportesPage.vue'),
     },
     {
       path: '/esportes-lista',
-      component: () => import('@/pages/EsportesListPage.vue'),
+      component: () => import('@/pages/esportes/EsportesListPage.vue'),
     },
     {
       path: '/esportes-alunos',
-      component: () => import('@/pages/EsportesAlunosPage.vue'),
+      component: () => import('@/pages/esportes/EsportesAlunosPage.vue'),
     },
     {
       path: '/esportes-alunos-lista',
-      component: () => import('@/pages/EsportesAlunosListPage.vue'),
+      component: () => import('@/pages/esportes/EsportesAlunosListPage.vue'),
     },
     {
       path: '/esportes-chamadas',
-      component: () => import('@/pages/EsportesChamadasPage.vue'),
+      component: () => import('@/pages/esportes/EsportesChamadasPage.vue'),
     },
     {
       path: '/artes',
-      component: () => import('@/pages/ArtesPage.vue'),
+      component: () => import('@/pages/artes/ArtesPage.vue'),
     },
     {
       path: '/artes-lista',
-      component: () => import('@/pages/ArtesListPage.vue'),
+      component: () => import('@/pages/artes/ArtesListPage.vue'),
     },
     {
       path: '/artes-alunos',
-      component: () => import('@/pages/ArtesAlunosPage.vue'),
+      component: () => import('@/pages/artes/ArtesAlunosPage.vue'),
     },
     {
       path: '/artes-alunos-lista',
-      component: () => import('@/pages/ArtesAlunosListPage.vue'),
+      component: () => import('@/pages/artes/ArtesAlunosListPage.vue'),
     },
     {
       path: '/artes-chamadas',
-      component: () => import('@/pages/ArtesChamadasPage.vue'),
+      component: () => import('@/pages/artes/ArtesChamadasPage.vue'),
     },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],

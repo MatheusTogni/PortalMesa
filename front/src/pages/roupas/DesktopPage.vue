@@ -320,7 +320,7 @@ import { pessoasApi, type Pessoa } from '@/api/pessoas.api'
 import { roupasApi, type Movimentacao } from '@/api/roupas.api'
 import MovimentacaoFormDialog from '@/components/MovimentacaoFormDialog.vue'
 import PessoaFormDialog from '@/components/PessoaFormDialog.vue'
-const PessoaDetalhePage = defineAsyncComponent(() => import('@/pages/PessoaDetalhePage.vue'))
+const PessoaDetalhePage = defineAsyncComponent(() => import('@/pages/roupas/PessoaDetalhePage.vue'))
 import RelatoriosDialog from '@/components/RelatoriosDialog.vue'
 
 const auth = useAuthStore()

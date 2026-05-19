@@ -116,13 +116,13 @@
 
       <!-- Step 2: Confirmação -->
       <v-card-text v-else class="pa-5">
-        <v-card rounded="lg" style="background: #47535F; border: 1.5px solid rgba(62,125,202,0.4)" class="pa-4 mb-4">
+        <v-card rounded="lg" :style="`background: #47535F; border: 1.5px solid ${moduloCor}`" class="pa-4 mb-4">
           <div class="d-flex align-center mb-2" style="gap: 8px">
-            <v-icon size="18" color="#7EB8FF">mdi-trophy-outline</v-icon>
+            <v-icon size="18" :color="moduloCor">mdi-trophy-outline</v-icon>
             <span class="text-body-2 font-weight-bold">{{ atividadeNome }}</span>
           </div>
           <div class="d-flex align-center mb-2" style="gap: 8px">
-            <v-icon size="18" color="#7EB8FF">mdi-calendar</v-icon>
+            <v-icon size="18" :color="moduloCor">mdi-calendar</v-icon>
             <span class="text-body-2">{{ formatDate(form.data_aula) }}</span>
           </div>
           <div class="d-flex align-center" style="gap: 8px">
