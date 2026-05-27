@@ -1,15 +1,21 @@
-﻿<template>
+<template>
   <v-dialog persistent v-model="dialog" max-width="480">
-    <v-card rounded="xl" class="chamada-card">
+    <v-card rounded="xl" class="chamada-card" style="background-color: #3B4855" :style="{ border: `1.5px solid ${props.modulo === 'artes' ? '#CE93D8' : '#FF9800'}` }">
       <v-card-title class="px-6 py-0" style="display: flex; align-items: center; justify-content: space-between">
-        <span class="text-subtitle-1 font-weight-bold">
-          {{ step === 1 ? 'Nova Chamada' : 'Confirmar Chamada' }}
-        </span>
+        <div style="display: flex; align-items: center; gap: 8px">
+          <span class="text-subtitle-1 font-weight-bold">{{ tituloStep }}</span>
+        </div>
         <v-btn icon="mdi-close" variant="text" size="large" :disabled="loading" @click="dialog = false" style="margin-right: -8px" />
       </v-card-title>
+
+      <!-- Indicador de steps -->
+      <div class="px-6 pb-3 pt-1" style="display: flex; align-items: center; gap: 6px">
+        <div v-for="s in 3" :key="s" :style="`height: 3px; flex: 1; border-radius: 4px; background: ${step >= s ? moduloCor : 'rgba(255,255,255,0.15)'}; transition: background 0.3s`" />
+      </div>
+
       <v-divider />
 
-      <!-- Step 1 -->
+      <!-- Step 1: Atividade, data e observação -->
       <v-card-text v-if="step === 1" class="pa-5">
         <v-form ref="formRef">
           <v-select
@@ -25,18 +31,17 @@
             density="comfortable"
             bg-color="#47535F"
             class="mb-3"
-            @update:model-value="onAtividadeChange"
           >
             <template #item="{ item, props: iProps }">
               <v-list-item v-bind="iProps">
                 <template #prepend>
-                  <v-icon size="18" :color="(item as any).raw.modulo === 'esportes' ? '#FF9800' : '#CE93D8'" class="mr-2">
-                    {{ (item as any).raw.modulo === 'esportes' ? 'mdi-trophy-outline' : 'mdi-palette-outline' }}
+                  <v-icon size="18" :color="item.raw?.modulo === 'esportes' ? '#FF9800' : '#CE93D8'" class="mr-2">
+                    {{ item.raw?.modulo === 'esportes' ? 'mdi-trophy-outline' : 'mdi-palette-outline' }}
                   </v-icon>
                 </template>
                 <template #append>
-                  <v-chip size="x-small" :color="(item as any).raw.modulo === 'esportes' ? 'warning' : 'purple'" variant="tonal" rounded="lg">
-                    {{ (item as any).raw.modulo === 'esportes' ? 'Esporte' : 'Arte' }}
+                  <v-chip size="x-small" :color="item.raw?.modulo === 'esportes' ? 'warning' : 'purple'" variant="tonal" rounded="lg">
+                    {{ item.raw?.modulo === 'esportes' ? 'Esporte' : 'Arte' }}
                   </v-chip>
                 </template>
               </v-list-item>
@@ -55,6 +60,7 @@
             bg-color="#47535F"
             class="mb-3"
           />
+
           <v-textarea
             v-model="form.observacoes"
             label="Observações"
@@ -65,60 +71,77 @@
             bg-color="#47535F"
             rows="2"
             auto-grow
-            class="mb-4"
           />
-
-          <div v-if="form.atividade_id">
-            <div class="text-body-2 font-weight-bold mb-3" style="color: rgba(255,255,255,0.85)">
-              Chamada dos alunos
-              <span class="text-caption" style="color: rgba(255,255,255,0.5); margin-left: 6px">
-                ({{ presentes.length }}/{{ alunos.length }} presentes)
-              </span>
-            </div>
-
-            <div v-if="loadingAlunos" class="d-flex justify-center py-4">
-              <v-progress-circular indeterminate color="primary" size="32" />
-            </div>
-
-            <div v-else-if="alunos.length === 0" class="text-center py-4">
-              <v-icon size="36" color="grey" class="mb-1">mdi-account-off-outline</v-icon>
-              <p class="text-body-2 text-medium-emphasis">Nenhum aluno vinculado a esta atividade</p>
-            </div>
-
-            <div v-else class="alunos-list">
-              <div
-                v-for="aluno in alunos"
-                :key="aluno.id"
-                class="aluno-row"
-                :class="{ presente: presentes.includes(aluno.id) }"
-                @click="togglePresenca(aluno.id)"
-              >
-                <div style="display: flex; align-items: center; gap: 10px; flex: 1">
-                  <v-avatar size="34" rounded="lg" style="flex-shrink: 0; background: linear-gradient(135deg, #3E7DCA, #576470)">
-                    <span class="text-white font-weight-bold" style="font-size: 11px">{{ initials(aluno.nome) }}</span>
-                  </v-avatar>
-                  <span class="text-body-2 text-truncate">{{ aluno.nome }}</span>
-                </div>
-                <v-chip
-                  size="x-small"
-                  rounded="lg"
-                  :color="presentes.includes(aluno.id) ? 'success' : 'error'"
-                  variant="flat"
-                  style="font-weight: 700; font-size: 10px; flex-shrink: 0"
-                >
-                  {{ presentes.includes(aluno.id) ? 'Presente' : 'Faltou' }}
-                </v-chip>
-              </div>
-            </div>
-          </div>
         </v-form>
       </v-card-text>
 
-      <!-- Step 2: Confirmação -->
+      <!-- Step 2: Chamada dos alunos -->
+      <v-card-text v-else-if="step === 2" class="pa-5" style="display: flex; flex-direction: column">
+        <div class="d-flex align-center justify-space-between mb-3">
+          <span class="text-body-2 font-weight-bold" style="color: rgba(255,255,255,0.85)">
+            Marque os alunos presentes
+          </span>
+          <span class="text-caption" style="color: rgba(255,255,255,0.5)">
+            {{ presentes.length }}/{{ alunos.length }} presentes
+          </span>
+        </div>
+
+        <div v-if="loadingAlunos" class="d-flex justify-center align-center" style="min-height: 160px">
+          <v-progress-circular indeterminate color="primary" size="36" />
+        </div>
+
+        <div v-else-if="alunos.length === 0" class="text-center py-6">
+          <v-icon size="40" color="grey" class="mb-2">mdi-account-off-outline</v-icon>
+          <p class="text-body-2 text-medium-emphasis">Nenhum aluno vinculado a esta atividade</p>
+        </div>
+
+        <div v-else class="alunos-list">
+          <!-- Marcar todos -->
+          <div class="aluno-row mb-1" style="border-color: rgba(255,255,255,0.2)" @click="toggleTodos">
+            <div style="display: flex; align-items: center; gap: 10px; flex: 1">
+              <v-icon size="20" :color="moduloCor">mdi-account-group-outline</v-icon>
+              <span class="text-body-2 font-weight-semibold">{{ todosPresentes ? 'Desmarcar todos' : 'Marcar todos' }}</span>
+            </div>
+            <v-checkbox-btn
+              :model-value="todosPresentes"
+              :color="moduloCor"
+              density="comfortable"
+              style="flex-shrink: 0"
+              @click.stop="toggleTodos"
+            />
+          </div>
+
+          <v-divider class="mb-2" />
+
+          <div
+            v-for="aluno in alunos"
+            :key="aluno.id"
+            class="aluno-row"
+            :class="{ presente: presentes.includes(aluno.id) }"
+            @click="togglePresenca(aluno.id)"
+          >
+            <div style="display: flex; align-items: center; gap: 10px; flex: 1">
+              <v-avatar size="34" rounded="lg" style="flex-shrink: 0; background: linear-gradient(135deg, #3E7DCA, #576470)">
+                <span class="text-white font-weight-bold" style="font-size: 11px">{{ initials(aluno.nome) }}</span>
+              </v-avatar>
+              <span class="text-body-2 text-truncate">{{ aluno.nome }}</span>
+            </div>
+            <v-checkbox-btn
+              :model-value="presentes.includes(aluno.id)"
+              :color="moduloCor"
+              density="comfortable"
+              style="flex-shrink: 0"
+              @click.stop="togglePresenca(aluno.id)"
+            />
+          </div>
+        </div>
+      </v-card-text>
+
+      <!-- Step 3: Revisão -->
       <v-card-text v-else class="pa-5">
         <v-card rounded="lg" :style="`background: #47535F; border: 1.5px solid ${moduloCor}`" class="pa-4 mb-4">
           <div class="d-flex align-center mb-2" style="gap: 8px">
-            <v-icon size="18" :color="moduloCor">mdi-trophy-outline</v-icon>
+            <v-icon size="18" :color="moduloCor">{{ props.modulo === 'esportes' ? 'mdi-trophy-outline' : 'mdi-palette-outline' }}</v-icon>
             <span class="text-body-2 font-weight-bold">{{ atividadeNome }}</span>
           </div>
           <div class="d-flex align-center mb-2" style="gap: 8px">
@@ -136,14 +159,14 @@
         </v-card>
 
         <div class="text-body-2 font-weight-bold mb-2" style="color: rgba(255,255,255,0.85)">Presentes:</div>
-        <div v-if="presentes.length === 0" class="text-body-2 text-medium-emphasis">Nenhum aluno presente</div>
-        <div v-else style="display: flex; flex-wrap: wrap; gap: 6px">
+        <div v-if="presentes.length === 0" class="text-body-2 text-medium-emphasis mb-3">Nenhum aluno presente</div>
+        <div v-else style="display: flex; flex-wrap: wrap; gap: 6px" class="mb-3">
           <v-chip v-for="id in presentes" :key="id" size="small" color="success" variant="tonal" rounded="lg">
             {{ alunoNome(id) }}
           </v-chip>
         </div>
 
-        <div v-if="alunos.length - presentes.length > 0" class="mt-3">
+        <div v-if="alunos.length - presentes.length > 0">
           <div class="text-body-2 font-weight-bold mb-2" style="color: rgba(255,255,255,0.85)">Faltas:</div>
           <div style="display: flex; flex-wrap: wrap; gap: 6px">
             <v-chip
@@ -157,20 +180,39 @@
 
       <v-divider />
       <v-card-actions class="pa-4" style="gap: 8px">
+        <!-- Step 1 -->
         <template v-if="step === 1">
           <v-btn variant="flat" color="error" @click="dialog = false" class="flex-grow-1 text-none" rounded="lg">Cancelar</v-btn>
           <v-btn
-            color="primary"
+            :color="moduloCor"
             variant="flat"
             :disabled="!form.atividade_id || !form.data_aula"
-            @click="goConfirm"
+            :loading="loadingAlunos"
+            @click="irParaChamada"
             class="flex-grow-1 text-none font-weight-bold"
             rounded="lg"
+            prepend-icon="mdi-clipboard-check-outline"
+          >Fazer Chamada</v-btn>
+        </template>
+
+        <!-- Step 2 -->
+        <template v-else-if="step === 2">
+          <v-btn variant="flat" color="secondary" @click="step = 1" class="flex-grow-1 text-none" rounded="lg">Voltar</v-btn>
+          <v-btn
+            :color="moduloCor"
+            variant="flat"
+            :disabled="alunos.length === 0"
+            @click="step = 3"
+            class="flex-grow-1 text-none font-weight-bold"
+            rounded="lg"
+            prepend-icon="mdi-eye-outline"
           >Revisar</v-btn>
         </template>
+
+        <!-- Step 3 -->
         <template v-else>
-          <v-btn variant="flat" color="secondary" @click="step = 1" class="flex-grow-1 text-none" rounded="lg">Voltar</v-btn>
-          <v-btn color="success" variant="flat" :loading="loading" @click="save" class="flex-grow-1 text-none font-weight-bold" rounded="lg">
+          <v-btn variant="flat" color="secondary" @click="step = 2" class="flex-grow-1 text-none" rounded="lg">Voltar</v-btn>
+          <v-btn color="success" variant="flat" :loading="loading" @click="save" class="flex-grow-1 text-none font-weight-bold" rounded="lg" prepend-icon="mdi-check">
             Confirmar
           </v-btn>
         </template>
@@ -199,7 +241,13 @@ const dialog = computed({
   set: (v) => emit('update:modelValue', v),
 })
 
-const moduloCor = computed(() => props.modulo === 'artes' ? '#9C27B0' : '#FF9800')
+const moduloCor = computed(() => props.modulo === 'artes' ? '#CE93D8' : '#FF9800')
+
+const tituloStep = computed(() => {
+  if (step.value === 1) return 'Nova Chamada'
+  if (step.value === 2) return 'Chamada'
+  return 'Confirmar Chamada'
+})
 
 const formRef = ref()
 const loading = ref(false)
@@ -219,6 +267,8 @@ const atividadeNome = computed(
   () => atividades.value.find((e) => e.id === form.value.atividade_id)?.nome ?? '',
 )
 
+const todosPresentes = computed(() => alunos.value.length > 0 && presentes.value.length === alunos.value.length)
+
 watch(
   () => props.modelValue,
   async (open) => {
@@ -233,25 +283,19 @@ watch(
       }
       const { data } = await atividadesApi.listAtividades(props.modulo)
       atividades.value = data.filter((e) => e.ativo)
-      if (form.value.atividade_id) {
-        await carregarAlunos(form.value.atividade_id)
-      }
     }
   },
 )
 
-async function onAtividadeChange(id: string) {
-  presentes.value = []
-  alunos.value = []
-  if (id) await carregarAlunos(id)
-}
-
-async function carregarAlunos(atividadeId: string) {
+async function irParaChamada() {
+  const { valid } = await formRef.value.validate()
+  if (!valid) return
   loadingAlunos.value = true
   try {
-    const { data } = await atividadesApi.alunosByAtividade(atividadeId)
+    const { data } = await atividadesApi.alunosByAtividade(form.value.atividade_id)
     alunos.value = data
-    presentes.value = data.map((a) => a.id)
+    presentes.value = []
+    step.value = 2
   } finally {
     loadingAlunos.value = false
   }
@@ -263,10 +307,12 @@ function togglePresenca(alunoId: string) {
   else presentes.value.push(alunoId)
 }
 
-async function goConfirm() {
-  const { valid } = await formRef.value.validate()
-  if (!valid) return
-  step.value = 2
+function toggleTodos() {
+  if (todosPresentes.value) {
+    presentes.value = []
+  } else {
+    presentes.value = alunos.value.map((a) => a.id)
+  }
 }
 
 function alunoNome(id: string) {
@@ -302,7 +348,7 @@ async function save() {
 </script>
 
 <style scoped>
-.chamada-card {
+.chamada-card.v-card {
   border: 1.5px solid v-bind(moduloCor) !important;
   background-color: #3B4855 !important;
 }
@@ -310,8 +356,8 @@ async function save() {
 .alunos-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  max-height: 280px;
+  gap: 4px;
+  max-height: 320px;
   overflow-y: auto;
   padding-right: 2px;
 }
@@ -329,6 +375,6 @@ async function save() {
   transition: all 0.15s ease;
 }
 
-.aluno-row:hover { border-color: rgba(62, 125, 202, 0.5); filter: brightness(1.1); }
-.aluno-row.presente { border-color: rgba(76, 175, 125, 0.4); background: rgba(48, 80, 57, 0.4); }
+.aluno-row:hover { border-color: rgba(255,255,255,0.2); filter: brightness(1.08); }
+.aluno-row.presente { border-color: v-bind(moduloCor); background: rgba(255,255,255,0.05); }
 </style>

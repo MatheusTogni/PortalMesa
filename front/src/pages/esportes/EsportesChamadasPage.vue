@@ -47,8 +47,8 @@
           <v-btn icon="mdi-close" variant="text" size="large" @click="verChamadasOpen = false" style="margin-right: -8px" />
         </v-card-title>
         <v-divider />
-        <v-card-text class="pa-4">
-          <div v-if="loadingChamadas" class="d-flex justify-center py-8">
+        <v-card-text class="pa-4" :style="loadingChamadas ? 'display: flex; justify-content: center; align-items: center; min-height: 200px' : ''">
+          <div v-if="loadingChamadas">
             <v-progress-circular indeterminate color="warning" size="40" />
           </div>
           <div v-else-if="chamadas.length === 0" class="text-center py-8">
@@ -61,6 +61,8 @@
               :key="chamada.id"
               rounded="xl"
               class="chamada-card mb-3"
+              style="cursor: pointer"
+              @click="openDetalhe(chamada)"
             >
               <div style="padding: 14px 16px">
                 <div class="d-flex align-center justify-space-between mb-2">
@@ -84,12 +86,65 @@
         </v-card-text>
       </v-card>
     </v-dialog>
+
+    <!-- Modal detalhe chamada -->
+    <v-dialog v-model="detalheOpen" max-width="460" scrollable>
+      <v-card rounded="xl" style="background-color: #3B4855; border: 1.5px solid #FF9800; max-height: 85vh">
+        <v-card-title class="px-6 py-0" style="display: flex; align-items: center; justify-content: space-between">
+          <div style="display: flex; flex-direction: column; gap: 2px; padding: 12px 0">
+            <span class="text-subtitle-1 font-weight-bold">{{ chamadaSelecionada?.atividade_nome }}</span>
+            <span class="text-caption text-medium-emphasis">{{ chamadaSelecionada ? formatDate(chamadaSelecionada.data_aula) : '' }}</span>
+          </div>
+          <v-btn icon="mdi-close" variant="text" size="large" @click="detalheOpen = false" style="margin-right: -8px; flex-shrink: 0" />
+        </v-card-title>
+        <v-divider />
+        <v-card-text class="pa-4" :style="loadingDetalhe ? 'display: flex; justify-content: center; align-items: center; min-height: 200px' : ''">
+          <div v-if="loadingDetalhe">
+            <v-progress-circular indeterminate color="warning" size="40" />
+          </div>
+          <div v-else-if="detalhe">
+            <div v-if="detalhe.observacoes" class="mb-4 pa-3" style="background: rgba(255,255,255,0.05); border-radius: 10px">
+              <span class="text-caption text-medium-emphasis">Observações: </span>
+              <span class="text-caption">{{ detalhe.observacoes }}</span>
+            </div>
+
+            <!-- Presentes -->
+            <div class="mb-1 text-body-2 font-weight-bold d-flex align-center" style="gap: 6px">
+              <v-icon size="16" color="success">mdi-check-circle-outline</v-icon>
+              Presentes ({{ detalhe.frequencias.filter(f => f.presente).length }})
+            </div>
+            <div v-if="detalhe.frequencias.filter(f => f.presente).length === 0" class="text-caption text-medium-emphasis mb-4 pl-1">Nenhum presente</div>
+            <div v-else style="display: flex; flex-wrap: wrap; gap: 6px" class="mb-4">
+              <v-chip v-for="f in detalhe.frequencias.filter(f => f.presente)" :key="f.aluno_id" size="small" color="success" variant="tonal" rounded="lg">
+                {{ f.aluno_nome }}
+              </v-chip>
+            </div>
+
+            <!-- Faltas -->
+            <div class="mb-1 text-body-2 font-weight-bold d-flex align-center" style="gap: 6px">
+              <v-icon size="16" color="error">mdi-close-circle-outline</v-icon>
+              Faltas ({{ detalhe.frequencias.filter(f => !f.presente).length }})
+            </div>
+            <div v-if="detalhe.frequencias.filter(f => !f.presente).length === 0" class="text-caption text-medium-emphasis pl-1">Nenhuma falta</div>
+            <div v-else style="display: flex; flex-wrap: wrap; gap: 6px">
+              <v-chip v-for="f in detalhe.frequencias.filter(f => !f.presente)" :key="f.aluno_id" size="small" color="error" variant="tonal" rounded="lg">
+                {{ f.aluno_nome }}
+              </v-chip>
+            </div>
+          </div>
+        </v-card-text>
+        <v-divider />
+        <v-card-actions class="pa-4">
+          <v-btn variant="flat" color="error" rounded="lg" class="flex-grow-1 text-none" @click="detalheOpen = false">Fechar</v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
   </div>
 </template>
 
 <script lang="ts" setup>
 import { ref, watch } from 'vue'
-import { atividadesApi, type Chamada } from '@/api/atividades.api'
+import { atividadesApi, type Chamada, type ChamadaDetalhes } from '@/api/atividades.api'
 import { useSnackbarStore } from '@/stores/snackbar.store'
 import ChamadaDialog from '@/components/ChamadaDialog.vue'
 
@@ -98,6 +153,10 @@ const chamadaOpen = ref(false)
 const verChamadasOpen = ref(false)
 const loadingChamadas = ref(false)
 const chamadas = ref<Chamada[]>([])
+const detalheOpen = ref(false)
+const loadingDetalhe = ref(false)
+const chamadaSelecionada = ref<Chamada | null>(null)
+const detalhe = ref<ChamadaDetalhes | null>(null)
 
 watch(verChamadasOpen, (val) => {
   if (val) carregarChamadas()
@@ -110,6 +169,19 @@ async function carregarChamadas() {
     chamadas.value = data
   } finally {
     loadingChamadas.value = false
+  }
+}
+
+async function openDetalhe(chamada: Chamada) {
+  chamadaSelecionada.value = chamada
+  detalhe.value = null
+  detalheOpen.value = true
+  loadingDetalhe.value = true
+  try {
+    const { data } = await atividadesApi.getChamada(chamada.id)
+    detalhe.value = data
+  } finally {
+    loadingDetalhe.value = false
   }
 }
 

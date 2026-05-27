@@ -13,7 +13,6 @@
           density="comfortable"
           hide-details
           bg-color="#47535F"
-          @update:model-value="debouncedSearch"
           @click:clear="onClear"
         />
       </div>
@@ -33,7 +32,7 @@
       <v-progress-circular indeterminate color="purple" size="48" />
     </div>
 
-    <div v-else-if="alunos.length === 0" class="text-center py-10">
+    <div v-else-if="alunosFiltrados.length === 0" class="text-center py-10">
       <v-icon size="56" color="grey" class="mb-3">mdi-account-off-outline</v-icon>
       <p class="text-body-1 font-weight-bold">Nenhum aluno cadastrado</p>
       <p class="text-body-2 text-medium-emphasis">Toque em + para adicionar</p>
@@ -41,7 +40,7 @@
 
     <div v-else>
       <v-card
-        v-for="aluno in alunos"
+        v-for="aluno in alunosFiltrados"
         :key="aluno.id"
         rounded="xl"
         class="aluno-card mb-3"
@@ -99,24 +98,24 @@
             <span class="text-body-2" style="color: rgba(255,255,255,0.7)">{{ alunoSelecionado.observacoes }}</span>
           </div>
 
-          <!-- Técnicas vinculadas -->
+          <!-- Oficinas vinculadas -->
           <div class="mt-3">
-            <div class="text-caption text-medium-emphasis mb-2">Técnicas vinculadas</div>
+            <div class="text-caption text-medium-emphasis mb-2">Oficinas vinculadas</div>
             <div v-if="loadingAtividadesAluno" class="d-flex justify-center py-2">
               <v-progress-circular indeterminate color="purple" size="24" />
             </div>
             <div v-else-if="atividadesDoAluno.length === 0" class="text-caption" style="color: rgba(255,255,255,0.5)">
-              Nenhuma técnica vinculada
+              Nenhuma oficina vinculada
             </div>
             <div v-else style="display: flex; flex-wrap: wrap; gap: 6px">
               <v-chip
                 v-for="e in atividadesDoAluno"
                 :key="e.id"
                 size="small"
-                color="purple"
+                :color="e.modulo === 'esportes' ? '#FF9800' : '#CE93D8'"
                 variant="tonal"
                 rounded="lg"
-                prepend-icon="mdi-palette-outline"
+                :prepend-icon="e.modulo === 'esportes' ? 'mdi-trophy-outline' : 'mdi-palette-outline'"
               >{{ e.nome }}</v-chip>
             </div>
           </div>
@@ -125,7 +124,7 @@
         <v-card-actions class="pa-4" style="gap: 8px; flex-wrap: wrap">
           <v-btn
             variant="flat"
-            color="purple"
+            color="#CE93D8"
             rounded="lg"
             class="text-none flex-grow-1"
             prepend-icon="mdi-link-variant"
@@ -173,7 +172,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { atividadesApi, type Aluno, type Atividade } from '@/api/atividades.api'
 import { useSnackbarStore } from '@/stores/snackbar.store'
@@ -193,28 +192,26 @@ const editarOpen = ref(false)
 const deleteConfirmOpen = ref(false)
 const alunoSelecionado = ref<Aluno | null>(null)
 
-let searchTimer: ReturnType<typeof setTimeout>
+const alunosFiltrados = computed(() => {
+  if (!search.value) return alunos.value
+  const q = search.value.toLowerCase()
+  return alunos.value.filter((a) => a.nome.toLowerCase().includes(q))
+})
 
 onMounted(carregarAlunos)
 
 async function carregarAlunos() {
   loading.value = true
   try {
-    const { data } = await atividadesApi.listAlunos(search.value || undefined)
+    const { data } = await atividadesApi.listAlunos()
     alunos.value = data
   } finally {
     loading.value = false
   }
 }
 
-function debouncedSearch() {
-  clearTimeout(searchTimer)
-  searchTimer = setTimeout(carregarAlunos, 400)
-}
-
 function onClear() {
   search.value = ''
-  carregarAlunos()
 }
 
 async function openDetalhe(aluno: Aluno) {

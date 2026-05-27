@@ -28,8 +28,8 @@
     </v-card>
 
     <!-- Dialog lista de alunos -->
-    <v-dialog v-model="listaOpen" max-width="500" scrollable>
-      <v-card rounded="xl" style="background-color: #3B4855; border: 1.5px solid #CE93D8; max-height: 85vh; display: flex; flex-direction: column">
+    <v-dialog v-model="listaOpen" max-width="500">
+      <v-card rounded="xl" style="background-color: #3B4855; border: 1.5px solid #CE93D8; min-height: 340px; max-height: 85vh; display: flex; flex-direction: column">
         <v-card-title class="px-4 pt-4 pb-2" style="display: flex; align-items: center; justify-content: space-between; flex-shrink: 0">
           <span class="text-subtitle-1 font-weight-bold">Alunos</span>
           <v-btn icon="mdi-close" variant="text" size="large" @click="listaOpen = false" style="margin-right: -8px" />
@@ -47,7 +47,6 @@
                 density="comfortable"
                 hide-details
                 bg-color="#47535F"
-                @update:model-value="debouncedSearch"
                 @click:clear="onClear"
               />
             </div>
@@ -64,17 +63,17 @@
           </div>
         </div>
         <v-divider />
-        <v-card-text class="pa-4" style="overflow-y: auto">
-          <div v-if="loading" class="d-flex justify-center py-8">
+        <v-card-text class="pa-4" :style="loading ? 'display: flex; justify-content: center; align-items: center; min-height: 200px' : 'overflow-y: auto; flex: 1; display: flex; flex-direction: column'">
+          <div v-if="loading">
             <v-progress-circular indeterminate color="purple" size="40" />
           </div>
-          <div v-else-if="alunos.length === 0" class="text-center py-8">
+          <div v-else-if="alunosFiltrados.length === 0" class="text-center py-8">
             <v-icon size="48" color="grey" class="mb-2">mdi-account-off-outline</v-icon>
             <p class="text-body-2 text-medium-emphasis">Nenhum aluno cadastrado</p>
           </div>
           <div v-else>
             <v-card
-              v-for="aluno in alunos"
+              v-for="aluno in alunosFiltrados"
               :key="aluno.id"
               rounded="xl"
               class="aluno-card mb-3"
@@ -130,13 +129,13 @@
             <span class="text-body-2" style="color: rgba(255,255,255,0.7)">{{ alunoSelecionado.observacoes }}</span>
           </div>
           <div class="mt-3">
-            <div class="text-caption text-medium-emphasis mb-2">Técnicas vinculadas</div>
+            <div class="text-caption text-medium-emphasis mb-2">Oficinas vinculadas</div>
             <div v-if="loadingAtividades" class="d-flex justify-center py-2">
               <v-progress-circular indeterminate color="purple" size="24" />
             </div>
-            <div v-else-if="atividadesDoAluno.length === 0" class="text-caption" style="color: rgba(255,255,255,0.5)">Nenhuma técnica vinculada</div>
+            <div v-else-if="atividadesDoAluno.length === 0" class="text-caption" style="color: rgba(255,255,255,0.5)">Nenhuma oficina vinculada</div>
             <div v-else style="display: flex; flex-wrap: wrap; gap: 6px">
-              <v-chip v-for="e in atividadesDoAluno" :key="e.id" size="small" color="purple" variant="tonal" rounded="lg" prepend-icon="mdi-palette-outline">{{ e.nome }}</v-chip>
+              <v-chip v-for="e in atividadesDoAluno" :key="e.id" size="small" :color="e.modulo === 'esportes' ? '#FF9800' : '#CE93D8'" variant="tonal" rounded="lg" :prepend-icon="e.modulo === 'esportes' ? 'mdi-trophy-outline' : 'mdi-palette-outline'">{{ e.nome }}</v-chip>
             </div>
           </div>
         </v-card-text>
@@ -169,7 +168,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { atividadesApi, type Aluno, type Atividade } from '@/api/atividades.api'
 import { useSnackbarStore } from '@/stores/snackbar.store'
 import AlunoFormDialog from '@/components/AlunoFormDialog.vue'
@@ -189,7 +188,11 @@ const editarOpen = ref(false)
 const deleteConfirmOpen = ref(false)
 const alunoSelecionado = ref<Aluno | null>(null)
 
-let searchTimer: ReturnType<typeof setTimeout>
+const alunosFiltrados = computed(() => {
+  if (!search.value) return alunos.value
+  const q = search.value.toLowerCase()
+  return alunos.value.filter((a) => a.nome.toLowerCase().includes(q))
+})
 
 function abrirLista() {
   listaOpen.value = true
@@ -199,21 +202,15 @@ function abrirLista() {
 async function carregarAlunos() {
   loading.value = true
   try {
-    const { data } = await atividadesApi.listAlunos(search.value || undefined)
+    const { data } = await atividadesApi.listAlunos()
     alunos.value = data
   } finally {
     loading.value = false
   }
 }
 
-function debouncedSearch() {
-  clearTimeout(searchTimer)
-  searchTimer = setTimeout(carregarAlunos, 400)
-}
-
 function onClear() {
   search.value = ''
-  carregarAlunos()
 }
 
 async function openDetalhe(aluno: Aluno) {

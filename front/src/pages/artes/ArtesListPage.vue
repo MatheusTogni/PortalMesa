@@ -99,7 +99,7 @@
         </v-card-text>
         <v-divider />
         <v-card-actions class="pa-4" style="gap: 8px; flex-wrap: wrap">
-          <v-btn variant="flat" color="purple" rounded="lg" class="text-none flex-grow-1" prepend-icon="mdi-link-variant" @click="openVincular">
+          <v-btn variant="flat" color="#CE93D8" rounded="lg" class="text-none flex-grow-1" prepend-icon="mdi-link-variant" @click="openVincular">
             Vínculos
           </v-btn>
           <v-btn variant="flat" color="secondary" rounded="lg" class="text-none flex-grow-1" prepend-icon="mdi-pencil-outline" @click="openEditar">

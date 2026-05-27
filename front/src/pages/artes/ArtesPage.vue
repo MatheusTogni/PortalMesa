@@ -64,8 +64,8 @@
           </div>
         </div>
         <v-divider />
-        <v-card-text class="pa-4" style="overflow-y: auto">
-          <div v-if="loading" class="d-flex justify-center py-8">
+        <v-card-text class="pa-4" :style="loading ? 'display: flex; justify-content: center; align-items: center; min-height: 200px' : 'overflow-y: auto'">
+          <div v-if="loading">
             <v-progress-circular indeterminate color="purple" size="40" />
           </div>
           <div v-else-if="atividades.length === 0" class="text-center py-8">
@@ -129,7 +129,7 @@
         </v-card-text>
         <v-divider />
         <v-card-actions class="pa-4" style="gap: 8px; flex-wrap: wrap">
-          <v-btn variant="flat" color="purple" rounded="lg" class="text-none flex-grow-1" prepend-icon="mdi-link-variant" @click="openVincular">Vínculos</v-btn>
+          <v-btn variant="flat" color="#CE93D8" rounded="lg" class="text-none flex-grow-1" prepend-icon="mdi-link-variant" @click="openVincular">Vínculos</v-btn>
           <v-btn variant="flat" color="secondary" rounded="lg" class="text-none flex-grow-1" prepend-icon="mdi-pencil-outline" @click="openEditar">Editar</v-btn>
           <v-btn variant="flat" color="error" rounded="lg" class="text-none flex-grow-1" prepend-icon="mdi-delete-outline" :loading="loadingDelete" @click="deleteConfirmOpen = true">Excluir</v-btn>
         </v-card-actions>

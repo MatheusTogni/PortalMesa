@@ -1,6 +1,6 @@
 ﻿<template>
   <v-dialog persistent v-model="dialog" max-width="440">
-    <v-card rounded="xl" class="vincular-card">
+    <v-card rounded="xl" class="vincular-card" style="background-color: #3B4855" :style="{ border: `1.5px solid ${props.modulo === 'artes' ? '#CE93D8' : '#FF9800'}` }">
       <v-card-title class="px-6 py-0" style="display: flex; align-items: center; justify-content: space-between">
         <span class="text-subtitle-1 font-weight-bold">Vincular Aluno</span>
         <v-btn icon="mdi-close" variant="text" size="large" :disabled="loading" @click="dialog = false" style="margin-right: -8px" />
@@ -26,7 +26,7 @@
           @click:clear="onClear"
         />
 
-        <div v-if="loadingAlunos" class="d-flex justify-center py-6">
+        <div v-if="loadingAlunos" style="display: flex; justify-content: center; align-items: center; min-height: 160px">
           <v-progress-circular indeterminate color="primary" size="36" />
         </div>
 
@@ -73,7 +73,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import { atividadesApi, type Aluno } from '@/api/atividades.api'
 import { useSnackbarStore } from '@/stores/snackbar.store'
 
@@ -94,7 +94,7 @@ const dialog = computed({
   set: (v) => emit('update:modelValue', v),
 })
 
-const moduloCor = computed(() => props.modulo === 'artes' ? '#9C27B0' : '#FF9800')
+const moduloCor = computed(() => props.modulo === 'artes' ? '#CE93D8' : '#FF9800')
 
 const snackbar = useSnackbarStore()
 const loadingAlunos = ref(false)
@@ -107,6 +107,11 @@ const alunosFiltrados = computed(() => {
   if (!search.value) return todosAlunos.value
   const q = search.value.toLowerCase()
   return todosAlunos.value.filter((a) => a.nome.toLowerCase().includes(q))
+})
+
+onMounted(() => {
+  search.value = ''
+  carregarDados()
 })
 
 watch(
@@ -128,6 +133,9 @@ async function carregarDados() {
     ])
     todosAlunos.value = todosRes.data
     vinculadosIds.value = vinculadosRes.data.map((a) => a.id)
+  } catch (e) {
+    snackbar.notify('Erro ao carregar alunos', 'error')
+    console.error(e)
   } finally {
     loadingAlunos.value = false
   }
@@ -163,7 +171,7 @@ function initials(nome: string) {
 </script>
 
 <style scoped>
-.vincular-card {
+.vincular-card.v-card {
   border: 1.5px solid v-bind(moduloCor) !important;
   background-color: #3B4855 !important;
 }

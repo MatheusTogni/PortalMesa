@@ -1,6 +1,6 @@
 ﻿<template>
   <v-dialog persistent v-model="dialog" max-width="560" scrollable>
-    <v-card rounded="xl" class="relatorio-card" style="max-height: 85vh">
+    <v-card rounded="xl" class="relatorio-card" style="background-color: #3B4855; max-height: 85vh" :style="{ border: `1.5px solid ${props.moduloInicial === 'artes' ? '#CE93D8' : '#FF9800'}` }">
       <v-card-title class="px-6 py-0" style="display: flex; align-items: center; justify-content: space-between">
         <span class="text-subtitle-1 font-weight-bold">Relatório de Frequência</span>
         <v-btn icon="mdi-close" variant="text" size="large" @click="dialog = false" style="margin-right: -8px" />
@@ -54,7 +54,7 @@
           />
         </div>
 
-        <div v-if="loading" class="d-flex justify-center py-8">
+        <div v-if="loading" class="d-flex justify-center align-center" style="min-height: 160px">
           <v-progress-circular indeterminate color="primary" size="44" />
         </div>
 
@@ -133,7 +133,7 @@ const props = defineProps<{
   moduloInicial?: string
 }>()
 
-const moduloCor = computed(() => props.moduloInicial === 'artes' ? '#9C27B0' : '#FF9800')
+const moduloCor = computed(() => props.moduloInicial === 'artes' ? '#CE93D8' : '#FF9800')
 
 const emit = defineEmits<{
   (e: 'update:modelValue', v: boolean): void
@@ -233,7 +233,7 @@ function initials(nome: string) {
 </script>
 
 <style scoped>
-.relatorio-card {
+.relatorio-card.v-card {
   border: 1.5px solid v-bind(moduloCor) !important;
   background-color: #3B4855 !important;
 }

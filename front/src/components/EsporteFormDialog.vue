@@ -1,8 +1,8 @@
 ﻿<template>
   <v-dialog persistent v-model="dialog" max-width="440">
-    <v-card rounded="xl" class="atividade-card">
+    <v-card rounded="xl" style="background-color: #3B4855" :style="{ border: `1.5px solid ${props.modulo === 'esportes' ? '#FF9800' : '#CE93D8'}` }">
       <v-card-title class="px-6 py-0" style="display: flex; align-items: center; justify-content: space-between">
-        <span class="text-subtitle-1 font-weight-bold">{{ isEditing ? 'Editar ' + moduloLabel : 'Nova ' + moduloLabel }}</span>
+        <span class="text-subtitle-1 font-weight-bold">{{ isEditing ? 'Editar ' + moduloLabel : (props.modulo === 'esportes' ? 'Novo ' : 'Nova ') + moduloLabel }}</span>
         <v-btn icon="mdi-close" variant="text" size="large" :disabled="loading" @click="dialog = false" style="margin-right: -8px" />
       </v-card-title>
       <v-divider />
@@ -100,7 +100,7 @@ const isEditing = computed(() => !!props.atividade)
 
 const moduloLabel = computed(() => props.modulo === 'esportes' ? 'Esporte' : 'Arte')
 const moduloIcon = computed(() => props.modulo === 'esportes' ? 'mdi-trophy-outline' : 'mdi-palette-outline')
-const moduloCor = computed(() => props.modulo === 'esportes' ? '#FF9800' : '#9C27B0')
+const moduloCor = computed(() => props.modulo === 'esportes' ? '#FF9800' : '#CE93D8')
 
 const form = ref({ nome: '', descricao: '', local: '', horario: '' })
 
@@ -145,8 +145,4 @@ async function save() {
 </script>
 
 <style scoped>
-.atividade-card {
-  border: 1.5px solid v-bind(moduloCor) !important;
-  background-color: #3B4855 !important;
-}
 </style>
