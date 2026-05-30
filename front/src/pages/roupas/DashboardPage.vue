@@ -106,11 +106,11 @@
           <v-chip
             size="x-small"
             rounded="lg"
-            :color="mov.tipo === 'entrada' ? 'success' : 'error'"
+            color="success"
             variant="flat"
             style="flex-shrink: 0; font-weight: 700; letter-spacing: 0.02em"
           >
-            {{ mov.tipo === 'entrada' ? 'Entrada' : 'Saída' }}
+            {{ mov.tipo === 'entrada' ? 'Entrada' : 'Doação' }}
           </v-chip>
           <span class="text-body-2 font-weight-bold text-white text-truncate" style="flex: 1; min-width: 0">
             {{ mov.pessoa_nome }}

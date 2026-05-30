@@ -131,7 +131,7 @@
         >
           <div class="mov-card-header">
             <span class="mov-tipo-tag" :class="mov.tipo">
-              {{ mov.tipo === 'entrada' ? 'Entrada' : 'Saída' }}
+              {{ mov.tipo === 'entrada' ? 'Entrada' : 'Doação' }}
             </span>
             <span class="mov-nome">{{ mov.pessoa_nome }}</span>
             <span class="mov-date">{{ formatDate(mov.data_movimentacao) }}</span>
@@ -227,7 +227,7 @@
                 </div>
                 <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0">
                   <v-chip v-if="lastMovByPessoa(pessoa.id)" size="x-small" rounded="lg" :color="lastMovByPessoa(pessoa.id)?.tipo === 'entrada' ? 'success' : 'error'" variant="tonal">
-                    {{ lastMovByPessoa(pessoa.id)?.tipo === 'entrada' ? 'Entrada' : 'Saída' }}
+                    {{ lastMovByPessoa(pessoa.id)?.tipo === 'entrada' ? 'Entrada' : 'Doação' }}
                   </v-chip>
                   <span v-if="lastMovByPessoa(pessoa.id)" class="text-caption" style="color: rgba(255,255,255,0.75); font-size: 10px">
                     {{ formatDate(lastMovByPessoa(pessoa.id)!.data_movimentacao) }}
@@ -841,13 +841,13 @@ function handleLogout() {
 }
 
 .mov-tipo-tag.entrada {
-  color: #4CAF7D;
-  background: rgba(76,175,125,0.12);
+  color: #7EB8FF;
+  background: rgba(126,184,255,0.12);
 }
 
 .mov-tipo-tag.saida {
-  color: #FF5252;
-  background: rgba(255,82,82,0.12);
+  color: #7EB8FF;
+  background: rgba(126,184,255,0.12);
 }
 
 .mov-nome {
@@ -881,8 +881,8 @@ function handleLogout() {
   gap: 4px;
   font-size: 11px;
   font-weight: 600;
-  color: rgba(255,255,255,0.7);
-  background: rgba(255,255,255,0.07);
+  color: #4CAF7D;
+  background: rgba(76,175,125,0.12);
   border-radius: 6px;
   padding: 3px 9px;
 }
