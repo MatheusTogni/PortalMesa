@@ -113,14 +113,15 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, defineAsyncComponent } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useDisplay } from 'vuetify'
 import { useAuthStore } from '@/stores/auth.store'
 import { useSnackbarStore } from '@/stores/snackbar.store'
-import DesktopPage from '@/pages/roupas/DesktopPage.vue'
-import DesktopEsportesPage from '@/pages/esportes/DesktopEsportesPage.vue'
-import DesktopArtesPage from '@/pages/artes/DesktopArtesPage.vue'
+
+const DesktopPage = defineAsyncComponent(() => import('@/pages/roupas/DesktopPage.vue'))
+const DesktopEsportesPage = defineAsyncComponent(() => import('@/pages/esportes/DesktopEsportesPage.vue'))
+const DesktopArtesPage = defineAsyncComponent(() => import('@/pages/artes/DesktopArtesPage.vue'))
 
 const { lgAndUp } = useDisplay()
 

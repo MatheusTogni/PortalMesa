@@ -7,7 +7,6 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  define: { 'process.env': {} },
   plugins: [
     tailwindcss(),
     Vue({
@@ -65,6 +64,19 @@ export default defineConfig({
       },
     }),
   ],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: (id) => {
+          if (id.includes('node_modules/vuetify')) return 'vuetify'
+          if (id.includes('node_modules/vue-router')) return 'vue-router'
+          if (id.includes('node_modules/vue') || id.includes('node_modules/@vue')) return 'vue'
+          if (id.includes('node_modules/pinia')) return 'pinia'
+          if (id.includes('node_modules/axios')) return 'axios'
+        },
+      },
+    },
+  },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('src', import.meta.url)),

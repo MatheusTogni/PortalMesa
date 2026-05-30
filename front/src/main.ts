@@ -13,10 +13,13 @@ import { registerPlugins } from '@/plugins'
 // Components
 import App from './App.vue'
 
-// Styles
-import '@fontsource/roboto/400.css'
-import '@fontsource/roboto/500.css'
-import '@fontsource/roboto/700.css'
+// Styles — apenas subsets latin e latin-ext (PT-BR não usa cirílico, grego, matemática ou símbolos)
+import '@fontsource/roboto/latin-400.css'
+import '@fontsource/roboto/latin-ext-400.css'
+import '@fontsource/roboto/latin-500.css'
+import '@fontsource/roboto/latin-ext-500.css'
+import '@fontsource/roboto/latin-700.css'
+import '@fontsource/roboto/latin-ext-700.css'
 import './styles/tailwind.css'
 import './styles/main.scss'
 import { registerSW } from 'virtual:pwa-register'
