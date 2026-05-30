@@ -79,6 +79,18 @@ export default defineConfig({
       '.vue',
     ],
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules/vuetify')) return 'vuetify'
+          if (id.includes('node_modules/vue') || id.includes('node_modules/@vue')) return 'vue'
+          if (id.includes('node_modules/pinia')) return 'pinia'
+          if (id.includes('node_modules/axios')) return 'axios'
+        },
+      },
+    },
+  },
   server: {
     port: 3001,
   },
