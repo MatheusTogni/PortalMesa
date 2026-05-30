@@ -14,7 +14,9 @@ import { registerPlugins } from '@/plugins'
 import App from './App.vue'
 
 // Styles
-import './styles/fonts.css'
+import '@fontsource/roboto/latin-400.css'
+import '@fontsource/roboto/latin-500.css'
+import '@fontsource/roboto/latin-700.css'
 import './styles/tailwind.css'
 import './styles/main.scss'
 import { registerSW } from 'virtual:pwa-register'
