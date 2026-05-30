@@ -257,7 +257,7 @@ const stats = computed(() => ({
 
 const statCards = computed(() => [
   { label: 'Pessoas', value: filteredPessoas.value.length, icon: 'mdi-account-group', iconColor: '#7EB8FF', iconClass: 'icon-primary' },
-  { label: 'Peças saídas', value: stats.value.saidas, icon: 'mdi-arrow-up-circle', iconColor: 'warning', iconClass: 'icon-warning' },
+  { label: 'Peças doadas', value: stats.value.saidas, icon: 'mdi-arrow-up-circle', iconColor: 'warning', iconClass: 'icon-warning' },
 ])
 
 function formatDate(dateStr: string) {

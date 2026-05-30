@@ -21,7 +21,7 @@
           <!-- Bairros -->
           <p class="report-title mb-3">
             <v-icon size="13" color="#7EB8FF" style="margin-right: 5px">mdi-map-marker</v-icon>
-            Bairros com mais saídas
+            Bairros com mais doações
           </p>
           <div v-if="bairroRanking.length === 0" class="empty-report">Sem dados registrados</div>
           <div v-for="(item, i) in bairroRanking" :key="item.bairro" class="ranking-row mb-2">

@@ -46,7 +46,7 @@
     <!-- Totais -->
     <v-card v-if="totais" rounded="xl" class="stat-card mb-4">
       <v-card-text class="pa-4">
-        <p class="section-title mb-3 text-center">Total de Saídas</p>
+        <p class="section-title mb-3 text-center">Total de Doações</p>
         <v-row dense>
           <v-col cols="4" class="text-center">
             <div class="icon-wrap icon-primary mx-auto mb-1">
@@ -94,7 +94,7 @@
           <v-avatar color="error" size="36" rounded="lg" style="flex-shrink: 0">
             <v-icon color="white" size="18">mdi-arrow-up-circle</v-icon>
           </v-avatar>
-          <span class="text-body-2 font-weight-bold" style="color: #FF5252; flex-shrink: 0">Saída</span>
+          <span class="text-body-2 font-weight-bold" style="color: #FF5252; flex-shrink: 0">Doação</span>
           <span style="flex: 1" />
           <v-chip color="orange" variant="tonal" size="x-small" rounded="lg" style="flex-shrink: 0; white-space: nowrap">
             {{ formatDate(mov.data_movimentacao) }}

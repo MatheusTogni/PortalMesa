@@ -23,7 +23,7 @@
             <div class="nav-icon" style="background: rgba(255,152,0,0.2)">
               <v-icon size="18" color="#FF9800">mdi-arrow-up-circle</v-icon>
             </div>
-            <span>Nova Saída</span>
+            <span>Nova Doação</span>
           </button>
           <button class="nav-item" @click="relatorioOpen = true">
             <div class="nav-icon" style="background: rgba(126,184,255,0.15)">
@@ -75,7 +75,7 @@
       <div class="topbar">
         <div>
           <h1 class="topbar-title">Doação de Roupas</h1>
-          <p class="topbar-sub">Registre saídas e gerencie beneficiários</p>
+          <p class="topbar-sub">Registre doações e gerencie beneficiários</p>
         </div>
         <div v-if="dateFilter !== 'all'" class="active-filter-pill">
           <v-icon size="13" color="#7EB8FF">mdi-calendar-filter</v-icon>
@@ -117,7 +117,7 @@
       <div v-else-if="filteredMovements.length === 0" class="state-center state-empty">
         <v-icon size="52" color="rgba(255,255,255,0.15)">mdi-inbox-outline</v-icon>
         <p>Nenhuma movimentação no período</p>
-        <button class="btn-ghost" @click="movFormOpen = true">Registrar saída</button>
+        <button class="btn-ghost" @click="movFormOpen = true">Registrar doação</button>
       </div>
 
       <div v-else class="movs-grid">
@@ -376,7 +376,7 @@ const stats = computed(() => ({
 
 const statCards = computed(() => [
   { label: 'Pessoas cadastradas', value: filteredPessoas.value.length, icon: 'mdi-account-group', color: '#7EB8FF', bg: 'rgba(126,184,255,0.12)' },
-  { label: 'Peças saídas', value: stats.value.saidas, icon: 'mdi-hanger', color: '#FF9800', bg: 'rgba(255,152,0,0.12)' },
+  { label: 'Peças doadas', value: stats.value.saidas, icon: 'mdi-hanger', color: '#FF9800', bg: 'rgba(255,152,0,0.12)' },
   { label: 'Movimentações', value: filteredMovements.value.length, icon: 'mdi-swap-horizontal', color: '#4CAF7D', bg: 'rgba(76,175,125,0.12)' },
 ])
 

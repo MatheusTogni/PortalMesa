@@ -20,7 +20,7 @@
             style="margin-left: -6px"
           />
           <span class="text-subtitle-1 font-weight-bold">
-            {{ step === 1 ? (isEditing ? 'Editar Saída' : 'Nova Saída') : 'Confirmar Registro' }}
+            {{ step === 1 ? (isEditing ? 'Editar Doação' : 'Nova Doação') : 'Confirmar Registro' }}
           </span>
         </div>
         <v-btn icon="mdi-close" variant="text" size="large" :disabled="loading" @click="dialog = false" style="margin-right: -8px" />
@@ -71,7 +71,7 @@
           <div v-else-if="ultimaMov" class="mb-3 px-1">
             <span class="text-caption" style="color: #FF5252">
               <v-icon size="11">mdi-arrow-up-circle</v-icon>
-              Última Saída em {{ formatDate(ultimaMov.data_movimentacao) }}
+              Última Doação em {{ formatDate(ultimaMov.data_movimentacao) }}
             </span>
           </div>
           <div v-else-if="selectedPessoaId && !loadingUltimaMov" class="mb-3 px-1">

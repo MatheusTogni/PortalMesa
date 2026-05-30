@@ -1,7 +1,6 @@
 <template>
   <div class="px-5 pt-6 pb-6">
 
-    <!-- Card Saída -->
     <v-card
       rounded="xl"
       class="action-card"
@@ -13,8 +12,8 @@
           <v-icon size="32" color="#FF9800">mdi-arrow-up-circle</v-icon>
         </div>
         <div style="flex: 1; min-width: 0">
-          <div class="text-subtitle-1 font-weight-bold">Nova Saída</div>
-          <div class="text-body-2" style="color: rgba(255,255,255,0.9)">Registrar saída de roupas</div>
+          <div class="text-subtitle-1 font-weight-bold">Nova Doação</div>
+          <div class="text-body-2" style="color: rgba(255,255,255,0.9)">Registrar doação de roupas</div>
         </div>
         <v-icon size="22" color="white" style="flex-shrink: 0">mdi-chevron-right</v-icon>
       </div>
