@@ -3,9 +3,11 @@ import {
   Param, Body, Query, HttpCode, HttpStatus,
 } from '@nestjs/common';
 import { PessoasService } from './pessoas.service';
-import { CreatePessoaDto, UpdatePessoaDto } from './pessoas.dto';
+import { CreatePessoaDto, UpdatePessoaDto, CheckDuplicateDto } from './pessoas.dto';
+import { RequireModulo } from '../auth/jwt.guard';
 
 @Controller('pessoas')
+@RequireModulo('roupas')
 export class PessoasController {
   constructor(private readonly pessoasService: PessoasService) {}
 
@@ -33,5 +35,10 @@ export class PessoasController {
   @HttpCode(HttpStatus.NO_CONTENT)
   remove(@Param('id') id: string) {
     return this.pessoasService.remove(id);
+  }
+
+  @Post('check-duplicate')
+  checkDuplicate(@Body() dto: CheckDuplicateDto) {
+    return this.pessoasService.checkDuplicate(dto.nome, dto.telefone, dto.excludeId);
   }
 }

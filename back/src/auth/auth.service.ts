@@ -21,7 +21,7 @@ export class AuthService {
     const senhaValida = await bcrypt.compare(senha, user.senha_hash);
     if (!senhaValida) throw new UnauthorizedException('Credenciais inválidas');
 
-    const payload = { sub: user.id, login: user.login, nome: user.nome };
+    const payload = { sub: user.id, login: user.login, nome: user.nome, modulo: user.modulo };
     return {
       access_token: this.jwt.sign(payload),
       user: { id: user.id, nome: user.nome, login: user.login, modulo: user.modulo },

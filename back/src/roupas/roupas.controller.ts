@@ -4,8 +4,10 @@ import {
 } from '@nestjs/common';
 import { RoupasService } from './roupas.service';
 import { CreateMovimentacaoDto, UpdateMovimentacaoDto } from './roupas.dto';
+import { RequireModulo } from '../auth/jwt.guard';
 
 @Controller('roupas')
+@RequireModulo('roupas')
 export class RoupasController {
   constructor(private readonly roupasService: RoupasService) {}
 

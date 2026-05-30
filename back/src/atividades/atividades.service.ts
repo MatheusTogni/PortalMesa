@@ -44,7 +44,7 @@ export class AtividadesService {
     return this.db.queryOne(
       `INSERT INTO atividades (nome, modulo, descricao, local, horario)
        VALUES ($1, $2, $3, $4, $5)
-       RETURNING *`,
+       RETURNING id, nome, modulo, descricao, local, horario, ativo, created_at, updated_at`,
       [dto.nome, dto.modulo, dto.descricao ?? null, dto.local ?? null, dto.horario ?? null],
     );
   }
@@ -65,7 +65,7 @@ export class AtividadesService {
     sets.push(`updated_at = NOW()`);
     values.push(id);
     const row = await this.db.queryOne(
-      `UPDATE atividades SET ${sets.join(', ')} WHERE id = $${i} RETURNING *`,
+      `UPDATE atividades SET ${sets.join(', ')} WHERE id = $${i} RETURNING id, nome, modulo, descricao, local, horario, ativo, created_at, updated_at`,
       values,
     );
     if (!row) throw new NotFoundException('Atividade não encontrada');
@@ -83,20 +83,21 @@ export class AtividadesService {
   // ─── Alunos ──────────────────────────────────────────────────────────────────
 
   async findAllAlunos(search?: string) {
+    const cols = `id, nome, telefone, endereco, bairro, data_nascimento, responsavel, telefone_responsavel, observacoes, ativo, created_at, updated_at`;
     if (search) {
       return this.db.query(
-        `SELECT * FROM alunos WHERE nome ILIKE $1 AND ativo = true ORDER BY nome`,
+        `SELECT ${cols} FROM alunos WHERE nome ILIKE $1 AND ativo = true ORDER BY nome`,
         [`%${search}%`],
       );
     }
     return this.db.query(
-      `SELECT * FROM alunos WHERE ativo = true ORDER BY nome`,
+      `SELECT ${cols} FROM alunos WHERE ativo = true ORDER BY nome`,
     );
   }
 
   async findOneAluno(id: string) {
     const row = await this.db.queryOne(
-      `SELECT * FROM alunos WHERE id = $1`,
+      `SELECT id, nome, telefone, endereco, bairro, data_nascimento, responsavel, telefone_responsavel, observacoes, ativo, created_at, updated_at FROM alunos WHERE id = $1`,
       [id],
     );
     if (!row) throw new NotFoundException('Aluno não encontrado');
@@ -107,7 +108,7 @@ export class AtividadesService {
     return this.db.queryOne(
       `INSERT INTO alunos (nome, telefone, endereco, bairro, data_nascimento, responsavel, telefone_responsavel, observacoes)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-       RETURNING *`,
+       RETURNING id, nome, telefone, endereco, bairro, data_nascimento, responsavel, telefone_responsavel, observacoes, ativo, created_at, updated_at`,
       [
         dto.nome,
         dto.telefone ?? null,
@@ -141,7 +142,7 @@ export class AtividadesService {
     sets.push(`updated_at = NOW()`);
     values.push(id);
     const row = await this.db.queryOne(
-      `UPDATE alunos SET ${sets.join(', ')} WHERE id = $${i} RETURNING *`,
+      `UPDATE alunos SET ${sets.join(', ')} WHERE id = $${i} RETURNING id, nome, telefone, endereco, bairro, data_nascimento, responsavel, telefone_responsavel, observacoes, ativo, created_at, updated_at`,
       values,
     );
     if (!row) throw new NotFoundException('Aluno não encontrado');
@@ -160,7 +161,9 @@ export class AtividadesService {
 
   async findAlunosByAtividade(atividadeId: string) {
     return this.db.query(
-      `SELECT a.*, aa.id AS vinculo_id, aa.created_at AS vinculado_em
+      `SELECT a.id, a.nome, a.telefone, a.endereco, a.bairro, a.data_nascimento,
+              a.responsavel, a.telefone_responsavel, a.observacoes, a.ativo,
+              aa.id AS vinculo_id, aa.created_at AS vinculado_em
        FROM alunos_atividades aa
        JOIN alunos a ON a.id = aa.aluno_id
        WHERE aa.atividade_id = $1 AND aa.ativo = true AND a.ativo = true
@@ -194,7 +197,7 @@ export class AtividadesService {
       return { message: 'Vínculo reativado' };
     }
     return this.db.queryOne(
-      `INSERT INTO alunos_atividades (aluno_id, atividade_id) VALUES ($1, $2) RETURNING *`,
+      `INSERT INTO alunos_atividades (aluno_id, atividade_id) VALUES ($1, $2) RETURNING id, aluno_id, atividade_id, ativo, created_at, updated_at`,
       [dto.aluno_id, dto.atividade_id],
     );
   }
@@ -258,7 +261,7 @@ export class AtividadesService {
     const chamada = await this.db.queryOne<{ id: string }>(
       `INSERT INTO chamadas (atividade_id, data_aula, observacoes)
        VALUES ($1, $2, $3)
-       RETURNING *`,
+       RETURNING id, atividade_id, data_aula, observacoes, created_at, updated_at`,
       [dto.atividade_id, data, dto.observacoes ?? null],
     );
 

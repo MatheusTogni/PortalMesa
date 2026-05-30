@@ -9,8 +9,10 @@ import {
   VincularAlunoAtividadeDto,
   CreateChamadaDto,
 } from './atividades.dto';
+import { RequireModulo } from '../auth/jwt.guard';
 
 @Controller('atividades')
+@RequireModulo('esportes', 'artes')
 export class AtividadesController {
   constructor(private readonly svc: AtividadesService) {}
 

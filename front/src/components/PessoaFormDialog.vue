@@ -161,27 +161,19 @@ async function save() {
 
   loading.value = true
   try {
-    const { data: todas } = await pessoasApi.list()
-    const outrasP = isEditing.value
-      ? todas.filter((p) => p.id !== props.pessoa!.id)
-      : todas
-
-    const nomeNorm = form.value.nome.trim().toLowerCase()
-    const porNome = outrasP.find((p) => p.nome.trim().toLowerCase() === nomeNorm)
-    if (porNome) {
-      duplicateError.value = `Já existe uma pessoa cadastrada com o nome "${porNome.nome}".`
-      return
-    }
-
-    const tel = form.value.telefone?.trim().replace(/\D/g, '')
-    if (tel) {
-      const porTel = outrasP.find(
-        (p) => p.telefone && p.telefone.replace(/\D/g, '') === tel,
-      )
-      if (porTel) {
-        duplicateError.value = `Este telefone já está cadastrado para "${porTel.nome}".`
-        return
+    const excludeId = isEditing.value ? props.pessoa!.id : undefined
+    const { data: dup } = await pessoasApi.checkDuplicate(
+      form.value.nome.trim(),
+      form.value.telefone || undefined,
+      excludeId,
+    )
+    if (dup) {
+      if (dup.campo === 'nome') {
+        duplicateError.value = `Já existe uma pessoa cadastrada com o nome "${dup.nome}".`
+      } else {
+        duplicateError.value = `Este telefone já está cadastrado para "${dup.nome}".`
       }
+      return
     }
 
     const bairroFinal = bairroSelecionado.value === 'Outro'

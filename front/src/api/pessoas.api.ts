@@ -14,6 +14,11 @@ export interface Pessoa {
 export type CreatePessoaData = Pick<Pessoa, 'nome'> & Partial<Pick<Pessoa, 'telefone' | 'endereco' | 'bairro' | 'qtd_filhos'>>
 export type UpdatePessoaData = Partial<CreatePessoaData>
 
+export interface DuplicateResult {
+  campo: string
+  nome: string
+}
+
 export const pessoasApi = {
   list: (search?: string) =>
     api.get<Pessoa[]>('/pessoas', { params: search ? { search } : {} }),
@@ -29,4 +34,7 @@ export const pessoasApi = {
 
   remove: (id: string) =>
     api.delete(`/pessoas/${id}`),
+
+  checkDuplicate: (nome: string, telefone?: string, excludeId?: string) =>
+    api.post<DuplicateResult | null>('/pessoas/check-duplicate', { nome, telefone, excludeId }),
 }

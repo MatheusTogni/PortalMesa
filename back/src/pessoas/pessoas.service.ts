@@ -37,7 +37,7 @@ export class PessoasService {
     return this.db.queryOne(
       `INSERT INTO pessoas (nome, telefone, endereco, bairro, qtd_filhos)
        VALUES ($1, $2, $3, $4, $5)
-       RETURNING *`,
+       RETURNING id, nome, telefone, endereco, bairro, qtd_filhos, created_at, updated_at`,
       [dto.nome, dto.telefone ?? null, dto.endereco ?? null, dto.bairro ?? null, dto.qtd_filhos ?? 0],
     );
   }
@@ -53,7 +53,7 @@ export class PessoasService {
            qtd_filhos  = COALESCE($6, qtd_filhos),
            updated_at  = NOW()
        WHERE id = $1
-       RETURNING *`,
+       RETURNING id, nome, telefone, endereco, bairro, qtd_filhos, created_at, updated_at`,
       [id, dto.nome ?? null, dto.telefone ?? null, dto.endereco ?? null, dto.bairro ?? null, dto.qtd_filhos ?? null],
     );
   }
@@ -61,5 +61,26 @@ export class PessoasService {
   async remove(id: string) {
     await this.findOne(id);
     await this.db.query(`DELETE FROM pessoas WHERE id = $1`, [id]);
+  }
+
+  async checkDuplicate(nome: string, telefone?: string, excludeId?: string): Promise<{ campo: string; nome: string } | null> {
+    const excludeClause = excludeId ? `AND id != $2` : '';
+
+    const porNome = await this.db.queryOne<{ nome: string }>(
+      `SELECT nome FROM pessoas WHERE LOWER(TRIM(nome)) = LOWER(TRIM($1)) ${excludeClause}`,
+      excludeId ? [nome, excludeId] : [nome],
+    );
+    if (porNome) return { campo: 'nome', nome: porNome.nome };
+
+    if (telefone) {
+      const telLimpo = telefone.replace(/\D/g, '');
+      const porTel = await this.db.queryOne<{ nome: string }>(
+        `SELECT nome FROM pessoas WHERE REGEXP_REPLACE(telefone, '\\D', '', 'g') = $1 ${excludeClause}`,
+        excludeId ? [telLimpo, excludeId] : [telLimpo],
+      );
+      if (porTel) return { campo: 'telefone', nome: porTel.nome };
+    }
+
+    return null;
   }
 }

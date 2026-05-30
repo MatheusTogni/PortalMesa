@@ -54,7 +54,7 @@ export class RoupasService {
       `INSERT INTO movimentacoes_roupas
          (pessoa_id, tipo, qtd_roupas, qtd_calcados, qtd_acessorios, data_movimentacao, observacoes)
        VALUES ($1, $2, $3, $4, $5, $6, $7)
-       RETURNING *`,
+       RETURNING id, pessoa_id, tipo, qtd_roupas, qtd_calcados, qtd_acessorios, data_movimentacao, observacoes, created_at`,
       [
         dto.pessoa_id,
         'saida',
@@ -82,7 +82,7 @@ export class RoupasService {
 
     values.push(id)
     const row = await this.db.queryOne(
-      `UPDATE movimentacoes_roupas SET ${sets.join(', ')} WHERE id = $${i} RETURNING *`,
+      `UPDATE movimentacoes_roupas SET ${sets.join(', ')} WHERE id = $${i} RETURNING id, pessoa_id, tipo, qtd_roupas, qtd_calcados, qtd_acessorios, data_movimentacao, observacoes, created_at`,
       values,
     )
     if (!row) throw new NotFoundException('Movimentação não encontrada')

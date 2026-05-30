@@ -7,16 +7,27 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
+import { ConfigService } from '@nestjs/config';
 
 export const IS_PUBLIC_KEY = 'isPublic';
 export const Public = () => SetMetadata(IS_PUBLIC_KEY, true);
 
+export const REQUIRED_MODULE_KEY = 'requiredModule';
+export const RequireModulo = (...modulos: string[]) => SetMetadata(REQUIRED_MODULE_KEY, modulos);
+
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
+  private readonly secret: string;
+
   constructor(
     private readonly jwt: JwtService,
     private readonly reflector: Reflector,
-  ) {}
+    private readonly config: ConfigService,
+  ) {
+    const secret = this.config.get<string>('JWT_SECRET');
+    if (!secret) throw new Error('JWT_SECRET não definido. Configure a variável de ambiente JWT_SECRET.');
+    this.secret = secret;
+  }
 
   canActivate(context: ExecutionContext): boolean {
     const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
@@ -31,13 +42,24 @@ export class JwtAuthGuard implements CanActivate {
     if (!token) throw new UnauthorizedException('Token não fornecido');
 
     try {
-      request.user = this.jwt.verify(token, {
-        secret: process.env.JWT_SECRET ?? 'mesa_jwt_secret_change_in_prod',
-      });
-      return true;
+      request.user = this.jwt.verify(token, { secret: this.secret });
     } catch {
       throw new UnauthorizedException('Token inválido ou expirado');
     }
+
+    const requiredModulos = this.reflector.getAllAndOverride<string[]>(REQUIRED_MODULE_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
+
+    if (requiredModulos && requiredModulos.length > 0) {
+      const userModulo: string | undefined = request.user?.modulo;
+      if (!userModulo || !requiredModulos.includes(userModulo)) {
+        throw new UnauthorizedException('Acesso negado para este módulo');
+      }
+    }
+
+    return true;
   }
 
   private extractToken(request: any): string | null {

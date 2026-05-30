@@ -1,4 +1,4 @@
-import { IsString, IsNotEmpty, IsOptional, IsInt, Min, MaxLength } from 'class-validator';
+import { IsString, IsNotEmpty, IsOptional, IsInt, IsUUID, Min, MaxLength } from 'class-validator';
 
 export class CreatePessoaDto {
   @IsString()
@@ -53,4 +53,20 @@ export class UpdatePessoaDto {
   @IsInt()
   @Min(0)
   qtd_filhos?: number;
+}
+
+export class CheckDuplicateDto {
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(150)
+  nome: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(20)
+  telefone?: string;
+
+  @IsOptional()
+  @IsUUID()
+  excludeId?: string;
 }
