@@ -1,6 +1,6 @@
-<template>
+﻿<template>
   <v-dialog persistent v-model="dialog" max-width="480">
-    <v-card rounded="xl" class="chamada-card" style="background-color: #3B4855" :style="{ border: `1.5px solid ${props.modulo === 'artes' ? '#CE93D8' : '#FF9800'}` }">
+    <v-card rounded="xl" class="chamada-card" style="background-color: #141E2B" :style="{ border: `1.5px solid ${props.modulo === 'artes' ? '#CE93D8' : '#FF9800'}` }">
       <v-card-title class="px-6 py-0" style="display: flex; align-items: center; justify-content: space-between">
         <div style="display: flex; align-items: center; gap: 8px">
           <span class="text-subtitle-1 font-weight-bold">{{ tituloStep }}</span>
@@ -29,7 +29,7 @@
             variant="outlined"
             rounded="lg"
             density="comfortable"
-            bg-color="#47535F"
+            bg-color="#1E2A3A"
             class="mb-3"
           >
             <template #item="{ item, props: iProps }">
@@ -57,7 +57,7 @@
             variant="outlined"
             rounded="lg"
             density="comfortable"
-            bg-color="#47535F"
+            bg-color="#1E2A3A"
             class="mb-3"
           />
 
@@ -68,7 +68,7 @@
             variant="outlined"
             rounded="lg"
             density="comfortable"
-            bg-color="#47535F"
+            bg-color="#1E2A3A"
             rows="2"
             auto-grow
           />
@@ -139,7 +139,7 @@
 
       <!-- Step 3: Revisão -->
       <v-card-text v-else class="pa-5">
-        <v-card rounded="lg" :style="`background: #47535F; border: 1.5px solid ${moduloCor}`" class="pa-4 mb-4">
+        <v-card rounded="lg" :style="`background: #1E2A3A; border: 1.5px solid ${moduloCor}`" class="pa-4 mb-4">
           <div class="d-flex align-center mb-2" style="gap: 8px">
             <v-icon size="18" :color="moduloCor">{{ props.modulo === 'esportes' ? 'mdi-trophy-outline' : 'mdi-palette-outline' }}</v-icon>
             <span class="text-body-2 font-weight-bold">{{ atividadeNome }}</span>
@@ -350,7 +350,7 @@ async function save() {
 <style scoped>
 .chamada-card.v-card {
   border: 1.5px solid v-bind(moduloCor) !important;
-  background-color: #3B4855 !important;
+  background-color: #141E2B !important;
 }
 
 .alunos-list {
@@ -369,7 +369,7 @@ async function save() {
   gap: 10px;
   padding: 10px 12px;
   border-radius: 10px;
-  background: #47535F;
+  background: #1E2A3A;
   border: 1.5px solid rgba(255, 255, 255, 0.08);
   cursor: pointer;
   transition: all 0.15s ease;

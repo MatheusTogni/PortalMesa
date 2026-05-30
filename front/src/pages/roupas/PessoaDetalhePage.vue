@@ -263,7 +263,7 @@ onMounted(loadData)
 
 <style scoped>
 .stat-card {
-  background-color: #47535F !important;
+  background-color: #1E2A3A !important;
   border: 2px solid #3E7DCA !important;
 }
 

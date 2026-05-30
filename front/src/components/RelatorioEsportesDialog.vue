@@ -1,6 +1,6 @@
 ﻿<template>
   <v-dialog persistent v-model="dialog" max-width="560" scrollable>
-    <v-card rounded="xl" class="relatorio-card" style="background-color: #3B4855; max-height: 85vh" :style="{ border: `1.5px solid ${props.moduloInicial === 'artes' ? '#CE93D8' : '#FF9800'}` }">
+    <v-card rounded="xl" class="relatorio-card" style="background-color: #141E2B; max-height: 85vh" :style="{ border: `1.5px solid ${props.moduloInicial === 'artes' ? '#CE93D8' : '#FF9800'}` }">
       <v-card-title class="px-6 py-0" style="display: flex; align-items: center; justify-content: space-between">
         <span class="text-subtitle-1 font-weight-bold">Relatório de Frequência</span>
         <v-btn icon="mdi-close" variant="text" size="large" @click="dialog = false" style="margin-right: -8px" />
@@ -9,50 +9,36 @@
 
       <v-card-text class="pa-5" style="overflow-y: auto">
         <!-- Filtros -->
-        <div class="d-flex" style="gap: 12px; flex-wrap: wrap; margin-bottom: 16px">
-          <v-select
-            v-model="filtroModulo"
-            :items="moduloOpcoes"
-            item-title="label"
-            item-value="value"
-            label="Módulo"
-            variant="outlined"
-            rounded="lg"
-            density="comfortable"
-            bg-color="#47535F"
-            hide-details
-            style="flex: 1; min-width: 130px"
-            @update:model-value="onFiltroChange"
-          />
-          <v-select
-            v-model="filtroAtividade"
-            :items="[{ id: '', nome: 'Todas' }, ...atividadesFiltradas]"
-            item-title="nome"
-            item-value="id"
-            label="Atividade"
-            variant="outlined"
-            rounded="lg"
-            density="comfortable"
-            bg-color="#47535F"
-            hide-details
-            style="flex: 1; min-width: 130px"
-            @update:model-value="carregarRelatorio"
-          />
-          <v-select
-            v-model="filtroAluno"
-            :items="[{ id: '', nome: 'Todos os alunos' }, ...alunos]"
-            item-title="nome"
-            item-value="id"
-            label="Aluno"
-            variant="outlined"
-            rounded="lg"
-            density="comfortable"
-            bg-color="#47535F"
-            hide-details
-            style="flex: 1; min-width: 130px"
-            @update:model-value="carregarRelatorio"
-          />
-        </div>
+        <v-select
+          v-model="filtroAtividade"
+          :items="[{ id: '', nome: 'Todas as atividades' }, ...atividadesFiltradas]"
+          item-title="nome"
+          item-value="id"
+          label="Atividade"
+          :prepend-inner-icon="filtroModulo === 'esportes' ? 'mdi-trophy-outline' : 'mdi-palette-outline'"
+          variant="outlined"
+          rounded="lg"
+          density="comfortable"
+          bg-color="#1E2A3A"
+          hide-details
+          class="mb-3"
+          @update:model-value="carregarRelatorio"
+        />
+        <v-select
+          v-model="filtroAluno"
+          :items="[{ id: '', nome: 'Todos os alunos' }, ...alunos]"
+          item-title="nome"
+          item-value="id"
+          label="Aluno"
+          prepend-inner-icon="mdi-account-group"
+          variant="outlined"
+          rounded="lg"
+          density="comfortable"
+          bg-color="#1E2A3A"
+          hide-details
+          class="mb-4"
+          @update:model-value="carregarRelatorio"
+        />
 
         <div v-if="loading" class="d-flex justify-center align-center" style="min-height: 160px">
           <v-progress-circular indeterminate color="primary" size="44" />
@@ -152,16 +138,8 @@ const filtroModulo = ref('')
 const filtroAtividade = ref('')
 const filtroAluno = ref('')
 
-const moduloOpcoes = [
-  { label: 'Todos', value: '' },
-  { label: 'Esportes', value: 'esportes' },
-  { label: 'Artes', value: 'artes' },
-]
-
 const atividadesFiltradas = computed(() =>
-  filtroModulo.value
-    ? todasAtividades.value.filter((a) => a.modulo === filtroModulo.value)
-    : todasAtividades.value,
+  todasAtividades.value.filter((a) => a.modulo === filtroModulo.value),
 )
 
 watch(
@@ -181,11 +159,6 @@ watch(
     }
   },
 )
-
-function onFiltroChange() {
-  filtroAtividade.value = ''
-  carregarRelatorio()
-}
 
 async function carregarRelatorio() {
   loading.value = true
@@ -235,7 +208,7 @@ function initials(nome: string) {
 <style scoped>
 .relatorio-card.v-card {
   border: 1.5px solid v-bind(moduloCor) !important;
-  background-color: #3B4855 !important;
+  background-color: #141E2B !important;
 }
 
 .resumo-grid {
@@ -245,7 +218,7 @@ function initials(nome: string) {
 }
 
 .resumo-card {
-  background: #47535F;
+  background: #1E2A3A;
   border: 1.5px solid rgba(62, 125, 202, 0.4);
   border-radius: 12px;
   padding: 12px 8px;
@@ -267,7 +240,7 @@ function initials(nome: string) {
   gap: 10px;
   padding: 10px 14px;
   border-radius: 10px;
-  background: #47535F;
+  background: #1E2A3A;
   border: 1.5px solid rgba(62, 125, 202, 0.25);
   animation: fadeSlideUp 0.3s ease both;
 }

@@ -1,6 +1,6 @@
 ﻿<template>
   <v-dialog persistent v-model="dialog" max-width="440">
-    <v-card rounded="xl" style="background-color: #3B4855" :style="{ border: `1.5px solid ${props.modulo === 'artes' ? '#CE93D8' : '#FF9800'}` }">
+    <v-card rounded="xl" style="background-color: #141E2B" :style="{ border: `1.5px solid ${props.modulo === 'artes' ? '#CE93D8' : '#FF9800'}` }">
       <v-card-title class="px-6 py-0" style="display: flex; align-items: center; justify-content: space-between">
         <span class="text-subtitle-1 font-weight-bold">{{ isEditing ? 'Editar Aluno' : 'Novo Aluno' }}</span>
         <v-btn icon="mdi-close" variant="text" size="large" :disabled="loading" @click="dialog = false" style="margin-right: -8px" />
@@ -17,7 +17,7 @@
             variant="outlined"
             rounded="lg"
             density="comfortable"
-            bg-color="#47535F"
+            bg-color="#1E2A3A"
             class="mb-3"
             autofocus
           />
@@ -28,7 +28,7 @@
             variant="outlined"
             rounded="lg"
             density="comfortable"
-            bg-color="#47535F"
+            bg-color="#1E2A3A"
             class="mb-3"
             type="text"
             inputmode="numeric"
@@ -40,7 +40,7 @@
             variant="outlined"
             rounded="lg"
             density="comfortable"
-            bg-color="#47535F"
+            bg-color="#1E2A3A"
             class="mb-3"
             type="date"
           />
@@ -51,7 +51,7 @@
             variant="outlined"
             rounded="lg"
             density="comfortable"
-            bg-color="#47535F"
+            bg-color="#1E2A3A"
             class="mb-3"
           />
           <v-select
@@ -62,7 +62,7 @@
             variant="outlined"
             rounded="lg"
             density="comfortable"
-            bg-color="#47535F"
+            bg-color="#1E2A3A"
             clearable
             :class="bairroSelecionado === 'Outro' ? 'mb-1' : 'mb-3'"
           />
@@ -74,7 +74,7 @@
             variant="outlined"
             rounded="lg"
             density="comfortable"
-            bg-color="#47535F"
+            bg-color="#1E2A3A"
             class="mb-3"
             autofocus
           />
@@ -85,7 +85,7 @@
             variant="outlined"
             rounded="lg"
             density="comfortable"
-            bg-color="#47535F"
+            bg-color="#1E2A3A"
             class="mb-3"
           />
           <v-text-field
@@ -95,7 +95,7 @@
             variant="outlined"
             rounded="lg"
             density="comfortable"
-            bg-color="#47535F"
+            bg-color="#1E2A3A"
             class="mb-3"
             type="text"
             inputmode="numeric"
@@ -107,7 +107,7 @@
             variant="outlined"
             rounded="lg"
             density="comfortable"
-            bg-color="#47535F"
+            bg-color="#1E2A3A"
             rows="2"
             auto-grow
           />
@@ -247,6 +247,6 @@ async function save() {
 <style scoped>
 .aluno-card.v-card {
   border: 1.5px solid v-bind(moduloCor) !important;
-  background-color: #3B4855 !important;
+  background-color: #141E2B !important;
 }
 </style>

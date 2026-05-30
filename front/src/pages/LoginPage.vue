@@ -112,7 +112,7 @@ async function handleLogin() {
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #3B4855;
+  background-color: #141E2B;
   padding: 40px 24px;
   overflow-y: auto;
 }

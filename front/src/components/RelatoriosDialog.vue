@@ -1,6 +1,6 @@
 <template>
   <v-dialog persistent v-model="dialog" max-width="520" scrollable>
-    <v-card rounded="xl" style="background-color: #3B4855; border: 2px solid #3E7DCA; max-height: 88vh">
+    <v-card rounded="xl" style="background-color: #141E2B; border: 2px solid #3E7DCA; max-height: 88vh">
       <v-card-title class="px-6 py-0" style="display: flex; align-items: center; justify-content: space-between; min-height: 56px">
         <div style="display: flex; align-items: center; gap: 10px">
           <v-icon color="#7EB8FF" size="20">mdi-chart-bar</v-icon>

@@ -1,6 +1,6 @@
 ﻿<template>
   <v-dialog persistent v-model="dialog" max-width="440">
-    <v-card rounded="xl" style="background-color: #3B4855" :style="{ border: `1.5px solid ${props.modulo === 'esportes' ? '#FF9800' : '#CE93D8'}` }">
+    <v-card rounded="xl" style="background-color: #141E2B" :style="{ border: `1.5px solid ${props.modulo === 'esportes' ? '#FF9800' : '#CE93D8'}` }">
       <v-card-title class="px-6 py-0" style="display: flex; align-items: center; justify-content: space-between">
         <span class="text-subtitle-1 font-weight-bold">{{ isEditing ? 'Editar ' + moduloLabel : (props.modulo === 'esportes' ? 'Novo ' : 'Nova ') + moduloLabel }}</span>
         <v-btn icon="mdi-close" variant="text" size="large" :disabled="loading" @click="dialog = false" style="margin-right: -8px" />
@@ -17,7 +17,7 @@
             variant="outlined"
             rounded="lg"
             density="comfortable"
-            bg-color="#47535F"
+            bg-color="#1E2A3A"
             class="mb-3"
             autofocus
           />
@@ -28,7 +28,7 @@
             variant="outlined"
             rounded="lg"
             density="comfortable"
-            bg-color="#47535F"
+            bg-color="#1E2A3A"
             class="mb-3"
           />
           <v-text-field
@@ -38,7 +38,7 @@
             variant="outlined"
             rounded="lg"
             density="comfortable"
-            bg-color="#47535F"
+            bg-color="#1E2A3A"
             class="mb-3"
           />
           <v-text-field
@@ -49,7 +49,7 @@
             variant="outlined"
             rounded="lg"
             density="comfortable"
-            bg-color="#47535F"
+            bg-color="#1E2A3A"
           />
         </v-form>
       </v-card-text>

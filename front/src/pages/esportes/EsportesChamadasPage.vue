@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="px-5 pt-6" style="padding-bottom: 96px">
 
     <v-card
@@ -41,7 +41,7 @@
 
     <!-- Modal ver chamadas -->
     <v-dialog v-model="verChamadasOpen" max-width="500" scrollable>
-      <v-card rounded="xl" style="background-color: #3B4855; border: 1.5px solid #FF9800; max-height: 80vh">
+      <v-card rounded="xl" style="background-color: #141E2B; border: 1.5px solid #FF9800; max-height: 80vh">
         <v-card-title class="px-6 py-0" style="display: flex; align-items: center; justify-content: space-between">
           <span class="text-subtitle-1 font-weight-bold">Chamadas Registradas</span>
           <v-btn icon="mdi-close" variant="text" size="large" @click="verChamadasOpen = false" style="margin-right: -8px" />
@@ -89,7 +89,7 @@
 
     <!-- Modal detalhe chamada -->
     <v-dialog v-model="detalheOpen" max-width="460" scrollable>
-      <v-card rounded="xl" style="background-color: #3B4855; border: 1.5px solid #FF9800; max-height: 85vh">
+      <v-card rounded="xl" style="background-color: #141E2B; border: 1.5px solid #FF9800; max-height: 85vh">
         <v-card-title class="px-6 py-0" style="display: flex; align-items: center; justify-content: space-between">
           <div style="display: flex; flex-direction: column; gap: 2px; padding: 12px 0">
             <span class="text-subtitle-1 font-weight-bold">{{ chamadaSelecionada?.atividade_nome }}</span>
@@ -219,7 +219,7 @@ function formatDate(str: string) {
 }
 
 .chamada-card {
-  background-color: #47535F !important;
+  background-color: #1E2A3A !important;
   border: 1.5px solid rgba(255, 152, 0, 0.35) !important;
 }
 </style>

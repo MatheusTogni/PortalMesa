@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="px-5 pt-6" style="padding-bottom: 96px">
 
     <v-card rounded="xl" class="action-card" @click="novoEsporteOpen = true" ripple>
@@ -29,7 +29,7 @@
 
     <!-- Dialog lista de esportes -->
     <v-dialog v-model="listaOpen" max-width="500" scrollable>
-      <v-card rounded="xl" style="background-color: #3B4855; border: 1.5px solid #FF9800; max-height: 85vh; display: flex; flex-direction: column">
+      <v-card rounded="xl" style="background-color: #141E2B; border: 1.5px solid #FF9800; max-height: 85vh; display: flex; flex-direction: column">
         <v-card-title class="px-4 pt-4 pb-2" style="display: flex; align-items: center; justify-content: space-between; flex-shrink: 0">
           <span class="text-subtitle-1 font-weight-bold">Esportes</span>
           <v-btn icon="mdi-close" variant="text" size="large" @click="listaOpen = false" style="margin-right: -8px" />
@@ -46,7 +46,7 @@
                 rounded="xl"
                 density="comfortable"
                 hide-details
-                bg-color="#47535F"
+                bg-color="#1E2A3A"
                 @update:model-value="debouncedSearch"
                 @click:clear="onClear"
               />
@@ -103,7 +103,7 @@
 
     <!-- Dialog detalhe esporte -->
     <v-dialog persistent v-model="detalheOpen" max-width="440">
-      <v-card rounded="xl" style="background-color: #3B4855; border: 1.5px solid #FF9800">
+      <v-card rounded="xl" style="background-color: #141E2B; border: 1.5px solid #FF9800">
         <v-card-title class="px-6 py-0" style="display: flex; align-items: center; justify-content: space-between">
           <span class="text-subtitle-1 font-weight-bold">{{ atividadeSelecionada?.nome }}</span>
           <v-btn icon="mdi-close" variant="text" size="large" @click="detalheOpen = false" style="margin-right: -8px" />
@@ -138,7 +138,7 @@
 
     <!-- Confirm delete -->
     <v-dialog v-model="deleteConfirmOpen" max-width="340" persistent>
-      <v-card rounded="xl" style="background-color: #3B4855; border: 1.5px solid #EF5350">
+      <v-card rounded="xl" style="background-color: #141E2B; border: 1.5px solid #EF5350">
         <v-card-text class="pa-6 text-center">
           <v-icon size="44" color="error" class="mb-3">mdi-alert-outline</v-icon>
           <p class="text-body-1 font-weight-bold mb-1">Excluir esporte?</p>
@@ -268,7 +268,7 @@ async function onSaved() {
   flex-shrink: 0;
 }
 .atividade-card {
-  background-color: #47535F !important;
+  background-color: #1E2A3A !important;
   border: 2px solid #FF9800 !important;
   cursor: pointer;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
