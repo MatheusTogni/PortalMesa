@@ -1,6 +1,6 @@
 import {
   Controller, Get, Post, Patch, Delete,
-  Param, Body, Query, HttpCode, HttpStatus,
+  Param, Body, Query, Request, HttpCode, HttpStatus,
 } from '@nestjs/common';
 import { AtividadesService } from './atividades.service';
 import {
@@ -19,8 +19,8 @@ export class AtividadesController {
   // ─── Atividades ──────────────────────────────────────────────────────────────
 
   @Get()
-  findAll(@Query('modulo') modulo?: string) {
-    return this.svc.findAllAtividades(modulo);
+  findAll(@Request() req: any) {
+    return this.svc.findAllAtividades(req.user.modulo);
   }
 
   @Post()
@@ -81,10 +81,10 @@ export class AtividadesController {
 
   @Get('chamadas/lista')
   findAllChamadas(
+    @Request() req: any,
     @Query('atividadeId') atividadeId?: string,
-    @Query('modulo') modulo?: string,
   ) {
-    return this.svc.findAllChamadas(atividadeId, modulo);
+    return this.svc.findAllChamadas(atividadeId, req.user.modulo);
   }
 
   @Get('chamadas/:id')
@@ -101,11 +101,11 @@ export class AtividadesController {
 
   @Get('relatorio/frequencia')
   relatorioFrequencia(
+    @Request() req: any,
     @Query('atividadeId') atividadeId?: string,
     @Query('alunoId') alunoId?: string,
-    @Query('modulo') modulo?: string,
   ) {
-    return this.svc.relatorioFrequencia(atividadeId, alunoId, modulo);
+    return this.svc.relatorioFrequencia(atividadeId, alunoId, req.user.modulo);
   }
 
   @Get('relatorio/aluno/:alunoId')
