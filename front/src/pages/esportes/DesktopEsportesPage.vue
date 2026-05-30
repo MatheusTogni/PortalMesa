@@ -1,170 +1,154 @@
-﻿<template>
-  <div class="desktop-root">
+<template>
+  <div class="app-shell">
 
-    <!-- ── Header ── -->
-    <header class="desktop-header">
-      <div style="display: flex; align-items: center; gap: 14px">
-        <div class="logo-circle">
-          <img src="/logo.jpeg" alt="Mesa" class="logo-img" />
+    <!-- ── Sidebar ── -->
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <div class="sidebar-brand">
+          <div class="brand-logo">
+            <img src="/logo.jpeg" alt="Mesa" class="brand-img" />
+          </div>
+          <span class="brand-name">Mesa</span>
         </div>
-        <span class="text-h6 font-weight-bold text-white">Esportes</span>
-      </div>
-      <div style="display: flex; align-items: center; gap: 10px">
-        <v-btn variant="tonal" color="white" @click="handleLogout" prepend-icon="mdi-logout" class="text-none" rounded="lg">
-          Sair
-        </v-btn>
-      </div>
-    </header>
 
-    <!-- ── Body ── -->
-    <div class="desktop-body">
+        <div class="sidebar-section-label">Módulo</div>
+        <div class="sidebar-module-badge">
+          <v-icon size="16" color="#FF9800">mdi-trophy-outline</v-icon>
+          <span>Esportes</span>
+        </div>
 
-      <!-- Left Panel -->
-      <div class="left-panel">
-
-        <!-- Stats -->
-        <p class="section-title">Status</p>
-        <div class="stats-grid">
-          <div v-for="(card, i) in statCards" :key="card.label" class="stat-card" :style="{ animationDelay: `${i * 60}ms` }">
-            <div class="stat-icon" :class="card.iconClass">
-              <v-icon size="20" :color="card.iconColor">{{ card.icon }}</v-icon>
+        <div class="sidebar-section-label" style="margin-top: 28px">Ações</div>
+        <nav class="sidebar-nav">
+          <button class="nav-item accent" @click="chamadaOpen = true">
+            <div class="nav-icon" style="background: rgba(76,175,125,0.2)">
+              <v-icon size="18" color="#4CAF7D">mdi-clipboard-check-outline</v-icon>
             </div>
-            <span class="stat-number">{{ loading ? '–' : card.value }}</span>
+            <span>Nova Chamada</span>
+          </button>
+          <button class="nav-item" @click="relatorioOpen = true">
+            <div class="nav-icon" style="background: rgba(255,152,0,0.15)">
+              <v-icon size="18" color="#FF9800">mdi-chart-bar</v-icon>
+            </div>
+            <span>Relatório</span>
+          </button>
+          <button class="nav-item" @click="novoEsporteOpen = true">
+            <div class="nav-icon" style="background: rgba(255,152,0,0.15)">
+              <v-icon size="18" color="#FF9800">mdi-trophy-outline</v-icon>
+            </div>
+            <span>Novo Esporte</span>
+          </button>
+          <button class="nav-item" @click="novoAlunoOpen = true">
+            <div class="nav-icon" style="background: rgba(255,152,0,0.15)">
+              <v-icon size="18" color="#FF9800">mdi-account-plus</v-icon>
+            </div>
+            <span>Novo Aluno</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-section-label" style="margin-top: 28px">Modalidades</div>
+        <div v-if="loading" class="d-flex justify-center py-3">
+          <v-progress-circular indeterminate color="#FF9800" size="24" />
+        </div>
+        <div v-else-if="esportes.length === 0" class="sidebar-empty">
+          Nenhuma modalidade cadastrada
+        </div>
+        <div v-else class="sidebar-list">
+          <button
+            v-for="esporte in esportes"
+            :key="esporte.id"
+            class="sidebar-list-item"
+            :class="{ active: filtroAtividade === esporte.id }"
+            @click="toggleFiltroEsporte(esporte.id)"
+          >
+            <v-icon size="14" color="#FF9800">mdi-trophy-outline</v-icon>
+            <span class="text-truncate">{{ esporte.nome }}</span>
+            <span class="list-badge">{{ esporte.total_alunos }}</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-bottom">
+        <button class="nav-item logout" @click="handleLogout">
+          <v-icon size="18" color="rgba(255,255,255,0.5)">mdi-logout</v-icon>
+          <span>Sair</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ── Main ── -->
+    <main class="main-content">
+
+      <!-- Top bar -->
+      <div class="topbar">
+        <div>
+          <h1 class="topbar-title">Esportes</h1>
+          <p class="topbar-sub">Gerencie chamadas, alunos e modalidades</p>
+        </div>
+        <div v-if="filtroAtividade" class="active-filter-pill">
+          <v-icon size="13" color="#FF9800">mdi-trophy-outline</v-icon>
+          {{ esportes.find(e => e.id === filtroAtividade)?.nome }}
+          <button @click="filtroAtividade = ''" class="pill-close">
+            <v-icon size="12">mdi-close</v-icon>
+          </button>
+        </div>
+      </div>
+
+      <!-- Stat cards -->
+      <div class="stats-row">
+        <div
+          v-for="(card, i) in statCards"
+          :key="card.label"
+          class="stat-card"
+          :style="{ animationDelay: `${i * 60}ms` }"
+        >
+          <div class="stat-card-icon" :style="{ background: card.bg }">
+            <v-icon size="22" :color="card.color">{{ card.icon }}</v-icon>
+          </div>
+          <div class="stat-card-body">
+            <span class="stat-value">{{ loading ? '–' : card.value }}</span>
             <span class="stat-label">{{ card.label }}</span>
           </div>
         </div>
-
-        <!-- Ações Esportes -->
-        <div class="actions-wrapper">
-          <p class="section-title">Esportes</p>
-          <div class="action-grid">
-            <div class="action-card" @click="chamadaOpen = true">
-              <div class="action-icon-bg" style="background: rgba(76,175,125,0.18)">
-                <v-icon color="#4CAF7D">mdi-clipboard-check-outline</v-icon>
-              </div>
-              <div>
-                <div class="text-body-2 font-weight-bold">Nova Chamada</div>
-                <div class="action-desc">Iniciar chamada de aula</div>
-              </div>
-            </div>
-            <div class="action-card" @click="relatorioOpen = true">
-              <div class="action-icon-bg" style="background: rgba(62,125,202,0.45)">
-                <v-icon color="#FF9800">mdi-chart-bar</v-icon>
-              </div>
-              <div>
-                <div class="text-body-2 font-weight-bold">Relatório</div>
-                <div class="action-desc">Frequência por aluno</div>
-              </div>
-            </div>
-            <div class="action-card" @click="novoEsporteOpen = true">
-              <div class="action-icon-bg" style="background: rgba(255,152,0,0.18)">
-                <v-icon color="#FF9800">mdi-trophy-outline</v-icon>
-              </div>
-              <div>
-                <div class="text-body-2 font-weight-bold">Novo Esporte</div>
-                <div class="action-desc">Cadastrar modalidade</div>
-              </div>
-            </div>
-            <div class="action-card" @click="novoAlunoOpen = true">
-              <div class="action-icon-bg" style="background: rgba(62,125,202,0.45)">
-                <v-icon color="#FF9800">mdi-account-plus</v-icon>
-              </div>
-              <div>
-                <div class="text-body-2 font-weight-bold">Novo Aluno</div>
-                <div class="action-desc">Cadastrar aluno</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Esportes list -->
-          <p class="section-title">Modalidades</p>
-          <div v-if="loading" class="d-flex justify-center py-4">
-            <v-progress-circular indeterminate color="warning" size="32" />
-          </div>
-          <div v-else-if="esportes.length === 0" class="text-center py-4">
-            <v-icon size="32" color="grey" class="mb-1">mdi-trophy-outline</v-icon>
-            <p class="text-body-2 text-medium-emphasis">Nenhum esporte</p>
-          </div>
-          <div v-else class="esportes-mini-list">
-            <div
-              v-for="esporte in esportes"
-              :key="esporte.id"
-              class="esporte-mini-row"
-              :class="{ active: filtroAtividade === esporte.id }"
-              @click="toggleFiltroEsporte(esporte.id)"
-            >
-              <div class="esporte-mini-icon">
-                <v-icon size="16" color="#FF9800">mdi-trophy-outline</v-icon>
-              </div>
-              <div style="flex: 1; min-width: 0">
-                <div class="text-body-2 font-weight-semibold text-truncate">{{ esporte.nome }}</div>
-                <div v-if="esporte.horario" class="text-caption" style="color: rgba(255,255,255,0.5)">{{ esporte.horario }}</div>
-              </div>
-              <v-chip size="x-small" rounded="lg" color="warning" variant="tonal" style="flex-shrink: 0">
-                {{ esporte.total_alunos }}
-              </v-chip>
-            </div>
-          </div>
-        </div>
       </div>
 
-      <!-- Right Panel: Chamadas recentes -->
-      <div class="right-panel">
-        <div class="d-flex align-center justify-space-between mb-3">
-          <p class="section-title mb-0">
-            Chamadas Recentes
-            <span v-if="filtroAtividade" class="filter-badge">
-              {{ esportes.find(e => e.id === filtroAtividade)?.nome }}
-              <v-icon size="12" @click.stop="filtroAtividade = ''" style="cursor: pointer; margin-left: 4px">mdi-close</v-icon>
+      <!-- Chamadas section -->
+      <div class="section-header">
+        <h2 class="section-title">Chamadas Recentes</h2>
+        <span class="section-count">{{ chamadasFiltradas.length }} registro{{ chamadasFiltradas.length !== 1 ? 's' : '' }}</span>
+      </div>
+
+      <div v-if="loadingChamadas" class="state-center">
+        <v-progress-circular indeterminate color="#FF9800" size="44" />
+      </div>
+
+      <div v-else-if="chamadasFiltradas.length === 0" class="state-center state-empty">
+        <v-icon size="52" color="rgba(255,255,255,0.15)">mdi-clipboard-text-off-outline</v-icon>
+        <p>Nenhuma chamada registrada</p>
+        <button class="btn-ghost" @click="chamadaOpen = true">Registrar chamada</button>
+      </div>
+
+      <div v-else class="chamadas-grid">
+        <div
+          v-for="(chamada, i) in chamadasFiltradas"
+          :key="chamada.id"
+          class="chamada-card"
+          :style="{ animationDelay: `${i * 30}ms` }"
+          @click="openChamadaDetalhe(chamada)"
+        >
+          <div class="chamada-card-header">
+            <span class="chamada-tag">{{ chamada.atividade_nome }}</span>
+            <span class="chamada-date">{{ formatDate(chamada.data_aula) }}</span>
+          </div>
+          <div class="chamada-card-footer">
+            <span class="presentes-pill">
+              <v-icon size="12">mdi-check-circle</v-icon>
+              {{ chamada.total_presentes }} presentes
             </span>
-          </p>
-        </div>
-
-        <div v-if="loadingChamadas" class="d-flex justify-center align-center" style="height: 240px">
-          <v-progress-circular indeterminate color="warning" size="48" />
-        </div>
-
-        <div v-else-if="chamadasFiltradas.length === 0" class="empty-state">
-          <v-icon size="48" color="grey" class="mb-2">mdi-clipboard-text-off-outline</v-icon>
-          <p class="text-body-2 text-medium-emphasis">Nenhuma chamada registrada</p>
-        </div>
-
-        <div v-else class="chamadas-card">
-          <div class="chamadas-list">
-            <div
-              v-for="(chamada, i) in chamadasFiltradas"
-              :key="chamada.id"
-              class="chamada-row rounded-xl fade-in"
-              :class="{ 'mb-3': i < chamadasFiltradas.length - 1 }"
-              :style="{ animationDelay: `${i * 35}ms` }"
-              @click="openChamadaDetalhe(chamada)"
-            >
-              <div style="display: flex; align-items: center; gap: 10px; padding: 12px 12px 8px; flex-wrap: nowrap">
-                <v-chip
-                  size="x-small"
-                  rounded="lg"
-                  color="warning"
-                  variant="flat"
-                  style="flex-shrink: 0; font-weight: 700"
-                >
-                  {{ chamada.atividade_nome }}
-                </v-chip>
-                <v-spacer />
-                <v-chip variant="tonal" size="x-small" rounded="lg" style="flex-shrink: 0; white-space: nowrap; background-color: #EC6408;">
-                  {{ formatDate(chamada.data_aula) }}
-                </v-chip>
-              </div>
-              <v-divider style="opacity: 0.15" />
-              <div class="d-flex align-center px-3 pt-2 pb-3" style="gap: 6px">
-                <div class="breakdown-chip">
-                  <v-icon size="10">mdi-check-circle-outline</v-icon> {{ chamada.total_presentes }} presentes
-                </div>
-              </div>
-            </div>
           </div>
         </div>
       </div>
-    </div>
+
+    </main>
 
     <!-- ── Dialogs ── -->
     <ChamadaDialog v-model="chamadaOpen" @saved="onChamadaSalva" />
@@ -174,59 +158,49 @@
 
     <!-- Chamada detalhe -->
     <v-dialog persistent v-model="chamadaDetalheOpen" max-width="480" scrollable>
-      <v-card rounded="xl" style="background-color: #3B4855; border: 2px solid #FF9800; max-height: 80vh">
-        <v-card-title class="px-6 py-0" style="display: flex; align-items: center; justify-content: space-between">
+      <v-card rounded="xl" style="background-color: #1E2530; border: 1px solid rgba(255,152,0,0.3); max-height: 80vh">
+        <v-card-title class="px-6 py-4" style="display: flex; align-items: center; justify-content: space-between">
           <span class="text-subtitle-1 font-weight-bold">Detalhes da Chamada</span>
-          <v-btn icon="mdi-close" variant="text" size="large" @click="chamadaDetalheOpen = false" style="margin-right: -8px" />
+          <v-btn icon="mdi-close" variant="text" size="small" @click="chamadaDetalheOpen = false" />
         </v-card-title>
-        <v-divider />
+        <v-divider style="opacity: 0.1" />
         <v-card-text class="pa-5" style="overflow-y: auto">
           <div v-if="chamadaDetalhes">
-            <div class="d-flex align-center mb-3" style="gap: 8px">
-              <v-icon size="18" color="#FF9800">mdi-trophy-outline</v-icon>
+            <div class="d-flex align-center mb-2" style="gap: 8px">
+              <v-icon size="16" color="#FF9800">mdi-trophy-outline</v-icon>
               <span class="text-body-2 font-weight-bold">{{ chamadaDetalhes.atividade_nome }}</span>
             </div>
             <div class="d-flex align-center mb-4" style="gap: 8px">
-              <v-icon size="18" color="#FF9800">mdi-calendar</v-icon>
-              <span class="text-body-2">{{ formatDate(chamadaDetalhes.data_aula) }}</span>
+              <v-icon size="16" color="rgba(255,255,255,0.4)">mdi-calendar</v-icon>
+              <span class="text-body-2 text-medium-emphasis">{{ formatDate(chamadaDetalhes.data_aula) }}</span>
             </div>
-
-            <div class="text-body-2 font-weight-bold mb-3" style="color: rgba(255,255,255,0.85)">
+            <div class="text-caption font-weight-bold mb-3" style="color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.08em">
               Frequência ({{ chamadaDetalhes.frequencias?.filter(f => f.presente).length ?? 0 }}/{{ chamadaDetalhes.frequencias?.length ?? 0 }})
             </div>
-
             <div v-if="loadingDetalhe" class="d-flex justify-center py-4">
-              <v-progress-circular indeterminate color="warning" size="32" />
+              <v-progress-circular indeterminate color="#FF9800" size="28" />
             </div>
-            <div v-else class="freq-detalhe-list">
+            <div v-else class="freq-list">
               <div
                 v-for="freq in chamadaDetalhes.frequencias"
                 :key="freq.aluno_id"
-                class="freq-detalhe-row"
+                class="freq-row"
                 :class="{ presente: freq.presente }"
               >
-                <v-avatar size="30" rounded="lg" style="flex-shrink: 0; background: linear-gradient(135deg, #FF9800, #E65100)">
-                  <span class="text-white font-weight-bold" style="font-size: 10px">{{ initials(freq.aluno_nome) }}</span>
+                <v-avatar size="28" rounded="lg" style="flex-shrink: 0; background: linear-gradient(135deg, #FF9800, #E65100)">
+                  <span class="text-white" style="font-size: 9px; font-weight: 700">{{ initials(freq.aluno_nome) }}</span>
                 </v-avatar>
                 <span class="text-body-2 text-truncate" style="flex: 1">{{ freq.aluno_nome }}</span>
-                <v-chip
-                  size="x-small"
-                  :color="freq.presente ? 'success' : 'error'"
-                  variant="flat"
-                  rounded="lg"
-                  style="flex-shrink: 0; font-weight: 700; font-size: 10px"
-                >
+                <v-chip size="x-small" :color="freq.presente ? 'success' : 'error'" variant="flat" rounded="lg" style="font-weight: 700; font-size: 10px">
                   {{ freq.presente ? 'Presente' : 'Faltou' }}
                 </v-chip>
               </div>
             </div>
           </div>
         </v-card-text>
-        <v-divider />
+        <v-divider style="opacity: 0.1" />
         <v-card-actions class="pa-4">
-          <v-btn variant="flat" color="error" @click="chamadaDetalheOpen = false" class="flex-grow-1 text-none" rounded="lg">
-            Fechar
-          </v-btn>
+          <v-btn variant="flat" color="error" @click="chamadaDetalheOpen = false" class="flex-grow-1 text-none" rounded="lg">Fechar</v-btn>
         </v-card-actions>
       </v-card>
     </v-dialog>
@@ -235,7 +209,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth.store'
 import { useSnackbarStore } from '@/stores/snackbar.store'
@@ -275,17 +249,17 @@ const chamadasFiltradas = computed(() => {
 })
 
 const statCards = computed(() => [
-  { label: 'Esportes', value: esportes.value.length, icon: 'mdi-trophy-outline', iconColor: '#FF9800', iconClass: 'icon-warning' },
-  { label: 'Alunos', value: alunos.value.length, icon: 'mdi-account-group', iconColor: '#FF9800', iconClass: 'icon-warning' },
-  { label: 'Chamadas', value: chamadas.value.length, icon: 'mdi-clipboard-check-outline', iconColor: '#4CAF7D', iconClass: 'icon-success' },
+  { label: 'Esportes', value: esportes.value.length, icon: 'mdi-trophy-outline', color: '#FF9800', bg: 'rgba(255,152,0,0.12)' },
+  { label: 'Alunos', value: alunos.value.length, icon: 'mdi-account-group', color: '#7EB8FF', bg: 'rgba(126,184,255,0.12)' },
+  { label: 'Chamadas', value: chamadas.value.length, icon: 'mdi-clipboard-check-outline', color: '#4CAF7D', bg: 'rgba(76,175,125,0.12)' },
   {
     label: 'Presença média',
     value: chamadas.value.length
       ? `${Math.round(chamadas.value.reduce((s, c) => s + (c.total_presentes ?? 0), 0) / chamadas.value.length)}`
       : '0',
     icon: 'mdi-chart-bar',
-    iconColor: '#FF9800',
-    iconClass: 'icon-warning',
+    color: '#FFB74D',
+    bg: 'rgba(255,183,77,0.12)',
   },
 ])
 
@@ -371,308 +345,436 @@ function handleLogout() {
 </script>
 
 <style scoped>
-.desktop-root {
+.app-shell {
   height: 100vh;
+  display: flex;
+  background: #0F1923;
   overflow: hidden;
-  background-color: #3B4855;
+}
+
+.sidebar {
+  width: 240px;
+  flex-shrink: 0;
+  background: #141E28;
+  border-right: 1px solid rgba(255,255,255,0.06);
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 
-.desktop-header {
+.sidebar-top {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 14px 12px;
+}
+
+.sidebar-bottom {
+  padding: 12px 14px 20px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+
+.sidebar-brand {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 16px 48px;
-  background-color: #2E3A46;
-  border-bottom: 1px solid rgba(255, 152, 0, 0.5);
-  position: sticky;
-  top: 0;
-  z-index: 10;
+  gap: 10px;
+  margin-bottom: 28px;
+  padding: 0 4px;
 }
 
-.logo-circle {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
+.brand-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
   overflow: hidden;
   flex-shrink: 0;
-  box-shadow: 0 4px 14px rgba(255, 152, 0, 0.4);
+  box-shadow: 0 0 0 1px rgba(255,152,0,0.25);
 }
 
-.logo-img {
+.brand-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
 }
 
-.desktop-body {
-  flex: 1;
-  display: flex;
-  gap: 28px;
-  padding: 36px 48px;
-  max-width: 1440px;
-  width: 100%;
-  margin: 0 auto;
-  box-sizing: border-box;
-  overflow: hidden;
-  height: 0;
-}
-
-.left-panel {
-  width: 440px;
-  flex-shrink: 0;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  background-color: #47535F;
-  border: 2px solid #FF9800;
-  border-radius: 16px;
-  padding: 20px;
-}
-
-.right-panel {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-
-.stats-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-bottom: 16px;
-}
-
-.stat-card {
-  background-color: #525F6D;
-  border: 2px solid #FF9800;
-  border-radius: 14px;
-  padding: 10px 8px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  transition: transform 0.15s ease;
-  animation: fadeSlideUp 0.35s ease both;
-  height: 90px;
-  box-sizing: border-box;
-}
-
-.stat-card:hover { transform: translateY(-2px); }
-
-.stat-icon {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 4px;
-}
-
-.icon-warning { background: rgba(255, 152, 0, 0.18); }
-.icon-success { background: rgba(76, 175, 125, 0.18); }
-
-.stat-number {
-  font-size: 22px;
+.brand-name {
+  font-size: 16px;
   font-weight: 700;
   color: white;
-  line-height: 1;
-  margin-bottom: 3px;
+  letter-spacing: -0.01em;
 }
 
-.stat-label {
-  font-size: 11px;
-  color: rgba(255, 255, 255, 0.75);
-}
-
-.section-title {
-  font-size: 11px;
+.sidebar-section-label {
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.7);
-  margin-bottom: 12px;
+  color: rgba(255,255,255,0.3);
+  margin-bottom: 8px;
+  padding: 0 4px;
 }
 
-.actions-wrapper {
+.sidebar-module-badge {
   display: flex;
-  flex-direction: column;
-}
-
-.action-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-auto-rows: 90px;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-
-.action-card {
-  background-color: #525F6D;
-  border: 2px solid #FF9800;
-  border-radius: 14px;
-  padding: 18px 16px;
-  cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-  display: flex;
-  flex-direction: row;
   align-items: center;
-  gap: 12px;
-  height: 90px;
-  box-sizing: border-box;
-}
-
-.action-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 28px rgba(255, 152, 0, 0.25);
-}
-
-.action-desc {
-  font-size: 11px;
-  color: rgba(255, 255, 255, 0.7);
-}
-
-.action-icon-bg {
-  width: 36px;
-  height: 36px;
+  gap: 8px;
+  background: rgba(255,152,0,0.08);
+  border: 1px solid rgba(255,152,0,0.2);
   border-radius: 10px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.esportes-mini-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  overflow-y: auto;
-  max-height: 200px;
-}
-
-.esporte-mini-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
   padding: 8px 12px;
-  border-radius: 10px;
-  background: #525F6D;
-  border: 1.5px solid rgba(255,255,255,0.06);
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.esporte-mini-row:hover,
-.esporte-mini-row.active {
-  border-color: #FF9800;
-  background: rgba(62,125,202,0.15);
-}
-
-.esporte-mini-icon {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  background: rgba(255,152,0,0.18);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.filter-badge {
-  display: inline-flex;
-  align-items: center;
-  background: rgba(62,125,202,0.2);
-  border: 1px solid #FF9800;
-  border-radius: 20px;
-  padding: 2px 8px;
-  font-size: 11px;
-  color: #FF9800;
-  margin-left: 8px;
-  text-transform: none;
-  letter-spacing: 0;
-}
-
-.chamadas-card {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  background-color: #47535F;
-  border: 2px solid #FF9800;
-  border-radius: 16px;
-  overflow: hidden;
-  padding: 16px;
-  min-height: 0;
-}
-
-.chamadas-list {
-  flex: 1;
-  overflow-y: auto;
-  padding-right: 4px;
-  min-height: 0;
-}
-
-.empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 72px 32px;
-  background-color: #47535F;
-  border: 2px solid #FF9800;
-  border-radius: 16px;
-}
-
-.chamada-row {
-  cursor: pointer;
-  transition: filter 0.15s ease;
-  animation: fadeSlideUp 0.3s ease both;
-  background: rgba(62,125,202,0.1);
-  border: 1.5px solid rgba(62,125,202,0.3);
-}
-
-.chamada-row:hover { filter: brightness(1.12); }
-
-.breakdown-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
-  color: white;
-  background: #4CAF7D;
-  border-radius: 8px;
-  padding: 3px 12px;
+  color: rgba(255,255,255,0.9);
 }
 
-.freq-detalhe-list {
+.sidebar-nav {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 2px;
 }
 
-.freq-detalhe-row {
+.nav-item {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 12px;
+  padding: 9px 10px;
   border-radius: 10px;
-  background: #47535F;
-  border: 1.5px solid rgba(255,255,255,0.08);
+  border: none;
+  background: transparent;
+  color: rgba(255,255,255,0.65);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  width: 100%;
+  text-align: left;
 }
 
-.freq-detalhe-row.presente {
-  border-color: rgba(76,175,125,0.35);
-  background: rgba(48,80,57,0.3);
+.nav-item:hover {
+  background: rgba(255,255,255,0.06);
+  color: white;
 }
 
-@keyframes fadeSlideUp {
-  from { opacity: 0; transform: translateY(10px); }
+.nav-item.accent {
+  background: rgba(76,175,125,0.1);
+  color: #4CAF7D;
+  font-weight: 600;
+}
+
+.nav-item.accent:hover {
+  background: rgba(76,175,125,0.18);
+}
+
+.nav-item.logout:hover {
+  background: rgba(255,82,82,0.08);
+  color: #ff5252;
+}
+
+.nav-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.nav-kbd {
+  margin-left: auto;
+  font-size: 10px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 4px;
+  padding: 2px 5px;
+  color: rgba(255,255,255,0.4);
+  font-family: monospace;
+}
+
+.sidebar-empty {
+  font-size: 12px;
+  color: rgba(255,255,255,0.3);
+  padding: 4px 4px 8px;
+}
+
+.sidebar-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sidebar-list-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: rgba(255,255,255,0.55);
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  width: 100%;
+  text-align: left;
+}
+
+.sidebar-list-item:hover,
+.sidebar-list-item.active {
+  background: rgba(255,152,0,0.1);
+  color: #FF9800;
+}
+
+.list-badge {
+  margin-left: auto;
+  font-size: 10px;
+  font-weight: 700;
+  background: rgba(255,152,0,0.15);
+  color: #FF9800;
+  border-radius: 20px;
+  padding: 1px 7px;
+}
+
+.main-content {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  padding: 36px 40px;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 28px;
+}
+
+.topbar-title {
+  font-size: 26px;
+  font-weight: 800;
+  color: white;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.topbar-sub {
+  font-size: 13px;
+  color: rgba(255,255,255,0.4);
+  margin-top: 4px;
+}
+
+.active-filter-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255,152,0,0.1);
+  border: 1px solid rgba(255,152,0,0.3);
+  border-radius: 20px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #FF9800;
+  margin-top: 6px;
+}
+
+.pill-close {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  color: rgba(255,152,0,0.6);
+  display: flex;
+  align-items: center;
+}
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 36px;
+}
+
+.stat-card {
+  background: #1A2535;
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  animation: fadeUp 0.4s ease both;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+}
+
+.stat-card-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.stat-card-body {
+  display: flex;
+  flex-direction: column;
+}
+
+.stat-value {
+  font-size: 26px;
+  font-weight: 800;
+  color: white;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: rgba(255,255,255,0.45);
+  margin-top: 3px;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.section-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: rgba(255,255,255,0.85);
+}
+
+.section-count {
+  font-size: 12px;
+  color: rgba(255,255,255,0.3);
+  background: rgba(255,255,255,0.06);
+  border-radius: 20px;
+  padding: 2px 10px;
+}
+
+.state-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 80px 0;
+  flex: 1;
+}
+
+.state-empty p {
+  font-size: 14px;
+  color: rgba(255,255,255,0.3);
+}
+
+.btn-ghost {
+  background: none;
+  border: 1px solid rgba(255,152,0,0.3);
+  border-radius: 8px;
+  padding: 8px 20px;
+  font-size: 13px;
+  color: #FF9800;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.btn-ghost:hover {
+  background: rgba(255,152,0,0.08);
+}
+
+.chamadas-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+.chamada-card {
+  background: #1A2535;
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 14px;
+  overflow: hidden;
+  cursor: pointer;
+  animation: fadeUp 0.35s ease both;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.chamada-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+  border-color: rgba(255,152,0,0.3);
+}
+
+.chamada-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px 10px;
+}
+
+.chamada-tag {
+  font-size: 13px;
+  font-weight: 700;
+  color: #FF9800;
+  background: rgba(255,152,0,0.1);
+  border-radius: 6px;
+  padding: 3px 10px;
+}
+
+.chamada-date {
+  font-size: 11px;
+  color: rgba(255,255,255,0.4);
+}
+
+.chamada-card-footer {
+  padding: 10px 16px 14px;
+  border-top: 1px solid rgba(255,255,255,0.05);
+  display: flex;
+  gap: 6px;
+}
+
+.presentes-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #4CAF7D;
+  background: rgba(76,175,125,0.1);
+  border-radius: 8px;
+  padding: 4px 10px;
+}
+
+.freq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.freq-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(255,255,255,0.04);
+}
+
+.freq-row.presente {
+  background: rgba(76,175,125,0.08);
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 </style>
