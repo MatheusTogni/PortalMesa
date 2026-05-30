@@ -193,5 +193,6 @@ export default createVuetify({
     VTextField: { variant: 'outlined', rounded: 'lg', hideDetails: 'auto' },
     VSelect: { variant: 'outlined', rounded: 'lg', hideDetails: 'auto' },
     VTextarea: { variant: 'outlined', rounded: 'lg', hideDetails: 'auto' },
+    VBtn: { rounded: 'lg' },
   },
 })
