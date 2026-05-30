@@ -122,10 +122,9 @@
             class="mb-3"
           />
 
-          <v-textarea
+          <v-text-field
             v-model="form.observacoes"
             label="Observações (opcional)"
-            rows="2"
             auto-grow
           />
         </v-form>
