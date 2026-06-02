@@ -61,7 +61,7 @@
   </div>
 </template>
 
-<script lang="ts" setup>
+<script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth.store'
@@ -77,11 +77,11 @@ const errorMsg = ref('')
 const form = ref({ login: '', senha: '' })
 
 const emailRules = [
-  (v: string) => !!v || 'Login é obrigatório',
+  v => !!v || 'Login é obrigatório',
 ]
 const senhaRules = [
-  (v: string) => !!v || 'Senha é obrigatória',
-  (v: string) => v.length >= 6 || 'Mínimo de 6 caracteres',
+  v => !!v || 'Senha é obrigatória',
+  v => v.length >= 6 || 'Mínimo de 6 caracteres',
 ]
 
 async function handleLogin() {
@@ -97,7 +97,7 @@ async function handleLogin() {
     if (modulo === 'esportes') router.push('/esportes-chamadas')
     else if (modulo === 'artes') router.push('/artes-chamadas')
     else router.push(`/${modulo}`)
-  } catch (e: any) {
+  } catch (e) {
     errorMsg.value = e.response?.data?.message || 'Credenciais inválidas'
   } finally {
     loading.value = false

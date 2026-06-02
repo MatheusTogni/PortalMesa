@@ -13,7 +13,7 @@
             v-model="form.nome"
             :label="`Nome ${moduloLabel.toLowerCase()} *`"
             :prepend-inner-icon="moduloIcon"
-            :rules="[(v: string) => !!v || 'Nome é obrigatório']"
+            :rules="[v => !!v || 'Nome é obrigatório']"
             variant="outlined"
             rounded="lg"
             density="comfortable"
@@ -74,20 +74,17 @@
   </v-dialog>
 </template>
 
-<script lang="ts" setup>
+<script setup>
 import { ref, computed, watch } from 'vue'
-import { atividadesApi, type Atividade } from '@/api/atividades.api'
+import { atividadesApi } from '@/api/atividades.api'
 
-const props = defineProps<{
-  modelValue: boolean
-  atividade?: Atividade | null
-  modulo: 'esportes' | 'artes'
-}>()
+const props = defineProps({
+  modelValue: Boolean,
+  atividade: { type: Object, default: null },
+  modulo: String,
+})
 
-const emit = defineEmits<{
-  (e: 'update:modelValue', v: boolean): void
-  (e: 'saved'): void
-}>()
+const emit = defineEmits(['update:modelValue', 'saved'])
 
 const dialog = computed({
   get: () => props.modelValue,
@@ -132,7 +129,7 @@ async function save() {
       horario: form.value.horario || undefined,
     }
     if (isEditing.value) {
-      await atividadesApi.updateAtividade(props.atividade!.id, data)
+      await atividadesApi.updateAtividade(props.atividade.id, data)
     } else {
       await atividadesApi.createAtividade(data)
     }

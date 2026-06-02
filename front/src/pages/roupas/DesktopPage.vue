@@ -244,13 +244,13 @@
   </div>
 </template>
 
-<script lang="ts" setup>
+<script setup>
 import { ref, computed, watch, onMounted, onUnmounted, defineAsyncComponent } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth.store'
 import { useSnackbarStore } from '@/stores/snackbar.store'
-import { pessoasApi, type Pessoa } from '@/api/pessoas.api'
-import { roupasApi, type Movimentacao } from '@/api/roupas.api'
+import { pessoasApi } from '@/api/pessoas.api'
+import { roupasApi } from '@/api/roupas.api'
 import MovimentacaoFormDialog from '@/components/MovimentacaoFormDialog.vue'
 import PessoaFormDialog from '@/components/PessoaFormDialog.vue'
 const PessoaDetalhePage = defineAsyncComponent(() => import('@/pages/roupas/PessoaDetalhePage.vue'))
@@ -261,8 +261,8 @@ const snackbar = useSnackbarStore()
 const router = useRouter()
 
 const loading = ref(false)
-const movements = ref<Movimentacao[]>([])
-const allPessoas = ref<Pessoa[]>([])
+const movements = ref([])
+const allPessoas = ref([])
 const dateFilter = ref('all')
 
 const movFormOpen = ref(false)
@@ -272,15 +272,15 @@ const pessoasListOpen = ref(false)
 const pessoaDetalheOpen = ref(false)
 const pessoaDetalheId = ref('')
 
-function openPessoaDetalhe(id: string) {
+function openPessoaDetalhe(id) {
   pessoaDetalheId.value = id
   pessoaDetalheOpen.value = true
 }
 
 const loadingPessoas = ref(false)
-const pessoasList = ref<Pessoa[]>([])
+const pessoasList = ref([])
 const pessoaSearch = ref('')
-let searchTimer: ReturnType<typeof setTimeout>
+let searchTimer = null
 
 const filters = [
   { label: 'Tudo', value: 'all', icon: 'mdi-calendar-blank' },
@@ -294,7 +294,7 @@ const customDateOpen = ref(false)
 const customDateStart = ref('')
 const customDateEnd = ref('')
 
-function selectFilter(value: string) {
+function selectFilter(value) {
   if (value === 'custom') {
     customDateOpen.value = true
   } else {
@@ -315,7 +315,7 @@ function cancelCustomFilter() {
   }
 }
 
-function startOf(unit: 'today' | 'week' | 'month') {
+function startOf(unit) {
   const d = new Date()
   if (unit === 'today') return new Date(d.getFullYear(), d.getMonth(), d.getDate())
   if (unit === 'month') return new Date(d.getFullYear(), d.getMonth(), 1)
@@ -324,19 +324,19 @@ function startOf(unit: 'today' | 'week' | 'month') {
   return new Date(d.getFullYear(), d.getMonth(), diff)
 }
 
-function filterUnit(): 'today' | 'week' | 'month' {
+function filterUnit() {
   if (dateFilter.value === 'month') return 'month'
   if (dateFilter.value === 'week') return 'week'
   return 'today'
 }
 
-function parseLocalDate(str: string) {
+function parseLocalDate(str) {
   const [y, m, d] = str.split('T')[0].split('-').map(Number)
   return new Date(y, m - 1, d)
 }
 
 const filteredMovements = computed(() => {
-  let list: Movimentacao[]
+  let list
   if (dateFilter.value === 'all') {
     list = movements.value
   } else if (dateFilter.value === 'custom') {
@@ -380,15 +380,15 @@ const statCards = computed(() => [
   { label: 'Movimentações', value: filteredMovements.value.length, icon: 'mdi-swap-horizontal', color: '#4CAF7D', bg: 'rgba(76,175,125,0.12)' },
 ])
 
-function lastMovByPessoa(pessoaId: string) {
+function lastMovByPessoa(pessoaId) {
   return movements.value.find((m) => m.pessoa_id === pessoaId) ?? null
 }
 
-function formatDate(dateStr: string) {
+function formatDate(dateStr) {
   return parseLocalDate(dateStr).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })
 }
 
-function initials(nome: string) {
+function initials(nome) {
   if (!nome) return ''
   return nome.split(' ').slice(0, 2).map((n) => n[0]).join('').toUpperCase()
 }
@@ -403,8 +403,8 @@ function onPessoaClear() {
   loadPessoas()
 }
 
-function onKeyDown(e: KeyboardEvent) {
-  const tag = (e.target as HTMLElement).tagName.toLowerCase()
+function onKeyDown(e) {
+  const tag = e.target.tagName.toLowerCase()
   if (['input', 'textarea', 'select'].includes(tag)) return
   if (movFormOpen.value || pessoaFormOpen.value || pessoasListOpen.value) return
   if (e.key === 's' || e.key === 'S') movFormOpen.value = true

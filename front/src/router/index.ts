@@ -23,8 +23,8 @@ const router = createRouter({
       redirect: () => {
         const user = JSON.parse(localStorage.getItem('user') || '{}')
         const modulo = user.modulo ?? 'roupas'
-        if (modulo === 'esportes') return '/esportes-chamadas'
-        if (modulo === 'artes') return '/artes-chamadas'
+        const modulosComChamadas = ['esportes', 'artes']
+        if (modulosComChamadas.includes(modulo)) return `/${modulo}-chamadas`
         return `/${modulo}`
       },
     },
@@ -55,43 +55,43 @@ const router = createRouter({
     },
     {
       path: '/esportes',
-      component: () => import('@/pages/esportes/EsportesPage.vue'),
+      component: () => import('@/pages/atividades/AtividadesPage.vue'),
     },
     {
       path: '/esportes-lista',
-      component: () => import('@/pages/esportes/EsportesListPage.vue'),
+      component: () => import('@/pages/atividades/AtividadesListPage.vue'),
     },
     {
       path: '/esportes-alunos',
-      component: () => import('@/pages/esportes/EsportesAlunosPage.vue'),
+      component: () => import('@/pages/atividades/AtividadesAlunosPage.vue'),
     },
     {
       path: '/esportes-alunos-lista',
-      component: () => import('@/pages/esportes/EsportesAlunosListPage.vue'),
+      component: () => import('@/pages/atividades/AtividadesAlunosListPage.vue'),
     },
     {
       path: '/esportes-chamadas',
-      component: () => import('@/pages/esportes/EsportesChamadasPage.vue'),
+      component: () => import('@/pages/atividades/DesktopAtividadesPage.vue'),
     },
     {
       path: '/artes',
-      component: () => import('@/pages/artes/ArtesPage.vue'),
+      component: () => import('@/pages/atividades/AtividadesPage.vue'),
     },
     {
       path: '/artes-lista',
-      component: () => import('@/pages/artes/ArtesListPage.vue'),
+      component: () => import('@/pages/atividades/AtividadesListPage.vue'),
     },
     {
       path: '/artes-alunos',
-      component: () => import('@/pages/artes/ArtesAlunosPage.vue'),
+      component: () => import('@/pages/atividades/AtividadesAlunosPage.vue'),
     },
     {
       path: '/artes-alunos-lista',
-      component: () => import('@/pages/artes/ArtesAlunosListPage.vue'),
+      component: () => import('@/pages/atividades/AtividadesAlunosListPage.vue'),
     },
     {
       path: '/artes-chamadas',
-      component: () => import('@/pages/artes/ArtesChamadasPage.vue'),
+      component: () => import('@/pages/atividades/DesktopAtividadesPage.vue'),
     },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
@@ -107,8 +107,8 @@ router.beforeEach((to) => {
   if (to.path === '/login' && valid) {
     const user = JSON.parse(localStorage.getItem('user') || '{}')
     const modulo = user.modulo ?? 'roupas'
-    if (modulo === 'esportes') return '/esportes-chamadas'
-    if (modulo === 'artes') return '/artes-chamadas'
+    const modulosComChamadas = ['esportes', 'artes']
+    if (modulosComChamadas.includes(modulo)) return `/${modulo}-chamadas`
     return `/${modulo}`
   }
 })

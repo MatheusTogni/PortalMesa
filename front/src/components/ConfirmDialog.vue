@@ -28,19 +28,17 @@
   </v-dialog>
 </template>
 
-<script lang="ts" setup>
+<script setup>
 import { computed, ref } from 'vue'
 
-const props = defineProps<{
-  modelValue: boolean
-  title: string
-  message: string
-  confirmAction: () => Promise<void>
-}>()
+const props = defineProps({
+  modelValue: Boolean,
+  title: String,
+  message: String,
+  confirmAction: Function,
+})
 
-const emit = defineEmits<{
-  (e: 'update:modelValue', v: boolean): void
-}>()
+const emit = defineEmits(['update:modelValue'])
 
 const dialog = computed({
   get: () => props.modelValue,

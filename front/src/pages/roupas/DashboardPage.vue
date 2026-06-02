@@ -146,16 +146,16 @@
   </div>
 </template>
 
-<script lang="ts" setup>
+<script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { pessoasApi, type Pessoa } from '@/api/pessoas.api'
-import { roupasApi, type Movimentacao } from '@/api/roupas.api'
+import { pessoasApi } from '@/api/pessoas.api'
+import { roupasApi } from '@/api/roupas.api'
 
 const router = useRouter()
 const loading = ref(false)
-const movements = ref<Movimentacao[]>([])
-const allPessoas = ref<Pessoa[]>([])
+const movements = ref([])
+const allPessoas = ref([])
 const dateFilter = ref('all')
 const visibleCount = ref(8)
 
@@ -171,7 +171,7 @@ const customDateOpen = ref(false)
 const customDateStart = ref('')
 const customDateEnd = ref('')
 
-function selectFilter(value: string) {
+function selectFilter(value) {
   if (value === 'custom') {
     customDateOpen.value = true
   } else {
@@ -194,7 +194,7 @@ function cancelCustomFilter() {
   }
 }
 
-function startOf(unit: 'today' | 'week' | 'month') {
+function startOf(unit) {
   const d = new Date()
   if (unit === 'today') return new Date(d.getFullYear(), d.getMonth(), d.getDate())
   if (unit === 'month') return new Date(d.getFullYear(), d.getMonth(), 1)
@@ -203,19 +203,19 @@ function startOf(unit: 'today' | 'week' | 'month') {
   return new Date(d.getFullYear(), d.getMonth(), diff)
 }
 
-function filterUnit(): 'today' | 'week' | 'month' {
+function filterUnit() {
   if (dateFilter.value === 'month') return 'month'
   if (dateFilter.value === 'week') return 'week'
   return 'today'
 }
 
-function parseLocalDate(str: string) {
+function parseLocalDate(str) {
   const [y, m, d] = str.split('T')[0].split('-').map(Number)
   return new Date(y, m - 1, d)
 }
 
 const filteredMovements = computed(() => {
-  let list: Movimentacao[]
+  let list
   if (dateFilter.value === 'all') {
     list = movements.value
   } else if (dateFilter.value === 'custom') {
@@ -260,7 +260,7 @@ const statCards = computed(() => [
   { label: 'Peças doadas', value: stats.value.saidas, icon: 'mdi-arrow-up-circle', iconColor: 'warning', iconClass: 'icon-warning' },
 ])
 
-function formatDate(dateStr: string) {
+function formatDate(dateStr) {
   return parseLocalDate(dateStr).toLocaleDateString('pt-BR', {
     day: '2-digit', month: 'short', year: 'numeric',
   })

@@ -13,7 +13,7 @@
             v-model="form.nome"
             label="Nome completo *"
             prepend-inner-icon="mdi-account-outline"
-            :rules="[(v: string) => !!v || 'Nome é obrigatório']"
+            :rules="[v => !!v || 'Nome é obrigatório']"
             variant="outlined"
             rounded="lg"
             density="comfortable"
@@ -134,20 +134,17 @@
   </v-dialog>
 </template>
 
-<script lang="ts" setup>
+<script setup>
 import { ref, computed, watch } from 'vue'
-import { atividadesApi, type Aluno } from '@/api/atividades.api'
+import { atividadesApi } from '@/api/atividades.api'
 
-const props = defineProps<{
-  modelValue: boolean
-  aluno?: Aluno | null
-  modulo?: string
-}>()
+const props = defineProps({
+  modelValue: Boolean,
+  aluno: { type: Object, default: null },
+  modulo: String,
+})
 
-const emit = defineEmits<{
-  (e: 'update:modelValue', v: boolean): void
-  (e: 'saved', aluno?: Aluno): void
-}>()
+const emit = defineEmits(['update:modelValue', 'saved'])
 
 const dialog = computed({
   get: () => props.modelValue,
@@ -231,7 +228,7 @@ async function save() {
     }
 
     if (isEditing.value) {
-      const { data: atualizado } = await atividadesApi.updateAluno(props.aluno!.id, data)
+      const { data: atualizado } = await atividadesApi.updateAluno(props.aluno.id, data)
       emit('saved', atualizado)
     } else {
       const { data: criado } = await atividadesApi.createAluno(data)

@@ -47,7 +47,7 @@
   </div>
 </template>
 
-<script lang="ts" setup>
+<script setup>
 import { ref } from 'vue'
 import { useSnackbarStore } from '@/stores/snackbar.store'
 import MovimentacaoFormDialog from '@/components/MovimentacaoFormDialog.vue'

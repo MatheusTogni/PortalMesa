@@ -21,7 +21,7 @@
             v-model="form.nome"
             label="Nome completo *"
             prepend-inner-icon="mdi-account-outline"
-            :rules="[(v: string) => !!v || 'Nome é obrigatório']"
+            :rules="[v => !!v || 'Nome é obrigatório']"
             class="mb-3"
             autofocus
             @input="duplicateError = ''"
@@ -66,7 +66,7 @@
             inputmode="numeric"
             pattern="[0-9]*"
             min="0"
-            :rules="[(v: number) => v >= 0 || 'Mín. 0']"
+            :rules="[v => v >= 0 || 'Mín. 0']"
           />
         </v-form>
       </v-card-text>
@@ -91,20 +91,17 @@
   </v-dialog>
 </template>
 
-<script lang="ts" setup>
+<script setup>
 import { ref, computed, watch } from 'vue'
-import { pessoasApi, type Pessoa } from '@/api/pessoas.api'
+import { pessoasApi } from '@/api/pessoas.api'
 
-const props = defineProps<{
-  modelValue: boolean
-  pessoa?: Pessoa | null
-  nomeInicial?: string
-}>()
+const props = defineProps({
+  modelValue: Boolean,
+  pessoa: { type: Object, default: null },
+  nomeInicial: String,
+})
 
-const emit = defineEmits<{
-  (e: 'update:modelValue', v: boolean): void
-  (e: 'saved', pessoa?: Pessoa): void
-}>()
+const emit = defineEmits(['update:modelValue', 'saved'])
 
 const dialog = computed({
   get: () => props.modelValue,
@@ -161,7 +158,7 @@ async function save() {
 
   loading.value = true
   try {
-    const excludeId = isEditing.value ? props.pessoa!.id : undefined
+    const excludeId = isEditing.value ? props.pessoa.id : undefined
     const { data: dup } = await pessoasApi.checkDuplicate(
       form.value.nome.trim(),
       form.value.telefone || undefined,
@@ -188,7 +185,7 @@ async function save() {
       qtd_filhos: form.value.qtd_filhos ?? 0,
     }
     if (isEditing.value) {
-      await pessoasApi.update(props.pessoa!.id, data)
+      await pessoasApi.update(props.pessoa.id, data)
       emit('saved')
     } else {
       const { data: criada } = await pessoasApi.create(data)

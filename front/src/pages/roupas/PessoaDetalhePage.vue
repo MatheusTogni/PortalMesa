@@ -152,52 +152,48 @@
   </div>
 </template>
 
-<script lang="ts" setup>
+<script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { pessoasApi, type Pessoa } from '@/api/pessoas.api'
-import { roupasApi, type Movimentacao, type TotalPessoa } from '@/api/roupas.api'
+import { pessoasApi } from '@/api/pessoas.api'
+import { roupasApi } from '@/api/roupas.api'
 import { useSnackbarStore } from '@/stores/snackbar.store'
 import PessoaFormDialog from '@/components/PessoaFormDialog.vue'
 import MovimentacaoFormDialog from '@/components/MovimentacaoFormDialog.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 
-const props = defineProps<{ pessoaId?: string }>()
-const emit = defineEmits<{ deleted: [] }>()
+const props = defineProps({ pessoaId: String })
+const emit = defineEmits(['deleted'])
 
 const route = useRoute()
 const router = useRouter()
 const snackbar = useSnackbarStore()
 
-const pessoaId = computed(() => props.pessoaId || (route.params.id as string))
+const pessoaId = computed(() => props.pessoaId || route.params.id)
 
 const loading = ref(true)
 const error = ref(false)
-const pessoa = ref<Pessoa | null>(null)
-const movimentos = ref<Movimentacao[]>([])
-const totais = ref<TotalPessoa | null>(null)
+const pessoa = ref(null)
+const movimentos = ref([])
+const totais = ref(null)
 
 const pessoaFormOpen = ref(false)
 const movFormOpen = ref(false)
-const movEditando = ref<Movimentacao | null>(null)
+const movEditando = ref(null)
 const confirmDeleteOpen = ref(false)
 const confirmDeleteMovOpen = ref(false)
-const pendingDeleteMovId = ref<string | null>(null)
+const pendingDeleteMovId = ref(null)
 
-function initials(nome: string) {
+function initials(nome) {
   if (!nome) return ''
-  return nome.split(' ').slice(0, 2).map((n) => n[0]).join('').toUpperCase()
+  return nome.split(' ').slice(0, 2).map(n => n[0]).join('').toUpperCase()
 }
 
-function formatDate(dateStr: string) {
-  return new Date(dateStr).toLocaleDateString('pt-BR', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  })
+function formatDate(dateStr) {
+  return new Date(dateStr).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })
 }
 
-function openEditMov(mov: Movimentacao) {
+function openEditMov(mov) {
   movEditando.value = mov
   movFormOpen.value = true
 }
@@ -207,7 +203,7 @@ function openNewMov() {
   movFormOpen.value = true
 }
 
-function openConfirmDeleteMov(id: string) {
+function openConfirmDeleteMov(id) {
   pendingDeleteMovId.value = id
   confirmDeleteMovOpen.value = true
 }

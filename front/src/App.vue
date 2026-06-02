@@ -36,9 +36,7 @@
     <v-main>
       <template v-if="auth.isAuthenticated && lgAndUp && !isDetailPage">
         <DesktopPage v-if="modulo === 'roupas'" />
-        <DesktopEsportesPage v-else-if="modulo === 'esportes'" />
-        <DesktopArtesPage v-else-if="modulo === 'artes'" />
-        <DesktopPage v-else />
+        <DesktopAtividadesPage v-else />
       </template>
       <router-view v-else />
     </v-main>
@@ -112,15 +110,14 @@
   </v-app>
 </template>
 
-<script lang="ts" setup>
+<script setup>
 import { ref, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useDisplay } from 'vuetify'
 import { useAuthStore } from '@/stores/auth.store'
 import { useSnackbarStore } from '@/stores/snackbar.store'
 import DesktopPage from '@/pages/roupas/DesktopPage.vue'
-import DesktopEsportesPage from '@/pages/esportes/DesktopEsportesPage.vue'
-import DesktopArtesPage from '@/pages/artes/DesktopArtesPage.vue'
+import DesktopAtividadesPage from '@/pages/atividades/DesktopAtividadesPage.vue'
 
 const { lgAndUp } = useDisplay()
 

@@ -72,22 +72,19 @@
   </v-dialog>
 </template>
 
-<script lang="ts" setup>
+<script setup>
 import { ref, computed, watch, onMounted } from 'vue'
-import { atividadesApi, type Aluno } from '@/api/atividades.api'
+import { atividadesApi } from '@/api/atividades.api'
 import { useSnackbarStore } from '@/stores/snackbar.store'
 
-const props = defineProps<{
-  modelValue: boolean
-  atividadeId: string
-  atividadeNome: string
-  modulo?: string
-}>()
+const props = defineProps({
+  modelValue: Boolean,
+  atividadeId: String,
+  atividadeNome: String,
+  modulo: String,
+})
 
-const emit = defineEmits<{
-  (e: 'update:modelValue', v: boolean): void
-  (e: 'changed'): void
-}>()
+const emit = defineEmits(['update:modelValue', 'changed'])
 
 const dialog = computed({
   get: () => props.modelValue,
@@ -100,8 +97,8 @@ const snackbar = useSnackbarStore()
 const loadingAlunos = ref(false)
 const loading = ref(false)
 const search = ref('')
-const todosAlunos = ref<Aluno[]>([])
-const vinculadosIds = ref<string[]>([])
+const todosAlunos = ref([])
+const vinculadosIds = ref([])
 
 const alunosFiltrados = computed(() => {
   if (!search.value) return todosAlunos.value
@@ -141,7 +138,7 @@ async function carregarDados() {
   }
 }
 
-async function toggleVinculo(aluno: Aluno) {
+async function toggleVinculo(aluno) {
   if (loading.value) return
   loading.value = true
   try {
@@ -164,7 +161,7 @@ function onClear() {
   search.value = ''
 }
 
-function initials(nome: string) {
+function initials(nome) {
   if (!nome) return ''
   return nome.split(' ').slice(0, 2).map((n) => n[0]).join('').toUpperCase()
 }

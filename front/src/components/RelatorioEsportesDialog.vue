@@ -110,20 +110,18 @@
   </v-dialog>
 </template>
 
-<script lang="ts" setup>
+<script setup>
 import { ref, computed, watch } from 'vue'
-import { atividadesApi, type Atividade, type Aluno, type RelatorioFrequencia } from '@/api/atividades.api'
+import { atividadesApi } from '@/api/atividades.api'
 
-const props = defineProps<{
-  modelValue: boolean
-  moduloInicial?: string
-}>()
+const props = defineProps({
+  modelValue: Boolean,
+  moduloInicial: String,
+})
 
 const moduloCor = computed(() => props.moduloInicial === 'artes' ? '#CE93D8' : '#FF9800')
 
-const emit = defineEmits<{
-  (e: 'update:modelValue', v: boolean): void
-}>()
+const emit = defineEmits(['update:modelValue'])
 
 const dialog = computed({
   get: () => props.modelValue,
@@ -131,9 +129,9 @@ const dialog = computed({
 })
 
 const loading = ref(false)
-const todasAtividades = ref<Atividade[]>([])
-const alunos = ref<Aluno[]>([])
-const relatorio = ref<RelatorioFrequencia[]>([])
+const todasAtividades = ref([])
+const alunos = ref([])
+const relatorio = ref([])
 const filtroModulo = ref('')
 const filtroAtividade = ref('')
 const filtroAluno = ref('')
@@ -193,13 +191,13 @@ const mediaFrequencia = computed(() => {
   return Math.round(avg * 10) / 10
 })
 
-function freqColor(pct: number) {
+function freqColor(pct) {
   if (pct >= 75) return '#4CAF7D'
   if (pct >= 50) return '#FFB300'
   return '#EF5350'
 }
 
-function initials(nome: string) {
+function initials(nome) {
   if (!nome) return ''
   return nome.split(' ').slice(0, 2).map((n) => n[0]).join('').toUpperCase()
 }

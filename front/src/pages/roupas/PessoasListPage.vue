@@ -82,21 +82,21 @@
   </div>
 </template>
 
-<script lang="ts" setup>
+<script setup>
 import { ref, onMounted } from 'vue'
-import { pessoasApi, type Pessoa } from '@/api/pessoas.api'
+import { pessoasApi } from '@/api/pessoas.api'
 import { useSnackbarStore } from '@/stores/snackbar.store'
 import PessoaFormDialog from '@/components/PessoaFormDialog.vue'
 
 const snackbar = useSnackbarStore()
 
 const loading = ref(false)
-const pessoas = ref<Pessoa[]>([])
+const pessoas = ref([])
 const search = ref('')
 const formOpen = ref(false)
-const editingPessoa = ref<Pessoa | null>(null)
+const editingPessoa = ref(null)
 
-let searchTimer: ReturnType<typeof setTimeout>
+let searchTimer = null
 
 function debouncedSearch() {
   clearTimeout(searchTimer)
@@ -108,16 +108,11 @@ function onClear() {
   loadPessoas()
 }
 
-function initials(nome: string) {
-  return nome
-    .split(' ')
-    .slice(0, 2)
-    .map((n) => n[0])
-    .join('')
-    .toUpperCase()
+function initials(nome) {
+  return nome.split(' ').slice(0, 2).map(n => n[0]).join('').toUpperCase()
 }
 
-function openForm(pessoa?: Pessoa) {
+function openForm(pessoa) {
   editingPessoa.value = pessoa ?? null
   formOpen.value = true
 }

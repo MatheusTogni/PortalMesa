@@ -1,0 +1,26 @@
+export const modulosConfig = {
+  esportes: {
+    label: 'Esportes',
+    labelAtividade: 'Esporte',
+    labelAtividades: 'Modalidades',
+    subtitulo: 'Gerencie chamadas, alunos e modalidades',
+    cor: '#FF9800',
+    corRgb: '255,152,0',
+    avatarGradient: 'linear-gradient(135deg, #FF9800, #E65100)',
+    icone: 'mdi-trophy-outline',
+    novaAtividadeLabel: 'Novo Esporte',
+    atividadeSalvaMsg: 'Esporte salvo!',
+  },
+  artes: {
+    label: 'Técnicas de Artes',
+    labelAtividade: 'Arte',
+    labelAtividades: 'Técnicas',
+    subtitulo: 'Gerencie chamadas, alunos e técnicas',
+    cor: '#CE93D8',
+    corRgb: '206,147,216',
+    avatarGradient: 'linear-gradient(135deg, #9C27B0, #4A148C)',
+    icone: 'mdi-palette-outline',
+    novaAtividadeLabel: 'Nova Arte',
+    atividadeSalvaMsg: 'Arte salva!',
+  },
+}

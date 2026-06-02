@@ -25,7 +25,7 @@
             item-value="id"
             label="Atividade *"
             prepend-inner-icon="mdi-trophy-outline"
-            :rules="[(v: string) => !!v || 'Selecione uma atividade']"
+            :rules="[v => !!v || 'Selecione uma atividade']"
             variant="outlined"
             rounded="lg"
             density="comfortable"
@@ -53,7 +53,7 @@
             label="Data da aula *"
             prepend-inner-icon="mdi-calendar"
             type="date"
-            :rules="[(v: string) => !!v || 'Data é obrigatória']"
+            :rules="[v => !!v || 'Data é obrigatória']"
             variant="outlined"
             rounded="lg"
             density="comfortable"
@@ -221,20 +221,17 @@
   </v-dialog>
 </template>
 
-<script lang="ts" setup>
+<script setup>
 import { ref, computed, watch } from 'vue'
-import { atividadesApi, type Atividade, type Aluno } from '@/api/atividades.api'
+import { atividadesApi } from '@/api/atividades.api'
 
-const props = defineProps<{
-  modelValue: boolean
-  atividadeInicial?: Atividade | null
-  modulo?: string
-}>()
+const props = defineProps({
+  modelValue: Boolean,
+  atividadeInicial: { type: Object, default: null },
+  modulo: String,
+})
 
-const emit = defineEmits<{
-  (e: 'update:modelValue', v: boolean): void
-  (e: 'saved'): void
-}>()
+const emit = defineEmits(['update:modelValue', 'saved'])
 
 const dialog = computed({
   get: () => props.modelValue,
@@ -253,9 +250,9 @@ const formRef = ref()
 const loading = ref(false)
 const loadingAlunos = ref(false)
 const step = ref(1)
-const atividades = ref<Atividade[]>([])
-const alunos = ref<Aluno[]>([])
-const presentes = ref<string[]>([])
+const atividades = ref([])
+const alunos = ref([])
+const presentes = ref([])
 
 const form = ref({
   atividade_id: '',
@@ -301,7 +298,7 @@ async function irParaChamada() {
   }
 }
 
-function togglePresenca(alunoId: string) {
+function togglePresenca(alunoId) {
   const idx = presentes.value.indexOf(alunoId)
   if (idx >= 0) presentes.value.splice(idx, 1)
   else presentes.value.push(alunoId)
@@ -315,16 +312,16 @@ function toggleTodos() {
   }
 }
 
-function alunoNome(id: string) {
+function alunoNome(id) {
   return alunos.value.find((a) => a.id === id)?.nome ?? id
 }
 
-function initials(nome: string) {
+function initials(nome) {
   if (!nome) return ''
   return nome.split(' ').slice(0, 2).map((n) => n[0]).join('').toUpperCase()
 }
 
-function formatDate(str: string) {
+function formatDate(str) {
   if (!str) return ''
   const [y, m, d] = str.split('-').map(Number)
   return new Date(y, m - 1, d).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })
