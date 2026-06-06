@@ -10,11 +10,15 @@ import {
   CreateChamadaDto,
 } from './atividades.dto';
 import { RequireModulo } from '../auth/jwt.guard';
+import { PessoasService } from '../pessoas/pessoas.service';
 
 @Controller('atividades')
 @RequireModulo('esportes', 'artes')
 export class AtividadesController {
-  constructor(private readonly svc: AtividadesService) {}
+  constructor(
+    private readonly svc: AtividadesService,
+    private readonly pessoasSvc: PessoasService,
+  ) {}
 
   // ─── Atividades ──────────────────────────────────────────────────────────────
 
@@ -111,6 +115,13 @@ export class AtividadesController {
   @Get('relatorio/aluno/:alunoId')
   frequenciaByAluno(@Param('alunoId') alunoId: string) {
     return this.svc.frequenciaByAluno(alunoId);
+  }
+
+  // ─── Pessoas (busca para responsável de aluno) ────────────────────────────────
+
+  @Get('pessoas/busca')
+  buscarPessoas(@Query('search') search?: string) {
+    return this.pessoasSvc.findAll(search);
   }
 
   // ─── Atividades (rotas com :id devem vir por último) ─────────────────────────

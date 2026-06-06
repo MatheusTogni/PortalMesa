@@ -134,4 +134,7 @@ export const atividadesApi = {
 
   frequenciaByAluno: (alunoId: string) =>
     api.get<FrequenciaItem[]>(`/atividades/relatorio/aluno/${alunoId}`),
+
+  buscarPessoas: (search?: string) =>
+    api.get('/atividades/pessoas/busca', { params: search ? { search } : undefined }),
 }

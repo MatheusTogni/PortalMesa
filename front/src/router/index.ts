@@ -71,7 +71,7 @@ const router = createRouter({
     },
     {
       path: '/esportes-chamadas',
-      component: () => import('@/pages/atividades/DesktopAtividadesPage.vue'),
+      component: () => import('@/pages/atividades/AtividadesChamadasPage.vue'),
     },
     {
       path: '/artes',
@@ -91,7 +91,7 @@ const router = createRouter({
     },
     {
       path: '/artes-chamadas',
-      component: () => import('@/pages/atividades/DesktopAtividadesPage.vue'),
+      component: () => import('@/pages/atividades/AtividadesChamadasPage.vue'),
     },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],

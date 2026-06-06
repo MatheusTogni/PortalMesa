@@ -78,8 +78,12 @@
             class="mb-3"
             autofocus
           />
-          <v-text-field
-            v-model="form.responsavel"
+          <v-autocomplete
+            v-model="pessoaSelecionada"
+            v-model:search="pessoaSearch"
+            :items="pessoaOptions"
+            item-title="nome"
+            item-value="id"
             label="Responsável"
             prepend-inner-icon="mdi-account-supervisor-outline"
             variant="outlined"
@@ -87,7 +91,32 @@
             density="comfortable"
             bg-color="#1E2A3A"
             class="mb-3"
-          />
+            clearable
+            no-filter
+            return-object
+            :loading="loadingPessoas"
+            no-data-text=" "
+            @update:search="onPessoaSearch"
+            @update:model-value="onPessoaSelecionada"
+            @click:clear="onPessoaClear"
+          >
+            <template #no-data>
+              <div class="pa-3 text-center">
+                <p class="text-body-2 text-medium-emphasis mb-2">Nenhuma pessoa encontrada</p>
+                <v-btn
+                  color="success"
+                  variant="tonal"
+                  size="small"
+                  rounded="lg"
+                  prepend-icon="mdi-account-plus"
+                  class="text-none"
+                  @click="abrirCadastrarPessoa"
+                >
+                  Cadastrar nova pessoa
+                </v-btn>
+              </div>
+            </template>
+          </v-autocomplete>
           <v-text-field
             v-model="form.telefone_responsavel"
             label="Telefone do responsável"
@@ -132,11 +161,18 @@
       </v-card-actions>
     </v-card>
   </v-dialog>
+
+  <PessoaFormDialog
+    v-model="showPessoaDialog"
+    :nome-inicial="pessoaSearch"
+    @saved="onPessoaCadastrada"
+  />
 </template>
 
 <script setup>
 import { ref, computed, watch } from 'vue'
 import { atividadesApi } from '@/api/atividades.api'
+import PessoaFormDialog from '@/components/PessoaFormDialog.vue'
 
 const props = defineProps({
   modelValue: Boolean,
@@ -157,6 +193,13 @@ const isEditing = computed(() => !!props.aluno)
 const moduloCor = computed(() => props.modulo === 'artes' ? '#CE93D8' : '#FF9800')
 const bairroSelecionado = ref('')
 const bairroOutro = ref('')
+
+const pessoaSearch = ref('')
+const pessoaSelecionada = ref(null)
+const pessoaOptions = ref([])
+const loadingPessoas = ref(false)
+const showPessoaDialog = ref(false)
+let pessoaSearchTimer = null
 
 const bairros = [
   'Jardim Maria Terezinha',
@@ -184,9 +227,46 @@ const form = ref({
   observacoes: '',
 })
 
+function onPessoaSearch(val) {
+  clearTimeout(pessoaSearchTimer)
+  pessoaSearchTimer = setTimeout(async () => {
+    loadingPessoas.value = true
+    try {
+      const { data } = await atividadesApi.buscarPessoas(val || undefined)
+      pessoaOptions.value = data
+    } finally {
+      loadingPessoas.value = false
+    }
+  }, 350)
+}
+
+function onPessoaSelecionada(pessoa) {
+  if (!pessoa) return
+  form.value.responsavel = pessoa.nome
+  form.value.telefone_responsavel = pessoa.telefone ?? ''
+}
+
+function onPessoaClear() {
+  form.value.responsavel = ''
+  form.value.telefone_responsavel = ''
+  pessoaOptions.value = []
+}
+
+function abrirCadastrarPessoa() {
+  showPessoaDialog.value = true
+}
+
+function onPessoaCadastrada(pessoaCriada) {
+  if (!pessoaCriada) return
+  pessoaOptions.value = [pessoaCriada]
+  pessoaSelecionada.value = pessoaCriada
+  form.value.responsavel = pessoaCriada.nome
+  form.value.telefone_responsavel = pessoaCriada.telefone ?? ''
+}
+
 watch(
   () => props.modelValue,
-  (open) => {
+  async (open) => {
     if (open) {
       const bairroSalvo = props.aluno?.bairro ?? ''
       const isBairroLista = bairros.includes(bairroSalvo)
@@ -201,6 +281,22 @@ watch(
         responsavel: props.aluno?.responsavel ?? '',
         telefone_responsavel: props.aluno?.telefone_responsavel ?? '',
         observacoes: props.aluno?.observacoes ?? '',
+      }
+      pessoaSelecionada.value = props.aluno?.responsavel
+        ? { id: null, nome: props.aluno.responsavel, telefone: props.aluno.telefone_responsavel }
+        : null
+      pessoaSearch.value = ''
+
+      loadingPessoas.value = true
+      try {
+        const { data } = await atividadesApi.buscarPessoas()
+        pessoaOptions.value = data
+        if (pessoaSelecionada.value && !pessoaSelecionada.value.id) {
+          const encontrada = data.find(p => p.nome === pessoaSelecionada.value.nome)
+          if (encontrada) pessoaSelecionada.value = encontrada
+        }
+      } finally {
+        loadingPessoas.value = false
       }
     }
   },

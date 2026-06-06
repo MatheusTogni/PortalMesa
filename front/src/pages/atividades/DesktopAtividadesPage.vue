@@ -43,6 +43,18 @@
             </div>
             <span>Novo Aluno</span>
           </button>
+          <button class="nav-item" @click="alunosListOpen = true">
+            <div class="nav-icon" :style="{ background: `rgba(${cfg.corRgb},0.15)` }">
+              <v-icon size="18" :color="cfg.cor">mdi-account-group</v-icon>
+            </div>
+            <span>Ver Alunos</span>
+          </button>
+          <button class="nav-item" @click="atividadesListOpen = true">
+            <div class="nav-icon" :style="{ background: `rgba(${cfg.corRgb},0.15)` }">
+              <v-icon size="18" :color="cfg.cor">{{ cfg.icone }}</v-icon>
+            </div>
+            <span>Ver {{ cfg.labelAtividades }}</span>
+          </button>
         </nav>
 
         <div class="sidebar-section-label" style="margin-top: 28px">{{ cfg.labelAtividades }}</div>
@@ -154,7 +166,89 @@
     <ChamadaDialog v-model="chamadaOpen" :modulo="modulo" @saved="onChamadaSalva" />
     <RelatorioEsportesDialog v-model="relatorioOpen" :modulo-inicial="modulo" />
     <EsporteFormDialog v-model="novaAtividadeOpen" :modulo="modulo" @saved="onAtividadeSalva" />
+    <EsporteFormDialog v-model="editarAtividadeOpen" :atividade="editarAtividadeSelecionadaRef" :modulo="modulo" @saved="onAtividadeSalva" />
     <AlunoFormDialog v-model="novoAlunoOpen" :modulo="modulo" @saved="onAlunoSalvo" />
+    <AlunoFormDialog v-model="editarAlunoOpen" :aluno="editarAlunoSelecionadoRef" :modulo="modulo" @saved="onAlunoSalvo" />
+
+    <!-- Lista de Alunos -->
+    <v-dialog persistent v-model="alunosListOpen" max-width="580" scrollable>
+      <v-card rounded="xl" :style="{ backgroundColor: '#1E2530', border: `1px solid rgba(${cfg.corRgb},0.3)`, maxHeight: '80vh' }">
+        <v-card-title class="px-6 py-4" style="display: flex; align-items: center; justify-content: space-between">
+          <span class="text-subtitle-1 font-weight-bold">Alunos Cadastrados</span>
+          <v-btn icon="mdi-close" variant="text" size="small" @click="alunosListOpen = false" />
+        </v-card-title>
+        <v-divider style="opacity: 0.1" />
+        <div class="px-6 py-4">
+          <v-text-field v-model="alunoSearch" placeholder="Buscar por nome..." prepend-inner-icon="mdi-magnify" clearable variant="outlined" rounded="xl" density="comfortable" hide-details bg-color="#141E28" @update:model-value="debouncedAlunoSearch" @click:clear="onAlunoClear" />
+        </div>
+        <div v-if="loadingAlunos" style="height: 200px; display: flex; justify-content: center; align-items: center">
+          <v-progress-circular indeterminate :color="cfg.cor" size="40" />
+        </div>
+        <v-card-text v-else class="px-6 pt-0 pb-6" style="overflow-y: auto">
+          <div v-if="alunosList.length === 0" class="text-center py-8">
+            <v-icon size="48" color="grey" class="mb-2">mdi-account-off-outline</v-icon>
+            <p class="text-body-2 text-medium-emphasis">Nenhum aluno encontrado</p>
+          </div>
+          <template v-else>
+            <v-card v-for="aluno in alunosList" :key="aluno.id" rounded="xl" class="mb-3 aluno-list-card" ripple @click="editarAlunoSelecionado(aluno)">
+              <div style="display: flex; align-items: center; gap: 12px; padding: 16px; flex-wrap: nowrap">
+                <v-avatar size="44" rounded="lg" :style="{ flexShrink: 0, background: cfg.avatarGradient }">
+                  <span class="text-white font-weight-bold text-subtitle-2">{{ initials(aluno.nome) }}</span>
+                </v-avatar>
+                <div style="flex: 1; min-width: 0; overflow: hidden">
+                  <div class="font-weight-semibold text-body-2 text-truncate">{{ aluno.nome }}</div>
+                  <div v-if="aluno.telefone" class="text-caption text-medium-emphasis d-flex align-center" style="gap: 4px">
+                    <v-icon size="11">mdi-phone</v-icon> {{ aluno.telefone }}
+                  </div>
+                  <div v-if="aluno.bairro" class="text-caption text-medium-emphasis d-flex align-center" style="gap: 4px">
+                    <v-icon size="11">mdi-map-marker</v-icon> {{ aluno.bairro }}
+                  </div>
+                </div>
+                <v-icon size="20" color="white" style="flex-shrink: 0">mdi-chevron-right</v-icon>
+              </div>
+            </v-card>
+          </template>
+        </v-card-text>
+      </v-card>
+    </v-dialog>
+
+    <!-- Lista de Atividades -->
+    <v-dialog persistent v-model="atividadesListOpen" max-width="580" scrollable>
+      <v-card rounded="xl" :style="{ backgroundColor: '#1E2530', border: `1px solid rgba(${cfg.corRgb},0.3)`, maxHeight: '80vh' }">
+        <v-card-title class="px-6 py-4" style="display: flex; align-items: center; justify-content: space-between">
+          <span class="text-subtitle-1 font-weight-bold">{{ cfg.labelAtividades }}</span>
+          <v-btn icon="mdi-close" variant="text" size="small" @click="atividadesListOpen = false" />
+        </v-card-title>
+        <v-divider style="opacity: 0.1" />
+        <div v-if="loading" style="height: 200px; display: flex; justify-content: center; align-items: center">
+          <v-progress-circular indeterminate :color="cfg.cor" size="40" />
+        </div>
+        <v-card-text v-else class="px-6 pt-4 pb-6" style="overflow-y: auto">
+          <div v-if="atividades.length === 0" class="text-center py-8">
+            <v-icon size="48" color="grey" class="mb-2">{{ cfg.icone }}</v-icon>
+            <p class="text-body-2 text-medium-emphasis">Nenhuma {{ cfg.labelAtividade.toLowerCase() }} cadastrada</p>
+          </div>
+          <template v-else>
+            <v-card v-for="atividade in atividades" :key="atividade.id" rounded="xl" class="mb-3 aluno-list-card" ripple @click="editarAtividadeSelecionada(atividade)">
+              <div style="display: flex; align-items: center; gap: 12px; padding: 16px; flex-wrap: nowrap">
+                <v-avatar size="44" rounded="lg" :style="{ flexShrink: 0, background: cfg.avatarGradient }">
+                  <v-icon :color="cfg.cor" size="22">{{ cfg.icone }}</v-icon>
+                </v-avatar>
+                <div style="flex: 1; min-width: 0; overflow: hidden">
+                  <div class="font-weight-semibold text-body-2 text-truncate">{{ atividade.nome }}</div>
+                  <div v-if="atividade.horario" class="text-caption text-medium-emphasis d-flex align-center" style="gap: 4px">
+                    <v-icon size="11">mdi-clock-outline</v-icon> {{ atividade.horario }}
+                  </div>
+                </div>
+                <v-chip size="x-small" rounded="lg" :color="cfg.cor" variant="tonal" style="flex-shrink: 0">
+                  {{ atividade.total_alunos }} aluno{{ atividade.total_alunos !== 1 ? 's' : '' }}
+                </v-chip>
+              </div>
+            </v-card>
+          </template>
+        </v-card-text>
+      </v-card>
+    </v-dialog>
 
     <!-- Chamada detalhe -->
     <v-dialog persistent v-model="chamadaDetalheOpen" max-width="480" scrollable>
@@ -209,7 +303,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth.store'
 import { useSnackbarStore } from '@/stores/snackbar.store'
@@ -243,6 +337,16 @@ const novaAtividadeOpen = ref(false)
 const novoAlunoOpen = ref(false)
 const chamadaDetalheOpen = ref(false)
 const chamadaDetalhes = ref(null)
+const alunosListOpen = ref(false)
+const atividadesListOpen = ref(false)
+const alunoSearch = ref('')
+const alunosList = ref([])
+const loadingAlunos = ref(false)
+const editarAlunoOpen = ref(false)
+const editarAlunoSelecionadoRef = ref(null)
+const editarAtividadeOpen = ref(false)
+const editarAtividadeSelecionadaRef = ref(null)
+let alunoSearchTimer = null
 
 const chamadasFiltradas = computed(() => {
   if (!filtroAtividade.value) return chamadas.value
@@ -263,6 +367,36 @@ const statCards = computed(() => [
     bg: 'rgba(255,183,77,0.12)',
   },
 ])
+
+async function loadAlunos() {
+  loadingAlunos.value = true
+  try {
+    const { data } = await atividadesApi.listAlunos(alunoSearch.value || undefined)
+    alunosList.value = data
+  } finally {
+    loadingAlunos.value = false
+  }
+}
+
+function debouncedAlunoSearch() {
+  clearTimeout(alunoSearchTimer)
+  alunoSearchTimer = setTimeout(loadAlunos, 400)
+}
+
+function onAlunoClear() {
+  alunoSearch.value = ''
+  loadAlunos()
+}
+
+function editarAlunoSelecionado(aluno) {
+  editarAlunoSelecionadoRef.value = aluno
+  editarAlunoOpen.value = true
+}
+
+function editarAtividadeSelecionada(atividade) {
+  editarAtividadeSelecionadaRef.value = atividade
+  editarAtividadeOpen.value = true
+}
 
 function toggleFiltro(id) {
   filtroAtividade.value = filtroAtividade.value === id ? '' : id
@@ -308,6 +442,13 @@ function initials(nome) {
   if (!nome) return ''
   return nome.split(' ').slice(0, 2).map(n => n[0]).join('').toUpperCase()
 }
+
+watch(alunosListOpen, (open) => {
+  if (open) {
+    alunoSearch.value = ''
+    loadAlunos()
+  }
+})
 
 function onKeyDown(e) {
   const tag = e.target.tagName.toLowerCase()
@@ -738,6 +879,18 @@ function handleLogout() {
 
 .freq-row.presente {
   background: rgba(76,175,125,0.08);
+}
+
+.aluno-list-card {
+  background-color: #1A2535 !important;
+  border: 1px solid rgba(255,255,255,0.07) !important;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.aluno-list-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.3) !important;
 }
 
 @keyframes fadeUp {

@@ -178,7 +178,7 @@ const relatorioOrdenado = computed(() =>
 
 const alunosUnicos = computed(() => new Set(relatorio.value.map((r) => r.aluno_id)).size)
 const totalAulas = computed(() => {
-  const max = new Map<string, number>()
+  const max = new Map()
   for (const r of relatorio.value) {
     const cur = max.get(r.atividade_id) ?? 0
     if (r.total_aulas > cur) max.set(r.atividade_id, r.total_aulas)

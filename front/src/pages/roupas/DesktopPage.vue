@@ -230,7 +230,7 @@
                     {{ lastMovByPessoa(pessoa.id)?.tipo === 'entrada' ? 'Entrada' : 'Doação' }}
                   </v-chip>
                   <span v-if="lastMovByPessoa(pessoa.id)" class="text-caption" style="color: rgba(255,255,255,0.75); font-size: 10px">
-                    {{ formatDate(lastMovByPessoa(pessoa.id)!.data_movimentacao) }}
+                    {{ formatDate(lastMovByPessoa(pessoa.id)?.data_movimentacao) }}
                   </span>
                   <v-icon v-else size="20" color="white">mdi-chevron-right</v-icon>
                 </div>
