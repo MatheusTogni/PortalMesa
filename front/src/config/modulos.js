@@ -1,4 +1,11 @@
 export const modulosConfig = {
+  familias: {
+    label: 'Famílias',
+    cor: '#4DB6AC',
+    corRgb: '77,182,172',
+    avatarGradient: 'linear-gradient(135deg, #4DB6AC, #00695C)',
+    icone: 'mdi-home-heart',
+  },
   esportes: {
     label: 'Esportes',
     labelAtividade: 'Esporte',

@@ -3,7 +3,7 @@
 
     <!-- App Bar (mobile ou detalhe no desktop) -->
     <v-app-bar
-      v-if="auth.isAuthenticated && (!lgAndUp || isDetailPage)"
+      v-if="auth.isAuthenticated && (!lgAndUp || isDetailPage || isFamiliaDetalhePage)"
       :color="moduloBarColor"
       flat
       density="comfortable"
@@ -36,6 +36,7 @@
     <v-main>
       <template v-if="auth.isAuthenticated && lgAndUp && !isDetailPage">
         <DesktopPage v-if="modulo === 'roupas'" />
+        <DesktopFamiliasPage v-else-if="modulo === 'familias'" />
         <DesktopAtividadesPage v-else />
       </template>
       <router-view v-else />
@@ -75,6 +76,16 @@
         <v-btn value="artes" @click="router.push('/artes')">
           <v-icon>mdi-palette-outline</v-icon>
           <span>Técnicas</span>
+        </v-btn>
+      </template>
+      <template v-else-if="modulo === 'familias'">
+        <v-btn value="familias" @click="router.push('/familias')">
+          <v-icon>mdi-home-heart</v-icon>
+          <span>Famílias</span>
+        </v-btn>
+        <v-btn value="familias-lista" @click="router.push('/familias-lista')">
+          <v-icon>mdi-home-group</v-icon>
+          <span>Ver Todas</span>
         </v-btn>
       </template>
       <template v-else>
@@ -118,6 +129,7 @@ import { useAuthStore } from '@/stores/auth.store'
 import { useSnackbarStore } from '@/stores/snackbar.store'
 import DesktopPage from '@/pages/roupas/DesktopPage.vue'
 import DesktopAtividadesPage from '@/pages/atividades/DesktopAtividadesPage.vue'
+import DesktopFamiliasPage from '@/pages/familias/DesktopFamiliasPage.vue'
 
 const { lgAndUp } = useDisplay()
 
@@ -131,24 +143,28 @@ const modulo = computed(() => auth.user?.modulo ?? 'roupas')
 const moduloTitle = computed(() => {
   if (modulo.value === 'esportes') return 'Esportes'
   if (modulo.value === 'artes') return 'Técnicas de Artes'
+  if (modulo.value === 'familias') return 'Famílias'
   return 'Doação de Roupas'
 })
 
 const moduloBarColor = computed(() => {
   if (modulo.value === 'esportes') return '#FF9800'
   if (modulo.value === 'artes') return '#9C27B0'
+  if (modulo.value === 'familias') return '#00897B'
   return 'primary'
 })
 
 const moduloNavColor = computed(() => {
   if (modulo.value === 'esportes') return '#FF9800'
   if (modulo.value === 'artes') return '#CE93D8'
+  if (modulo.value === 'familias') return '#4DB6AC'
   return '#7EB8FF'
 })
 
 const moduloIcon = computed(() => {
   if (modulo.value === 'esportes') return 'mdi-trophy-outline'
   if (modulo.value === 'artes') return 'mdi-palette-outline'
+  if (modulo.value === 'familias') return 'mdi-home-heart'
   return 'mdi-hand-heart'
 })
 
@@ -156,22 +172,30 @@ const isDetailPage = computed(
   () => route.path.startsWith('/pessoas/') && !!route.params.id,
 )
 
+const isFamiliaDetalhePage = computed(
+  () => route.path.startsWith('/familias/') && !!route.params.id,
+)
+
 const isSubPage = computed(
   () => isDetailPage.value
+    || isFamiliaDetalhePage.value
     || route.path === '/pessoas-lista'
     || route.path === '/esportes-lista'
     || route.path === '/esportes-alunos-lista'
     || route.path === '/artes-lista'
-    || route.path === '/artes-alunos-lista',
+    || route.path === '/artes-alunos-lista'
+    || route.path === '/familias-lista',
 )
 
 const subPageTitle = computed(() => {
   if (isDetailPage.value) return 'Detalhes'
+  if (isFamiliaDetalhePage.value) return 'Detalhes da Família'
   if (route.path === '/pessoas-lista') return 'Pessoas'
   if (route.path === '/esportes-lista') return 'Modalidades'
   if (route.path === '/esportes-alunos-lista') return 'Lista de Alunos'
   if (route.path === '/artes-lista') return 'Técnicas'
   if (route.path === '/artes-alunos-lista') return 'Lista de Alunos'
+  if (route.path === '/familias-lista') return 'Famílias'
   return ''
 })
 
@@ -191,7 +215,9 @@ watch(
     else if (path.startsWith('/artes')) activeTab.value = 'artes'
     else if (path.startsWith('/pessoas')) activeTab.value = 'pessoas'
     else if (path === '/relatorios') activeTab.value = 'relatorios'
-    else activeTab.value = modulo.value === 'esportes' ? 'esportes' : modulo.value === 'artes' ? 'artes' : 'roupas'
+    else if (path === '/familias-lista') activeTab.value = 'familias-lista'
+    else if (path.startsWith('/familias')) activeTab.value = 'familias'
+    else activeTab.value = modulo.value === 'esportes' ? 'esportes' : modulo.value === 'artes' ? 'artes' : modulo.value === 'familias' ? 'familias' : 'roupas'
   },
   { immediate: true },
 )

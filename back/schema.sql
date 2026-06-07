@@ -9,6 +9,7 @@ CREATE TABLE pessoas (
   endereco    TEXT,
   bairro      TEXT,
   qtd_filhos  INTEGER NOT NULL DEFAULT 0,
+  familia_id  UUID REFERENCES familias(id) ON DELETE SET NULL,
   created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -48,6 +49,7 @@ CREATE TABLE alunos (
   telefone_responsavel  TEXT,
   observacoes           TEXT,
   ativo                 BOOLEAN NOT NULL DEFAULT true,
+  familia_id            UUID REFERENCES familias(id) ON DELETE SET NULL,
   created_at            TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at            TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -79,6 +81,12 @@ CREATE TABLE chamadas_frequencia (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   UNIQUE (chamada_id, aluno_id)
+);
+
+CREATE TABLE familias (
+  id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  nome       TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE usuarios (
