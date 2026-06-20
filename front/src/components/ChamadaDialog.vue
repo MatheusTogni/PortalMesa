@@ -1,6 +1,6 @@
 ﻿<template>
   <v-dialog persistent v-model="dialog" max-width="480">
-    <v-card rounded="xl" class="chamada-card" style="background-color: #141E2B" :style="{ border: `1.5px solid ${props.modulo === 'artes' ? '#CE93D8' : '#FF9800'}` }">
+    <v-card rounded="xl" class="chamada-card" style="background-color: #141E2B" :style="{ border: `1.5px solid ${props.modulo === 'artes' ? '#9C27B0' : '#FF9800'}` }">
       <v-card-title class="px-6 py-0" style="display: flex; align-items: center; justify-content: space-between">
         <div style="display: flex; align-items: center; gap: 8px">
           <span class="text-subtitle-1 font-weight-bold">{{ tituloStep }}</span>
@@ -18,7 +18,7 @@
       <!-- Step 1: Atividade, data e observação -->
       <v-card-text v-if="step === 1" class="pa-5">
         <v-form ref="formRef">
-          <v-select
+          <v-autocomplete
             v-model="form.atividade_id"
             :items="atividades"
             item-title="nome"
@@ -26,6 +26,7 @@
             label="Atividade *"
             prepend-inner-icon="mdi-trophy-outline"
             :rules="[v => !!v || 'Selecione uma atividade']"
+            :disabled="isEditing"
             variant="outlined"
             rounded="lg"
             density="comfortable"
@@ -35,7 +36,7 @@
             <template #item="{ item, props: iProps }">
               <v-list-item v-bind="iProps">
                 <template #prepend>
-                  <v-icon size="18" :color="item.modulo === 'esportes' ? '#FF9800' : '#CE93D8'" class="mr-2">
+                  <v-icon size="18" :color="item.modulo === 'esportes' ? '#FF9800' : '#9C27B0'" class="mr-2">
                     {{ item.modulo === 'esportes' ? 'mdi-trophy-outline' : 'mdi-palette-outline' }}
                   </v-icon>
                 </template>
@@ -46,7 +47,7 @@
                 </template>
               </v-list-item>
             </template>
-          </v-select>
+          </v-autocomplete>
 
           <v-text-field
             v-model="form.data_aula"
@@ -228,8 +229,11 @@ import { atividadesApi } from '@/api/atividades.api'
 const props = defineProps({
   modelValue: Boolean,
   atividadeInicial: { type: Object, default: null },
+  chamada: { type: Object, default: null },
   modulo: String,
 })
+
+const isEditing = computed(() => !!props.chamada)
 
 const emit = defineEmits(['update:modelValue', 'saved'])
 
@@ -238,12 +242,12 @@ const dialog = computed({
   set: (v) => emit('update:modelValue', v),
 })
 
-const moduloCor = computed(() => props.modulo === 'artes' ? '#CE93D8' : '#FF9800')
+const moduloCor = computed(() => props.modulo === 'artes' ? '#9C27B0' : '#FF9800')
 
 const tituloStep = computed(() => {
-  if (step.value === 1) return 'Nova Chamada'
+  if (step.value === 1) return isEditing.value ? 'Editar Chamada' : 'Nova Chamada'
   if (step.value === 2) return 'Chamada'
-  return 'Confirmar Chamada'
+  return isEditing.value ? 'Salvar Chamada' : 'Confirmar Chamada'
 })
 
 const formRef = ref()
@@ -269,17 +273,32 @@ const todosPresentes = computed(() => alunos.value.length > 0 && presentes.value
 watch(
   () => props.modelValue,
   async (open) => {
-    if (open) {
-      step.value = 1
-      presentes.value = []
-      alunos.value = []
+    if (!open) return
+
+    step.value = 1
+    presentes.value = []
+    alunos.value = []
+
+    const { data } = await atividadesApi.listAtividades(props.modulo)
+    atividades.value = data.filter((e) => e.ativo)
+
+    if (isEditing.value) {
+      form.value = {
+        atividade_id: props.chamada.atividade_id,
+        data_aula: props.chamada.data_aula.split('T')[0],
+        observacoes: props.chamada.observacoes ?? '',
+      }
+      const detalhe = await atividadesApi.getChamada(props.chamada.id)
+      const alunosRes = await atividadesApi.alunosByAtividade(props.chamada.atividade_id)
+      alunos.value = alunosRes.data
+      presentes.value = detalhe.data.frequencias.filter((f) => f.presente).map((f) => f.aluno_id)
+      step.value = 2
+    } else {
       form.value = {
         atividade_id: props.atividadeInicial?.id ?? '',
         data_aula: new Date().toISOString().split('T')[0],
         observacoes: '',
       }
-      const { data } = await atividadesApi.listAtividades(props.modulo)
-      atividades.value = data.filter((e) => e.ativo)
     }
   },
 )
@@ -291,7 +310,8 @@ async function irParaChamada() {
   try {
     const { data } = await atividadesApi.alunosByAtividade(form.value.atividade_id)
     alunos.value = data
-    presentes.value = []
+    if (!isEditing.value) presentes.value = []
+    else presentes.value = presentes.value.filter((id) => data.some((a) => a.id === id))
     step.value = 2
   } finally {
     loadingAlunos.value = false
@@ -330,12 +350,20 @@ function formatDate(str) {
 async function save() {
   loading.value = true
   try {
-    await atividadesApi.createChamada({
-      atividade_id: form.value.atividade_id,
-      data_aula: form.value.data_aula,
-      observacoes: form.value.observacoes || undefined,
-      alunos_presentes: presentes.value,
-    })
+    if (isEditing.value) {
+      await atividadesApi.updateChamada(props.chamada.id, {
+        data_aula: form.value.data_aula,
+        observacoes: form.value.observacoes || undefined,
+        alunos_presentes: presentes.value,
+      })
+    } else {
+      await atividadesApi.createChamada({
+        atividade_id: form.value.atividade_id,
+        data_aula: form.value.data_aula,
+        observacoes: form.value.observacoes || undefined,
+        alunos_presentes: presentes.value,
+      })
+    }
     emit('saved')
     dialog.value = false
   } finally {

@@ -62,7 +62,7 @@
 
       <div class="sidebar-bottom">
         <button class="nav-item logout" @click="handleLogout">
-          <v-icon size="18" color="rgba(255,255,255,0.5)">mdi-logout</v-icon>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="logout-svg" aria-hidden="true"><path d="M17 7L15.59 8.41L18.17 11H8V13H18.17L15.59 15.58L17 17L22 12M4 5H12V3H4C2.9 3 2 3.9 2 5V19C2 20.1 2.9 21 4 21H12V19H4V5Z" /></svg>
           <span>Sair</span>
         </button>
       </div>
@@ -206,7 +206,11 @@
           <v-progress-circular indeterminate color="primary" size="40" />
         </div>
         <v-card-text v-else class="px-6 pt-0 pb-6" style="overflow-y: auto">
-          <div v-if="pessoasList.length === 0" class="text-center py-8">
+          <div v-if="!buscouPessoas" class="text-center py-8">
+            <v-icon size="48" color="grey" class="mb-2">mdi-magnify</v-icon>
+            <p class="text-body-2 text-medium-emphasis">Digite um nome para pesquisar</p>
+          </div>
+          <div v-else-if="pessoasList.length === 0" class="text-center py-8">
             <v-icon size="48" color="grey" class="mb-2">mdi-account-off-outline</v-icon>
             <p class="text-body-2 text-medium-emphasis">Nenhuma pessoa encontrada</p>
           </div>
@@ -280,6 +284,7 @@ function openPessoaDetalhe(id) {
 const loadingPessoas = ref(false)
 const pessoasList = ref([])
 const pessoaSearch = ref('')
+const buscouPessoas = ref(false)
 let searchTimer = null
 
 const filters = [
@@ -395,12 +400,19 @@ function initials(nome) {
 
 function debouncedPessoaSearch() {
   clearTimeout(searchTimer)
+  const termo = (pessoaSearch.value ?? '').trim()
+  if (!termo) {
+    buscouPessoas.value = false
+    pessoasList.value = []
+    return
+  }
   searchTimer = setTimeout(loadPessoas, 400)
 }
 
 function onPessoaClear() {
   pessoaSearch.value = ''
-  loadPessoas()
+  buscouPessoas.value = false
+  pessoasList.value = []
 }
 
 function onKeyDown(e) {
@@ -431,9 +443,12 @@ async function loadData() {
 }
 
 async function loadPessoas() {
+  const termo = (pessoaSearch.value ?? '').trim()
+  if (!termo) return
   loadingPessoas.value = true
+  buscouPessoas.value = true
   try {
-    const { data } = await pessoasApi.list(pessoaSearch.value || undefined)
+    const { data } = await pessoasApi.list(termo)
     pessoasList.value = data
   } finally {
     loadingPessoas.value = false
@@ -443,7 +458,8 @@ async function loadPessoas() {
 watch(pessoasListOpen, (open) => {
   if (open) {
     pessoaSearch.value = ''
-    loadPessoas()
+    buscouPessoas.value = false
+    pessoasList.value = []
   }
 })
 
@@ -584,10 +600,12 @@ function handleLogout() {
   background: rgba(255,152,0,0.18);
 }
 
+.nav-item.logout { color: rgba(255,255,255,0.5); }
 .nav-item.logout:hover {
   background: rgba(255,82,82,0.08);
   color: #ff5252;
 }
+.logout-svg { width: 18px; height: 18px; fill: currentColor; flex-shrink: 0; }
 
 .nav-icon {
   width: 30px;

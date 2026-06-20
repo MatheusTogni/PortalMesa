@@ -143,3 +143,18 @@ export class CreateChamadaDto {
   @IsUUID(undefined, { each: true })
   alunos_presentes: string[];
 }
+
+export class UpdateChamadaDto {
+  @IsOptional()
+  @IsDateString()
+  data_aula?: string;
+
+  @IsOptional()
+  @IsString()
+  observacoes?: string;
+
+  @IsOptional()
+  @IsArray()
+  @IsUUID(undefined, { each: true })
+  alunos_presentes?: string[];
+}

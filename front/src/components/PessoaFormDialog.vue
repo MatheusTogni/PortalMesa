@@ -42,7 +42,7 @@
             prepend-inner-icon="mdi-home-outline"
             class="mb-3"
           />
-          <v-select
+          <v-autocomplete
             v-model="bairroSelecionado"
             :items="bairros"
             label="Bairro"

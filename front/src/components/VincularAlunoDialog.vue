@@ -1,6 +1,6 @@
 ﻿<template>
   <v-dialog persistent v-model="dialog" max-width="440">
-    <v-card rounded="xl" class="vincular-card" style="background-color: #141E2B" :style="{ border: `1.5px solid ${props.modulo === 'artes' ? '#CE93D8' : '#FF9800'}` }">
+    <v-card rounded="xl" class="vincular-card" style="background-color: #141E2B" :style="{ border: `1.5px solid ${props.modulo === 'artes' ? '#9C27B0' : '#FF9800'}` }">
       <v-card-title class="px-6 py-0" style="display: flex; align-items: center; justify-content: space-between">
         <span class="text-subtitle-1 font-weight-bold">Vincular Aluno</span>
         <v-btn icon="mdi-close" variant="text" size="large" :disabled="loading" @click="dialog = false" style="margin-right: -8px" />
@@ -91,7 +91,7 @@ const dialog = computed({
   set: (v) => emit('update:modelValue', v),
 })
 
-const moduloCor = computed(() => props.modulo === 'artes' ? '#CE93D8' : '#FF9800')
+const moduloCor = computed(() => props.modulo === 'artes' ? '#9C27B0' : '#FF9800')
 
 const snackbar = useSnackbarStore()
 const loadingAlunos = ref(false)

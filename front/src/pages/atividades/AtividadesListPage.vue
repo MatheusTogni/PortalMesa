@@ -38,7 +38,7 @@
         :key="atividade.id"
         rounded="xl"
         class="atividade-card mb-3"
-        :style="{ border: `2px solid ${cfg.cor}` }"
+        :style="{ border: `1.5px solid ${cfg.cor}` }"
         @click="openDetalhe(atividade)"
         ripple
       >

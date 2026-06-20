@@ -122,6 +122,9 @@ export const atividadesApi = {
   createChamada: (data: { atividade_id: string; data_aula?: string; observacoes?: string; alunos_presentes: string[] }) =>
     api.post<ChamadaDetalhes>('/atividades/chamadas', data),
 
+  updateChamada: (id: string, data: { data_aula?: string; observacoes?: string; alunos_presentes?: string[] }) =>
+    api.patch<ChamadaDetalhes>(`/atividades/chamadas/${id}`, data),
+
   // Relatórios
   relatorioFrequencia: (atividadeId?: string, alunoId?: string, modulo?: string) =>
     api.get<RelatorioFrequencia[]>('/atividades/relatorio/frequencia', {

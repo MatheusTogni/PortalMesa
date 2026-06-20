@@ -50,7 +50,7 @@
 
       <div class="sidebar-bottom">
         <button class="nav-item logout" @click="handleLogout">
-          <v-icon size="18" color="rgba(255,255,255,0.5)">mdi-logout</v-icon>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="logout-svg" aria-hidden="true"><path d="M17 7L15.59 8.41L18.17 11H8V13H18.17L15.59 15.58L17 17L22 12M4 5H12V3H4C2.9 3 2 3.9 2 5V19C2 20.1 2.9 21 4 21H12V19H4V5Z" /></svg>
           <span>Sair</span>
         </button>
       </div>
@@ -186,7 +186,7 @@
             <v-chip
               size="x-small"
               rounded="lg"
-              :color="m.tipo === 'pessoa' ? '#7EB8FF' : '#CE93D8'"
+              :color="m.tipo === 'pessoa' ? '#7EB8FF' : '#9C27B0'"
               variant="tonal"
               class="membro-chip"
             >
@@ -226,7 +226,7 @@
           />
         </v-card-text>
         <v-card-actions class="px-6 pb-5" style="gap: 8px">
-          <v-btn variant="text" class="text-none" @click="familiaFormOpen = false">Cancelar</v-btn>
+          <v-btn color="error" variant="flat" rounded="lg" class="text-none" @click="familiaFormOpen = false">Cancelar</v-btn>
           <v-spacer />
           <v-btn color="#4DB6AC" variant="flat" rounded="lg" class="text-none" :loading="saving" :disabled="!familiaFormNome.trim()" @click="salvarFamilia">
             Salvar
@@ -274,7 +274,7 @@
                 <div class="font-weight-semibold text-body-2 text-truncate">{{ r.nome }}</div>
                 <div v-if="r.telefone" class="text-caption text-medium-emphasis">{{ r.telefone }}</div>
               </div>
-              <v-chip size="x-small" rounded="lg" :color="r.tipo === 'pessoa' ? '#7EB8FF' : '#CE93D8'" variant="tonal">
+              <v-chip size="x-small" rounded="lg" :color="r.tipo === 'pessoa' ? '#7EB8FF' : '#9C27B0'" variant="tonal">
                 {{ r.tipo === 'pessoa' ? 'Pessoa' : 'Aluno' }}
               </v-chip>
               <span v-if="r.familia_id" class="text-caption" style="color: rgba(255,255,255,0.3); font-size: 10px; white-space: nowrap">já vinculado</span>
@@ -297,7 +297,7 @@
           Os membros <strong>não</strong> serão apagados, apenas desvinculados.
         </v-card-text>
         <v-card-actions class="px-6 pb-5" style="gap: 8px">
-          <v-btn variant="text" class="text-none" @click="confirmDeleteOpen = false">Cancelar</v-btn>
+          <v-btn color="#5A6573" variant="flat" rounded="lg" class="text-none" @click="confirmDeleteOpen = false">Cancelar</v-btn>
           <v-spacer />
           <v-btn color="error" variant="flat" rounded="lg" class="text-none" :loading="deleting" @click="deletarFamilia">Apagar</v-btn>
         </v-card-actions>
@@ -499,7 +499,9 @@ onMounted(loadFamilias)
 .nav-item:hover { background: rgba(255,255,255,0.06); color: white; }
 .nav-item.accent { background: rgba(77,182,172,0.1); color: #4DB6AC; font-weight: 600; }
 .nav-item.accent:hover { background: rgba(77,182,172,0.18); }
+.nav-item.logout { color: rgba(255,255,255,0.5); }
 .nav-item.logout:hover { background: rgba(255,82,82,0.08); color: #ff5252; }
+.logout-svg { width: 18px; height: 18px; fill: currentColor; flex-shrink: 0; }
 
 .nav-icon { width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 

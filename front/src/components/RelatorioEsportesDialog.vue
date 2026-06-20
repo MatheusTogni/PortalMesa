@@ -1,6 +1,6 @@
 ﻿<template>
   <v-dialog persistent v-model="dialog" max-width="560" scrollable>
-    <v-card rounded="xl" class="relatorio-card" style="background-color: #141E2B; max-height: 85vh" :style="{ border: `1.5px solid ${props.moduloInicial === 'artes' ? '#CE93D8' : '#FF9800'}` }">
+    <v-card rounded="xl" class="relatorio-card" style="background-color: #141E2B; max-height: 85vh" :style="{ border: `1.5px solid ${props.moduloInicial === 'artes' ? '#9C27B0' : '#FF9800'}` }">
       <v-card-title class="px-6 py-0" style="display: flex; align-items: center; justify-content: space-between">
         <span class="text-subtitle-1 font-weight-bold">Relatório de Frequência</span>
         <v-btn icon="mdi-close" variant="text" size="large" @click="dialog = false" style="margin-right: -8px" />
@@ -9,7 +9,7 @@
 
       <v-card-text class="pa-5" style="overflow-y: auto">
         <!-- Filtros -->
-        <v-select
+        <v-autocomplete
           v-model="filtroAtividade"
           :items="[{ id: '', nome: 'Todas as atividades' }, ...atividadesFiltradas]"
           item-title="nome"
@@ -24,7 +24,7 @@
           class="mb-3"
           @update:model-value="carregarRelatorio"
         />
-        <v-select
+        <v-autocomplete
           v-model="filtroAluno"
           :items="[{ id: '', nome: 'Todos os alunos' }, ...alunos]"
           item-title="nome"
@@ -82,7 +82,7 @@
                 <div style="flex: 1; min-width: 0">
                   <div class="text-body-2 font-weight-bold text-truncate">{{ row.aluno_nome }}</div>
                   <div style="display: flex; align-items: center; gap: 4px">
-                    <v-icon size="11" :color="row.modulo === 'esportes' ? '#FF9800' : '#CE93D8'">
+                    <v-icon size="11" :color="row.modulo === 'esportes' ? '#FF9800' : '#9C27B0'">
                       {{ row.modulo === 'esportes' ? 'mdi-trophy-outline' : 'mdi-palette-outline' }}
                     </v-icon>
                     <span class="text-caption text-medium-emphasis">{{ row.atividade_nome }}</span>
@@ -119,7 +119,7 @@ const props = defineProps({
   moduloInicial: String,
 })
 
-const moduloCor = computed(() => props.moduloInicial === 'artes' ? '#CE93D8' : '#FF9800')
+const moduloCor = computed(() => props.moduloInicial === 'artes' ? '#9C27B0' : '#FF9800')
 
 const emit = defineEmits(['update:modelValue'])
 

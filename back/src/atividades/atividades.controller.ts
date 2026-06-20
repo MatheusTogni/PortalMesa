@@ -7,7 +7,7 @@ import {
   CreateAtividadeDto, UpdateAtividadeDto,
   CreateAlunoDto, UpdateAlunoDto,
   VincularAlunoAtividadeDto,
-  CreateChamadaDto,
+  CreateChamadaDto, UpdateChamadaDto,
 } from './atividades.dto';
 import { RequireModulo } from '../auth/jwt.guard';
 import { PessoasService } from '../pessoas/pessoas.service';
@@ -99,6 +99,11 @@ export class AtividadesController {
   @Post('chamadas')
   createChamada(@Body() dto: CreateChamadaDto) {
     return this.svc.createChamada(dto);
+  }
+
+  @Patch('chamadas/:id')
+  updateChamada(@Param('id') id: string, @Body() dto: UpdateChamadaDto) {
+    return this.svc.updateChamada(id, dto);
   }
 
   // ─── Relatórios ───────────────────────────────────────────────────────────────

@@ -37,7 +37,7 @@
         :key="aluno.id"
         rounded="xl"
         class="aluno-card mb-3"
-        :style="{ border: `2px solid ${cfg.cor}` }"
+        :style="{ border: `1.5px solid ${cfg.cor}` }"
         @click="openDetalhe(aluno)"
         ripple
       >
@@ -96,7 +96,7 @@
             </div>
             <div v-else-if="atividadesDoAluno.length === 0" class="text-caption" style="color: rgba(255,255,255,0.5)">Nenhuma oficina vinculada</div>
             <div v-else style="display: flex; flex-wrap: wrap; gap: 6px">
-              <v-chip v-for="e in atividadesDoAluno" :key="e.id" size="small" :color="e.modulo === 'esportes' ? '#FF9800' : '#CE93D8'" variant="tonal" rounded="lg" :prepend-icon="e.modulo === 'esportes' ? 'mdi-trophy-outline' : 'mdi-palette-outline'">{{ e.nome }}</v-chip>
+              <v-chip v-for="e in atividadesDoAluno" :key="e.id" size="small" :color="e.modulo === 'esportes' ? '#FF9800' : '#9C27B0'" variant="tonal" rounded="lg" :prepend-icon="e.modulo === 'esportes' ? 'mdi-trophy-outline' : 'mdi-palette-outline'">{{ e.nome }}</v-chip>
             </div>
           </div>
         </v-card-text>

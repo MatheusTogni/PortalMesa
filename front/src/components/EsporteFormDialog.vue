@@ -1,6 +1,6 @@
 ﻿<template>
   <v-dialog persistent v-model="dialog" max-width="440">
-    <v-card rounded="xl" style="background-color: #141E2B" :style="{ border: `1.5px solid ${props.modulo === 'esportes' ? '#FF9800' : '#CE93D8'}` }">
+    <v-card rounded="xl" style="background-color: #141E2B" :style="{ border: `1.5px solid ${props.modulo === 'esportes' ? '#FF9800' : '#9C27B0'}` }">
       <v-card-title class="px-6 py-0" style="display: flex; align-items: center; justify-content: space-between">
         <span class="text-subtitle-1 font-weight-bold">{{ isEditing ? 'Editar ' + moduloLabel : (props.modulo === 'esportes' ? 'Novo ' : 'Nova ') + moduloLabel }}</span>
         <v-btn icon="mdi-close" variant="text" size="large" :disabled="loading" @click="dialog = false" style="margin-right: -8px" />
@@ -97,7 +97,7 @@ const isEditing = computed(() => !!props.atividade)
 
 const moduloLabel = computed(() => props.modulo === 'esportes' ? 'Esporte' : 'Arte')
 const moduloIcon = computed(() => props.modulo === 'esportes' ? 'mdi-trophy-outline' : 'mdi-palette-outline')
-const moduloCor = computed(() => props.modulo === 'esportes' ? '#FF9800' : '#CE93D8')
+const moduloCor = computed(() => props.modulo === 'esportes' ? '#FF9800' : '#9C27B0')
 
 const form = ref({ nome: '', descricao: '', local: '', horario: '' })
 
@@ -123,7 +123,6 @@ async function save() {
   try {
     const data = {
       nome: form.value.nome.trim(),
-      modulo: props.modulo,
       descricao: form.value.descricao || undefined,
       local: form.value.local || undefined,
       horario: form.value.horario || undefined,
@@ -131,7 +130,7 @@ async function save() {
     if (isEditing.value) {
       await atividadesApi.updateAtividade(props.atividade.id, data)
     } else {
-      await atividadesApi.createAtividade(data)
+      await atividadesApi.createAtividade({ ...data, modulo: props.modulo })
     }
     emit('saved')
     dialog.value = false

@@ -34,7 +34,7 @@
 
     <!-- Dialog Filtro Personalizado -->
     <v-dialog v-model="customDateOpen" max-width="340" persistent>
-      <v-card rounded="xl" style="background-color: #141E2B; border: 2px solid #3E7DCA">
+      <v-card rounded="xl" style="background-color: #141E2B; border: 1.5px solid #3E7DCA">
         <v-card-title class="px-6 py-0" style="display: flex; align-items: center; justify-content: space-between">
           <span class="text-subtitle-1 font-weight-bold">Período personalizado</span>
           <v-btn icon="mdi-close" variant="text" size="large" @click="cancelCustomFilter" style="margin-right: -8px" />
@@ -284,7 +284,7 @@ onMounted(async () => {
 <style scoped>
 .stat-card {
   background-color: #1E2A3A !important;
-  border: 2px solid #3E7DCA !important;
+  border: 1.5px solid #3E7DCA !important;
   transition: transform 0.18s ease, box-shadow 0.18s ease;
   animation: fadeSlideUp 0.35s ease both;
 }

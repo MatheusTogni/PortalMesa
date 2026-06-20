@@ -21,8 +21,15 @@
       <v-progress-circular indeterminate color="primary" size="48" />
     </div>
 
+    <!-- Estado inicial (sem busca) -->
+    <v-card v-else-if="!buscou" rounded="xl" class="pa-10 text-center" style="background-color: #1E2A3A; border: 1.5px solid #3E7DCA">
+      <v-icon size="64" color="grey-lighten-1" class="mb-3">mdi-magnify</v-icon>
+      <p class="text-h6 font-weight-medium mb-1">Buscar pessoas</p>
+      <p class="text-body-2 text-medium-emphasis">Digite um nome para pesquisar</p>
+    </v-card>
+
     <!-- Vazio -->
-    <v-card v-else-if="pessoas.length === 0" rounded="xl" class="pa-10 text-center" style="background-color: #1E2A3A; border: 2px solid #3E7DCA">
+    <v-card v-else-if="pessoas.length === 0" rounded="xl" class="pa-10 text-center" style="background-color: #1E2A3A; border: 1.5px solid #3E7DCA">
       <v-icon size="64" color="grey-lighten-1" class="mb-3">mdi-account-off-outline</v-icon>
       <p class="text-h6 font-weight-medium mb-1">Nenhuma pessoa encontrada</p>
     </v-card>
@@ -83,7 +90,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref } from 'vue'
 import { pessoasApi } from '@/api/pessoas.api'
 import { useSnackbarStore } from '@/stores/snackbar.store'
 import PessoaFormDialog from '@/components/PessoaFormDialog.vue'
@@ -93,6 +100,7 @@ const snackbar = useSnackbarStore()
 const loading = ref(false)
 const pessoas = ref([])
 const search = ref('')
+const buscou = ref(false)
 const formOpen = ref(false)
 const editingPessoa = ref(null)
 
@@ -100,12 +108,19 @@ let searchTimer = null
 
 function debouncedSearch() {
   clearTimeout(searchTimer)
+  const termo = (search.value ?? '').trim()
+  if (!termo) {
+    buscou.value = false
+    pessoas.value = []
+    return
+  }
   searchTimer = setTimeout(loadPessoas, 400)
 }
 
 function onClear() {
   search.value = ''
-  loadPessoas()
+  buscou.value = false
+  pessoas.value = []
 }
 
 function initials(nome) {
@@ -118,9 +133,12 @@ function openForm(pessoa) {
 }
 
 async function loadPessoas() {
+  const termo = (search.value ?? '').trim()
+  if (!termo) return
   loading.value = true
+  buscou.value = true
   try {
-    const { data } = await pessoasApi.list(search.value || undefined)
+    const { data } = await pessoasApi.list(termo)
     pessoas.value = data
   } finally {
     loading.value = false
@@ -129,16 +147,14 @@ async function loadPessoas() {
 
 function onSaved() {
   snackbar.notify('Pessoa salva com sucesso!')
-  loadPessoas()
+  if (buscou.value) loadPessoas()
 }
-
-onMounted(loadPessoas)
 </script>
 
 <style scoped>
 .pessoa-card {
   background-color: #1E2A3A !important;
-  border: 2px solid #3E7DCA !important;
+  border: 1.5px solid #3E7DCA !important;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 

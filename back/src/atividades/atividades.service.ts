@@ -4,7 +4,7 @@ import {
   CreateAtividadeDto, UpdateAtividadeDto,
   CreateAlunoDto, UpdateAlunoDto,
   VincularAlunoAtividadeDto,
-  CreateChamadaDto,
+  CreateChamadaDto, UpdateChamadaDto,
 } from './atividades.dto';
 
 @Injectable()
@@ -285,6 +285,54 @@ export class AtividadesService {
     }
 
     return this.findChamadaDetalhes(chamada!['id']);
+  }
+
+  async updateChamada(id: string, dto: UpdateChamadaDto) {
+    const sets: string[] = [];
+    const values: unknown[] = [];
+    let i = 1;
+
+    if (dto.data_aula !== undefined) { sets.push(`data_aula = $${i++}`); values.push(dto.data_aula); }
+    if (dto.observacoes !== undefined) { sets.push(`observacoes = $${i++}`); values.push(dto.observacoes ?? null); }
+
+    if (sets.length > 0) {
+      sets.push(`updated_at = now()`);
+      values.push(id);
+      await this.db.query(
+        `UPDATE chamadas SET ${sets.join(', ')} WHERE id = $${i}`,
+        values,
+      );
+    }
+
+    if (dto.alunos_presentes !== undefined) {
+      const chamada = await this.db.queryOne<{ atividade_id: string }>(
+        `SELECT atividade_id FROM chamadas WHERE id = $1`,
+        [id],
+      );
+
+      await this.db.query(`DELETE FROM chamadas_frequencia WHERE chamada_id = $1`, [id]);
+
+      const alunosVinculados = await this.findAlunosByAtividade(chamada!['atividade_id']);
+
+      if (alunosVinculados.length > 0) {
+        const freqValues: unknown[] = [];
+        const placeholders: string[] = [];
+        let j = 1;
+
+        for (const aluno of alunosVinculados as Array<{ id: string }>) {
+          const presente = dto.alunos_presentes.includes(aluno.id);
+          placeholders.push(`($${j++}, $${j++}, $${j++})`);
+          freqValues.push(id, aluno.id, presente);
+        }
+
+        await this.db.query(
+          `INSERT INTO chamadas_frequencia (chamada_id, aluno_id, presente) VALUES ${placeholders.join(', ')}`,
+          freqValues,
+        );
+      }
+    }
+
+    return this.findChamadaDetalhes(id);
   }
 
   // ─── Relatório de Frequência ─────────────────────────────────────────────────

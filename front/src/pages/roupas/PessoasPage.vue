@@ -67,7 +67,7 @@ function onPessoaSalva() {
 <style scoped>
 .action-card {
   cursor: pointer;
-  border: 3px solid #3E7DCA;
+  border: 1.5px solid #3E7DCA;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 

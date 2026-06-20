@@ -156,7 +156,7 @@ const moduloBarColor = computed(() => {
 
 const moduloNavColor = computed(() => {
   if (modulo.value === 'esportes') return '#FF9800'
-  if (modulo.value === 'artes') return '#CE93D8'
+  if (modulo.value === 'artes') return '#9C27B0'
   if (modulo.value === 'familias') return '#4DB6AC'
   return '#7EB8FF'
 })

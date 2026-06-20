@@ -81,7 +81,7 @@
 
       <div class="sidebar-bottom">
         <button class="nav-item logout" @click="handleLogout">
-          <v-icon size="18" color="rgba(255,255,255,0.5)">mdi-logout</v-icon>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="logout-svg" aria-hidden="true"><path d="M17 7L15.59 8.41L18.17 11H8V13H18.17L15.59 15.58L17 17L22 12M4 5H12V3H4C2.9 3 2 3.9 2 5V19C2 20.1 2.9 21 4 21H12V19H4V5Z" /></svg>
           <span>Sair</span>
         </button>
       </div>
@@ -204,11 +204,29 @@
                     <v-icon size="11">mdi-map-marker</v-icon> {{ aluno.bairro }}
                   </div>
                 </div>
+                <v-btn icon variant="text" size="small" color="error" style="flex-shrink: 0" @click.stop="openDeleteAluno(aluno)">
+                  <v-icon size="18">mdi-delete-outline</v-icon>
+                </v-btn>
                 <v-icon size="20" color="white" style="flex-shrink: 0">mdi-chevron-right</v-icon>
               </div>
             </v-card>
           </template>
         </v-card-text>
+      </v-card>
+    </v-dialog>
+
+    <!-- Confirm delete aluno -->
+    <v-dialog v-model="deleteAlunoOpen" max-width="340" persistent>
+      <v-card rounded="xl" style="background-color: #141E2B; border: 1.5px solid #EF5350">
+        <v-card-text class="pa-6 text-center">
+          <v-icon size="44" color="error" class="mb-3">mdi-alert-outline</v-icon>
+          <p class="text-body-1 font-weight-bold mb-1">Remover aluno?</p>
+          <p class="text-body-2 text-medium-emphasis">O aluno será desativado do sistema.</p>
+        </v-card-text>
+        <v-card-actions class="pa-4" style="gap: 8px">
+          <v-btn variant="flat" color="secondary" rounded="lg" class="flex-grow-1 text-none" @click="deleteAlunoOpen = false">Cancelar</v-btn>
+          <v-btn variant="flat" color="error" rounded="lg" class="flex-grow-1 text-none" :loading="loadingDeleteAluno" @click="deletarAluno">Remover</v-btn>
+        </v-card-actions>
       </v-card>
     </v-dialog>
 
@@ -229,7 +247,7 @@
             <p class="text-body-2 text-medium-emphasis">Nenhuma {{ cfg.labelAtividade.toLowerCase() }} cadastrada</p>
           </div>
           <template v-else>
-            <v-card v-for="atividade in atividades" :key="atividade.id" rounded="xl" class="mb-3 aluno-list-card" ripple @click="editarAtividadeSelecionada(atividade)">
+            <v-card v-for="atividade in atividades" :key="atividade.id" rounded="xl" class="mb-3 aluno-list-card" ripple @click="openAtividadeDetalhe(atividade)">
               <div style="display: flex; align-items: center; gap: 12px; padding: 16px; flex-wrap: nowrap">
                 <v-avatar size="44" rounded="lg" :style="{ flexShrink: 0, background: cfg.avatarGradient }">
                   <v-icon :color="cfg.cor" size="22">{{ cfg.icone }}</v-icon>
@@ -249,6 +267,65 @@
         </v-card-text>
       </v-card>
     </v-dialog>
+
+    <!-- Atividade detalhe -->
+    <v-dialog persistent v-model="atividadeDetalheOpen" max-width="440">
+      <v-card rounded="xl" :style="{ backgroundColor: '#141E2B', border: `1.5px solid ${cfg.cor}` }">
+        <v-card-title class="px-6 py-0" style="display: flex; align-items: center; justify-content: space-between">
+          <span class="text-subtitle-1 font-weight-bold">{{ atividadeSelecionada?.nome }}</span>
+          <v-btn icon="mdi-close" variant="text" size="large" @click="atividadeDetalheOpen = false" style="margin-right: -8px" />
+        </v-card-title>
+        <v-divider />
+        <v-card-text class="pa-5">
+          <div v-if="atividadeSelecionada?.descricao" class="mb-3">
+            <div class="text-caption text-medium-emphasis mb-1">Descrição</div>
+            <div class="text-body-2">{{ atividadeSelecionada.descricao }}</div>
+          </div>
+          <div v-if="atividadeSelecionada?.local" class="mb-3 d-flex align-center" style="gap: 8px">
+            <v-icon size="16" :color="cfg.cor">mdi-map-marker-outline</v-icon>
+            <span class="text-body-2">{{ atividadeSelecionada.local }}</span>
+          </div>
+          <div v-if="atividadeSelecionada?.horario" class="mb-4 d-flex align-center" style="gap: 8px">
+            <v-icon size="16" :color="cfg.cor">mdi-clock-outline</v-icon>
+            <span class="text-body-2">{{ atividadeSelecionada.horario }}</span>
+          </div>
+          <div class="d-flex align-center" style="gap: 8px">
+            <v-icon size="16" :color="cfg.cor">mdi-account-group</v-icon>
+            <span class="text-body-2">{{ atividadeSelecionada?.total_alunos ?? 0 }} aluno(s) vinculado(s)</span>
+          </div>
+        </v-card-text>
+        <v-divider />
+        <v-card-actions class="pa-4" style="gap: 8px; flex-wrap: wrap">
+          <v-btn variant="flat" :color="cfg.cor" rounded="lg" class="text-none flex-grow-1" style="color: white" prepend-icon="mdi-link-variant" @click="openVincular">Vínculos</v-btn>
+          <v-btn variant="flat" color="secondary" rounded="lg" class="text-none flex-grow-1" prepend-icon="mdi-pencil-outline" @click="openEditarAtividade">Editar</v-btn>
+          <v-btn variant="flat" color="error" rounded="lg" class="text-none flex-grow-1" prepend-icon="mdi-delete-outline" @click="deleteAtividadeOpen = true">Excluir</v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+
+    <!-- Confirm delete atividade -->
+    <v-dialog v-model="deleteAtividadeOpen" max-width="340" persistent>
+      <v-card rounded="xl" style="background-color: #141E2B; border: 1.5px solid #EF5350">
+        <v-card-text class="pa-6 text-center">
+          <v-icon size="44" color="error" class="mb-3">mdi-alert-outline</v-icon>
+          <p class="text-body-1 font-weight-bold mb-1">Excluir {{ cfg.labelAtividade.toLowerCase() }}?</p>
+          <p class="text-body-2 text-medium-emphasis">Esta ação não pode ser desfeita.</p>
+        </v-card-text>
+        <v-card-actions class="pa-4" style="gap: 8px">
+          <v-btn variant="flat" color="secondary" rounded="lg" class="flex-grow-1 text-none" @click="deleteAtividadeOpen = false">Cancelar</v-btn>
+          <v-btn variant="flat" color="error" rounded="lg" class="flex-grow-1 text-none" :loading="loadingDeleteAtividade" @click="deletarAtividade">Excluir</v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+
+    <VincularAlunoDialog
+      v-if="atividadeSelecionada"
+      v-model="vincularOpen"
+      :atividade-id="atividadeSelecionada.id"
+      :atividade-nome="atividadeSelecionada.nome"
+      :modulo="modulo"
+      @changed="loadData"
+    />
 
     <!-- Chamada detalhe -->
     <v-dialog persistent v-model="chamadaDetalheOpen" max-width="480" scrollable>
@@ -293,11 +370,14 @@
           </div>
         </v-card-text>
         <v-divider style="opacity: 0.1" />
-        <v-card-actions class="pa-4">
-          <v-btn variant="flat" color="error" @click="chamadaDetalheOpen = false" class="flex-grow-1 text-none" rounded="lg">Fechar</v-btn>
+        <v-card-actions class="pa-4" style="gap: 8px">
+          <v-btn variant="flat" :color="cfg.cor" style="color: white" prepend-icon="mdi-pencil-outline" @click="editarChamada" class="flex-grow-1 text-none" rounded="lg">Editar</v-btn>
+          <v-btn variant="flat" color="secondary" @click="chamadaDetalheOpen = false" class="flex-grow-1 text-none" rounded="lg">Fechar</v-btn>
         </v-card-actions>
       </v-card>
     </v-dialog>
+
+    <ChamadaDialog v-model="chamadaEditOpen" :chamada="chamadaEditando" :modulo="modulo" @saved="onChamadaSalva" />
 
   </div>
 </template>
@@ -313,6 +393,7 @@ import ChamadaDialog from '@/components/ChamadaDialog.vue'
 import RelatorioEsportesDialog from '@/components/RelatorioEsportesDialog.vue'
 import EsporteFormDialog from '@/components/EsporteFormDialog.vue'
 import AlunoFormDialog from '@/components/AlunoFormDialog.vue'
+import VincularAlunoDialog from '@/components/VincularAlunoDialog.vue'
 
 const auth = useAuthStore()
 const snackbar = useSnackbarStore()
@@ -336,6 +417,8 @@ const relatorioOpen = ref(false)
 const novaAtividadeOpen = ref(false)
 const novoAlunoOpen = ref(false)
 const chamadaDetalheOpen = ref(false)
+const chamadaEditOpen = ref(false)
+const chamadaEditando = ref(null)
 const chamadaDetalhes = ref(null)
 const alunosListOpen = ref(false)
 const atividadesListOpen = ref(false)
@@ -344,8 +427,16 @@ const alunosList = ref([])
 const loadingAlunos = ref(false)
 const editarAlunoOpen = ref(false)
 const editarAlunoSelecionadoRef = ref(null)
+const deleteAlunoOpen = ref(false)
+const alunoParaExcluir = ref(null)
+const loadingDeleteAluno = ref(false)
 const editarAtividadeOpen = ref(false)
 const editarAtividadeSelecionadaRef = ref(null)
+const atividadeDetalheOpen = ref(false)
+const atividadeSelecionada = ref(null)
+const vincularOpen = ref(false)
+const deleteAtividadeOpen = ref(false)
+const loadingDeleteAtividade = ref(false)
 let alunoSearchTimer = null
 
 const chamadasFiltradas = computed(() => {
@@ -393,9 +484,54 @@ function editarAlunoSelecionado(aluno) {
   editarAlunoOpen.value = true
 }
 
-function editarAtividadeSelecionada(atividade) {
-  editarAtividadeSelecionadaRef.value = atividade
+function openDeleteAluno(aluno) {
+  alunoParaExcluir.value = aluno
+  deleteAlunoOpen.value = true
+}
+
+async function deletarAluno() {
+  if (!alunoParaExcluir.value) return
+  loadingDeleteAluno.value = true
+  try {
+    await atividadesApi.removeAluno(alunoParaExcluir.value.id)
+    snackbar.notify('Aluno removido', 'success')
+    deleteAlunoOpen.value = false
+    loadAlunos()
+    loadData()
+  } finally {
+    loadingDeleteAluno.value = false
+  }
+}
+
+function openAtividadeDetalhe(atividade) {
+  atividadeSelecionada.value = atividade
+  atividadesListOpen.value = false
+  atividadeDetalheOpen.value = true
+}
+
+function openVincular() {
+  atividadeDetalheOpen.value = false
+  vincularOpen.value = true
+}
+
+function openEditarAtividade() {
+  editarAtividadeSelecionadaRef.value = atividadeSelecionada.value
+  atividadeDetalheOpen.value = false
   editarAtividadeOpen.value = true
+}
+
+async function deletarAtividade() {
+  if (!atividadeSelecionada.value) return
+  loadingDeleteAtividade.value = true
+  try {
+    await atividadesApi.removeAtividade(atividadeSelecionada.value.id)
+    snackbar.notify(`${cfg.value.labelAtividade} excluída`, 'success')
+    deleteAtividadeOpen.value = false
+    atividadeDetalheOpen.value = false
+    loadData()
+  } finally {
+    loadingDeleteAtividade.value = false
+  }
 }
 
 function toggleFiltro(id) {
@@ -430,6 +566,12 @@ async function openChamadaDetalhe(chamada) {
   } finally {
     loadingDetalhe.value = false
   }
+}
+
+function editarChamada() {
+  chamadaEditando.value = chamadaDetalhes.value
+  chamadaDetalheOpen.value = false
+  chamadaEditOpen.value = true
 }
 
 function formatDate(str) {
@@ -604,10 +746,12 @@ function handleLogout() {
   background: rgba(76,175,125,0.18);
 }
 
+.nav-item.logout { color: rgba(255,255,255,0.5); }
 .nav-item.logout:hover {
   background: rgba(255,82,82,0.08);
   color: #ff5252;
 }
+.logout-svg { width: 18px; height: 18px; fill: currentColor; flex-shrink: 0; }
 
 .nav-icon {
   width: 30px;

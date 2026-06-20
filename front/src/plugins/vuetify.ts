@@ -66,6 +66,14 @@ import {
   mdiWhistleOutline,
   mdiCheckboxMarkedCircle,
   mdiCheckboxBlankCircleOutline,
+  mdiHomeHeart,
+  mdiHomePlus,
+  mdiHomeGroup,
+  mdiHomeOffOutline,
+  mdiAccountMultiple,
+  mdiLinkOff,
+  mdiPencil,
+  mdiDelete,
 } from '@mdi/js'
 import '../styles/layers.css'
 import 'vuetify/styles'
@@ -128,6 +136,14 @@ const iconPaths: Record<string, string> = {
   'whistle-outline': mdiWhistleOutline,
   'checkbox-marked-circle': mdiCheckboxMarkedCircle,
   'checkbox-blank-circle-outline': mdiCheckboxBlankCircleOutline,
+  'home-heart': mdiHomeHeart,
+  'home-plus': mdiHomePlus,
+  'home-group': mdiHomeGroup,
+  'home-off-outline': mdiHomeOffOutline,
+  'account-multiple': mdiAccountMultiple,
+  'link-off': mdiLinkOff,
+  pencil: mdiPencil,
+  delete: mdiDelete,
 }
 
 const mdiCustom: IconSet = {

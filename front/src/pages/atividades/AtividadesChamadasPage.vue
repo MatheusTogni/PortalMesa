@@ -1,7 +1,7 @@
 <template>
   <div class="px-5 pt-6" style="padding-bottom: 96px">
 
-    <v-card rounded="xl" class="action-card" :style="{ border: `3px solid ${cfg.cor}` }" @click="chamadaOpen = true" ripple>
+    <v-card rounded="xl" class="action-card" :style="{ border: `1.5px solid ${cfg.cor}` }" @click="chamadaOpen = true" ripple>
       <div style="display: flex; align-items: center; gap: 16px; padding: 24px; flex-wrap: nowrap">
         <div class="action-icon-wrap" style="background: rgba(76,175,125,0.2); flex-shrink: 0">
           <v-icon size="32" color="#4CAF7D">mdi-clipboard-check-outline</v-icon>
@@ -14,7 +14,7 @@
       </div>
     </v-card>
 
-    <v-card rounded="xl" class="action-card mt-4" :style="{ border: `3px solid ${cfg.cor}` }" @click="verChamadasOpen = true" ripple>
+    <v-card rounded="xl" class="action-card mt-4" :style="{ border: `1.5px solid ${cfg.cor}` }" @click="verChamadasOpen = true" ripple>
       <div style="display: flex; align-items: center; gap: 16px; padding: 24px; flex-wrap: nowrap">
         <div class="action-icon-wrap" :style="{ background: `rgba(${cfg.corRgb},0.2)`, flexShrink: 0 }">
           <v-icon size="32" :color="cfg.cor">mdi-clipboard-list-outline</v-icon>
@@ -28,6 +28,7 @@
     </v-card>
 
     <ChamadaDialog v-model="chamadaOpen" :modulo="modulo" @saved="onChamadaSalva" />
+    <ChamadaDialog v-model="chamadaEditOpen" :chamada="chamadaEditando" :modulo="modulo" @saved="onChamadaEditada" />
 
     <!-- Modal ver chamadas -->
     <v-dialog v-model="verChamadasOpen" max-width="500" scrollable>
@@ -121,8 +122,9 @@
           </div>
         </v-card-text>
         <v-divider />
-        <v-card-actions class="pa-4">
-          <v-btn variant="flat" color="error" rounded="lg" class="flex-grow-1 text-none" @click="detalheOpen = false">Fechar</v-btn>
+        <v-card-actions class="pa-4" style="gap: 8px">
+          <v-btn variant="flat" :color="cfg.cor" style="color: white" prepend-icon="mdi-pencil-outline" rounded="lg" class="flex-grow-1 text-none" @click="editarChamada">Editar</v-btn>
+          <v-btn variant="flat" color="secondary" rounded="lg" class="flex-grow-1 text-none" @click="detalheOpen = false">Fechar</v-btn>
         </v-card-actions>
       </v-card>
     </v-dialog>
@@ -152,6 +154,8 @@ const detalheOpen = ref(false)
 const loadingDetalhe = ref(false)
 const chamadaSelecionada = ref(null)
 const detalhe = ref(null)
+const chamadaEditOpen = ref(false)
+const chamadaEditando = ref(null)
 
 watch(verChamadasOpen, (val) => {
   if (val) carregarChamadas()
@@ -182,6 +186,18 @@ async function openDetalhe(chamada) {
 
 function onChamadaSalva() {
   snackbar.notify('Chamada registrada com sucesso!', 'success')
+  if (verChamadasOpen.value) carregarChamadas()
+}
+
+function editarChamada() {
+  chamadaEditando.value = detalhe.value ?? chamadaSelecionada.value
+  detalheOpen.value = false
+  chamadaEditOpen.value = true
+}
+
+function onChamadaEditada() {
+  snackbar.notify('Chamada atualizada!', 'success')
+  if (verChamadasOpen.value) carregarChamadas()
 }
 
 function formatDate(str) {

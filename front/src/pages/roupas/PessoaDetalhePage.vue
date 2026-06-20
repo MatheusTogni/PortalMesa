@@ -260,7 +260,7 @@ onMounted(loadData)
 <style scoped>
 .stat-card {
   background-color: #1E2A3A !important;
-  border: 2px solid #3E7DCA !important;
+  border: 1.5px solid #3E7DCA !important;
 }
 
 .icon-wrap {

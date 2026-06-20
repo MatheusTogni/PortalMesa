@@ -1,7 +1,7 @@
 <template>
   <div class="px-5 pt-6" style="padding-bottom: 96px">
 
-    <v-card rounded="xl" class="action-card" :style="{ border: `3px solid ${cfg.cor}` }" @click="novaAtividadeOpen = true" ripple>
+    <v-card rounded="xl" class="action-card" :style="{ border: `1.5px solid ${cfg.cor}` }" @click="novaAtividadeOpen = true" ripple>
       <div style="display: flex; align-items: center; gap: 16px; padding: 24px; flex-wrap: nowrap">
         <div class="action-icon-wrap" :style="{ background: `rgba(${cfg.corRgb},0.2)`, flexShrink: 0 }">
           <v-icon size="32" :color="cfg.cor">{{ cfg.icone }}</v-icon>
@@ -14,7 +14,7 @@
       </div>
     </v-card>
 
-    <v-card rounded="xl" class="action-card mt-4" :style="{ border: `3px solid ${cfg.cor}` }" @click="abrirLista" ripple>
+    <v-card rounded="xl" class="action-card mt-4" :style="{ border: `1.5px solid ${cfg.cor}` }" @click="abrirLista" ripple>
       <div style="display: flex; align-items: center; gap: 16px; padding: 24px; flex-wrap: nowrap">
         <div class="action-icon-wrap" :style="{ background: `rgba(${cfg.corRgb},0.2)`, flexShrink: 0 }">
           <v-icon size="32" :color="cfg.cor">mdi-clipboard-list-outline</v-icon>
@@ -71,7 +71,7 @@
               :key="atividade.id"
               rounded="xl"
               class="atividade-card mb-3"
-              :style="{ border: `2px solid ${cfg.cor}` }"
+              :style="{ border: `1.5px solid ${cfg.cor}` }"
               @click="openDetalhe(atividade)"
               ripple
             >
