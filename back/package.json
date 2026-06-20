@@ -63,7 +63,9 @@
   "overrides": {
     "babel-plugin-istanbul": "^8.0.0",
     "test-exclude": "^7.0.1",
-    "glob": "^13.0.0"
+    "glob": "^13.0.0",
+    "multer": "^2.2.0",
+    "js-yaml": "^4.2.0"
   },
   "jest": {
     "moduleFileExtensions": [
