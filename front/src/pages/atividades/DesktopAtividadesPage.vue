@@ -494,6 +494,8 @@ async function deletarAluno() {
     deleteAlunoOpen.value = false
     loadAlunos()
     loadData()
+  } catch {
+    snackbar.notify('Erro ao remover aluno', 'error')
   } finally {
     loadingDeleteAluno.value = false
   }
@@ -525,6 +527,8 @@ async function deletarAtividade() {
     deleteAtividadeOpen.value = false
     atividadeDetalheOpen.value = false
     loadData()
+  } catch {
+    snackbar.notify(`Erro ao excluir ${cfg.value.labelAtividade.toLowerCase()}`, 'error')
   } finally {
     loadingDeleteAtividade.value = false
   }
@@ -546,6 +550,8 @@ async function loadData() {
     atividades.value = atRes.data
     alunos.value = aluRes.data
     chamadas.value = chamRes.data
+  } catch {
+    snackbar.notify('Erro ao carregar dados', 'error')
   } finally {
     loading.value = false
     loadingChamadas.value = false
@@ -559,6 +565,8 @@ async function openChamadaDetalhe(chamada) {
   try {
     const { data } = await atividadesApi.getChamada(chamada.id)
     chamadaDetalhes.value = data
+  } catch {
+    snackbar.notify('Erro ao carregar chamada', 'error')
   } finally {
     loadingDetalhe.value = false
   }

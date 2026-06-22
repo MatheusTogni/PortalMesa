@@ -113,6 +113,8 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
 import { atividadesApi } from '@/api/atividades.api'
+import { useSnackbarStore } from '@/stores/snackbar.store'
+const snackbar = useSnackbarStore()
 
 const props = defineProps({
   modelValue: Boolean,
@@ -167,6 +169,8 @@ async function carregarRelatorio() {
       filtroModulo.value || undefined,
     )
     relatorio.value = data
+  } catch {
+    snackbar.notify('Erro ao carregar relatório', 'error')
   } finally {
     loading.value = false
   }

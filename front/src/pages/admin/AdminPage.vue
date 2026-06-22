@@ -160,6 +160,8 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { adminApi } from '@/api/admin.api'
+import { useSnackbarStore } from '@/stores/snackbar.store'
+const snackbar = useSnackbarStore()
 
 const loading = ref(false)
 const moduloAtivo = ref(null)
@@ -199,6 +201,8 @@ async function loadData() {
     resumo.value = res
     recentes.value = rec
     usuarios.value = usr
+  } catch {
+    snackbar.notify('Erro ao carregar dados', 'error')
   } finally {
     loading.value = false
   }

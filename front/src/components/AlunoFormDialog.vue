@@ -174,6 +174,8 @@ import { ref, computed, watch } from 'vue'
 import { atividadesApi } from '@/api/atividades.api'
 import PessoaFormDialog from '@/components/PessoaFormDialog.vue'
 import { useDebounce } from '@/composables/useDebounce'
+import { useSnackbarStore } from '@/stores/snackbar.store'
+const snackbar = useSnackbarStore()
 
 const props = defineProps({
   modelValue: Boolean,
@@ -206,6 +208,8 @@ const debouncedBuscarPessoas = useDebounce(async (val) => {
   try {
     const { data } = await atividadesApi.buscarPessoas(val || undefined)
     pessoaOptions.value = data
+  } catch {
+    snackbar.notify('Erro ao buscar responsáveis', 'error')
   } finally {
     loadingPessoas.value = false
   }
@@ -296,6 +300,8 @@ watch(
           const encontrada = data.find(p => p.nome === pessoaSelecionada.value.nome)
           if (encontrada) pessoaSelecionada.value = encontrada
         }
+      } catch {
+        snackbar.notify('Erro ao carregar responsáveis', 'error')
       } finally {
         loadingPessoas.value = false
       }
@@ -332,6 +338,8 @@ async function save() {
       emit('saved', criado)
     }
     dialog.value = false
+  } catch {
+    snackbar.notify('Erro ao salvar aluno', 'error')
   } finally {
     loading.value = false
   }

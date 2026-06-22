@@ -198,6 +198,8 @@ import { ref, computed, watch } from 'vue'
 import { roupasApi } from '@/api/roupas.api'
 import { pessoasApi } from '@/api/pessoas.api'
 import PessoaFormDialog from '@/components/PessoaFormDialog.vue'
+import { useSnackbarStore } from '@/stores/snackbar.store'
+const snackbar = useSnackbarStore()
 
 const props = defineProps({
   modelValue: Boolean,
@@ -246,6 +248,8 @@ async function onPessoaSelected(id) {
   try {
     const { data } = await roupasApi.listByPessoa(id)
     ultimaMov.value = data.length > 0 ? data[0] : null
+  } catch {
+    snackbar.notify('Erro ao carregar movimentações', 'error')
   } finally {
     loadingUltimaMov.value = false
   }
@@ -289,6 +293,8 @@ watch(
         try {
           const { data } = await pessoasApi.list()
           pessoas.value = data
+        } catch {
+          snackbar.notify('Erro ao carregar pessoas', 'error')
         } finally {
           loadingPessoas.value = false
         }
@@ -337,6 +343,8 @@ async function save() {
     }
     emit('saved')
     dialog.value = false
+  } catch {
+    snackbar.notify('Erro ao salvar movimentação', 'error')
   } finally {
     loading.value = false
   }

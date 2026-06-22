@@ -225,6 +225,8 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
 import { atividadesApi } from '@/api/atividades.api'
+import { useSnackbarStore } from '@/stores/snackbar.store'
+const snackbar = useSnackbarStore()
 
 const props = defineProps({
   modelValue: Boolean,
@@ -313,6 +315,8 @@ async function irParaChamada() {
     if (!isEditing.value) presentes.value = []
     else presentes.value = presentes.value.filter((id) => data.some((a) => a.id === id))
     step.value = 2
+  } catch {
+    snackbar.notify('Erro ao carregar alunos', 'error')
   } finally {
     loadingAlunos.value = false
   }
@@ -366,6 +370,8 @@ async function save() {
     }
     emit('saved')
     dialog.value = false
+  } catch {
+    snackbar.notify('Erro ao salvar chamada', 'error')
   } finally {
     loading.value = false
   }

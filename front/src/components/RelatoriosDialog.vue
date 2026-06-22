@@ -89,6 +89,8 @@
 import { ref, computed, watch } from 'vue'
 import { roupasApi } from '@/api/roupas.api'
 import { pessoasApi } from '@/api/pessoas.api'
+import { useSnackbarStore } from '@/stores/snackbar.store'
+const snackbar = useSnackbarStore()
 
 const props = defineProps({ modelValue: Boolean })
 const emit = defineEmits(['update:modelValue'])
@@ -109,6 +111,8 @@ watch(dialog, async (open) => {
     const [movsRes, pessoasRes] = await Promise.all([roupasApi.list(), pessoasApi.list()])
     movements.value = movsRes.data
     pessoas.value = pessoasRes.data
+  } catch {
+    snackbar.notify('Erro ao carregar relatório', 'error')
   } finally {
     loading.value = false
   }

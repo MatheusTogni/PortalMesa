@@ -371,6 +371,8 @@ async function loadFamilias() {
   try {
     const { data } = await familiasApi.list(search.value || undefined)
     familias.value = data
+  } catch {
+    snackbar.notify('Erro ao carregar famílias', 'error')
   } finally {
     loading.value = false
   }
@@ -382,6 +384,8 @@ async function selectFamilia(f) {
   try {
     const { data } = await familiasApi.getMembros(f.id)
     membros.value = data
+  } catch {
+    snackbar.notify('Erro ao carregar membros', 'error')
   } finally {
     loadingMembros.value = false
   }
@@ -392,6 +396,8 @@ async function buscarMembros() {
   try {
     const { data } = await familiasApi.buscarMembros(vincularSearch.value)
     vincularResultados.value = data
+  } catch {
+    snackbar.notify('Erro ao buscar membros', 'error')
   } finally {
     loadingVincular.value = false
   }
@@ -420,6 +426,8 @@ async function salvarFamilia() {
     familiaFormOpen.value = false
     familiaFormNome.value = ''
     await loadFamilias()
+  } catch {
+    snackbar.notify('Erro ao salvar família', 'error')
   } finally {
     saving.value = false
   }
@@ -457,6 +465,8 @@ async function deletarFamilia() {
     confirmDeleteOpen.value = false
     familiaAtiva.value = null
     await loadFamilias()
+  } catch {
+    snackbar.notify('Erro ao apagar família', 'error')
   } finally {
     deleting.value = false
   }

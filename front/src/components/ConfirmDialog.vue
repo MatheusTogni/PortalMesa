@@ -52,6 +52,8 @@ async function onConfirm() {
   try {
     await props.confirmAction()
     dialog.value = false
+  } catch {
+    // o caller é responsável por mostrar o erro via snackbar
   } finally {
     loading.value = false
   }

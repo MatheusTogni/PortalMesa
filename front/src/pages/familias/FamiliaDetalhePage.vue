@@ -199,6 +199,8 @@ async function load() {
     familia.value = familiaRes.data
     editNome.value = familia.value.nome
     membros.value = membrosRes.data
+  } catch {
+    snackbar.notify('Erro ao carregar família', 'error')
   } finally {
     loading.value = false
   }
@@ -209,6 +211,8 @@ async function buscarMembros() {
   try {
     const { data } = await familiasApi.buscarMembros(vincularSearch.value)
     vincularResultados.value = data
+  } catch {
+    snackbar.notify('Erro ao buscar membros', 'error')
   } finally {
     loadingVincular.value = false
   }
@@ -222,6 +226,8 @@ async function salvarEdit() {
     familia.value = { ...familia.value, nome: editNome.value.trim() }
     snackbar.notify('Família atualizada!')
     editOpen.value = false
+  } catch {
+    snackbar.notify('Erro ao atualizar família', 'error')
   } finally {
     saving.value = false
   }
@@ -257,6 +263,8 @@ async function deletar() {
     await familiasApi.remove(familia.value.id)
     snackbar.notify('Família apagada')
     router.push('/familias-lista')
+  } catch {
+    snackbar.notify('Erro ao apagar família', 'error')
   } finally {
     deleting.value = false
   }

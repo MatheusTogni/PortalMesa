@@ -152,6 +152,8 @@ async function toggleVinculo(aluno) {
       snackbar.notify(`${aluno.nome} vinculado!`, 'success')
     }
     emit('changed')
+  } catch {
+    snackbar.notify('Erro ao atualizar vínculo', 'error')
   } finally {
     loading.value = false
   }

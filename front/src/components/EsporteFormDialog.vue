@@ -77,6 +77,8 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
 import { atividadesApi } from '@/api/atividades.api'
+import { useSnackbarStore } from '@/stores/snackbar.store'
+const snackbar = useSnackbarStore()
 
 const props = defineProps({
   modelValue: Boolean,
@@ -134,6 +136,8 @@ async function save() {
     }
     emit('saved')
     dialog.value = false
+  } catch {
+    snackbar.notify('Erro ao salvar', 'error')
   } finally {
     loading.value = false
   }

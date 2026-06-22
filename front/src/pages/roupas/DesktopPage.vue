@@ -431,6 +431,8 @@ async function loadData() {
     const [movsRes, pessoasRes] = await Promise.all([roupasApi.list(), pessoasApi.list()])
     movements.value = movsRes.data
     allPessoas.value = pessoasRes.data
+  } catch {
+    snackbar.notify('Erro ao carregar dados', 'error')
   } finally {
     loading.value = false
   }
@@ -444,6 +446,8 @@ async function loadPessoas() {
   try {
     const { data } = await pessoasApi.list(termo)
     pessoasList.value = data
+  } catch {
+    snackbar.notify('Erro ao buscar pessoas', 'error')
   } finally {
     loadingPessoas.value = false
   }

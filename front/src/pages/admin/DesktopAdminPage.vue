@@ -414,9 +414,11 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth.store'
+import { useSnackbarStore } from '@/stores/snackbar.store'
 import { adminApi } from '@/api/admin.api'
 
 const auth = useAuthStore()
+const snackbar = useSnackbarStore()
 const router = useRouter()
 
 const loading = ref(false)
@@ -471,6 +473,8 @@ async function loadData() {
     resumo.value = res
     recentes.value = rec
     usuarios.value = usr
+  } catch {
+    snackbar.notify('Erro ao carregar dados', 'error')
   } finally {
     loading.value = false
   }
