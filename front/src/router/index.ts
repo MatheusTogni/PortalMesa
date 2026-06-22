@@ -38,78 +38,97 @@ const router = createRouter({
     {
       path: '/roupas',
       component: () => import('@/pages/roupas/RoupasPage.vue'),
+      meta: { tab: 'roupas' },
     },
     {
       path: '/pessoas',
       component: () => import('@/pages/roupas/PessoasPage.vue'),
+      meta: { tab: 'pessoas' },
     },
     {
       path: '/pessoas-lista',
       component: () => import('@/pages/roupas/PessoasListPage.vue'),
+      meta: { tab: 'pessoas', subPage: true, title: 'Pessoas' },
     },
     {
       path: '/pessoas/:id',
       component: () => import('@/pages/roupas/PessoaDetalhePage.vue'),
+      meta: { tab: 'pessoas', subPage: true, title: 'Detalhes', isDetail: true },
     },
     {
       path: '/relatorios',
       component: () => import('@/pages/roupas/DashboardPage.vue'),
+      meta: { tab: 'relatorios' },
     },
     {
       path: '/admin',
       component: () => import('@/pages/admin/AdminPage.vue'),
+      meta: { tab: 'admin' },
     },
     {
       path: '/familias',
       component: () => import('@/pages/familias/FamiliasPage.vue'),
+      meta: { tab: 'familias' },
     },
     {
       path: '/familias-lista',
       component: () => import('@/pages/familias/FamiliasListPage.vue'),
+      meta: { tab: 'familias-lista', subPage: true, title: 'Famílias' },
     },
     {
       path: '/familias/:id',
       component: () => import('@/pages/familias/FamiliaDetalhePage.vue'),
+      meta: { tab: 'familias', subPage: true, title: 'Detalhes da Família', isDetail: true },
     },
     {
       path: '/esportes',
       component: () => import('@/pages/atividades/AtividadesPage.vue'),
+      meta: { tab: 'esportes' },
     },
     {
       path: '/esportes-lista',
       component: () => import('@/pages/atividades/AtividadesListPage.vue'),
+      meta: { tab: 'esportes', subPage: true, title: 'Modalidades' },
     },
     {
       path: '/esportes-alunos',
       component: () => import('@/pages/atividades/AtividadesAlunosPage.vue'),
+      meta: { tab: 'esportes-alunos' },
     },
     {
       path: '/esportes-alunos-lista',
       component: () => import('@/pages/atividades/AtividadesAlunosListPage.vue'),
+      meta: { tab: 'esportes-alunos', subPage: true, title: 'Lista de Alunos' },
     },
     {
       path: '/esportes-chamadas',
       component: () => import('@/pages/atividades/AtividadesChamadasPage.vue'),
+      meta: { tab: 'esportes-chamadas' },
     },
     {
       path: '/artes',
       component: () => import('@/pages/atividades/AtividadesPage.vue'),
+      meta: { tab: 'artes' },
     },
     {
       path: '/artes-lista',
       component: () => import('@/pages/atividades/AtividadesListPage.vue'),
+      meta: { tab: 'artes', subPage: true, title: 'Técnicas' },
     },
     {
       path: '/artes-alunos',
       component: () => import('@/pages/atividades/AtividadesAlunosPage.vue'),
+      meta: { tab: 'artes-alunos' },
     },
     {
       path: '/artes-alunos-lista',
       component: () => import('@/pages/atividades/AtividadesAlunosListPage.vue'),
+      meta: { tab: 'artes-alunos', subPage: true, title: 'Lista de Alunos' },
     },
     {
       path: '/artes-chamadas',
       component: () => import('@/pages/atividades/AtividadesChamadasPage.vue'),
+      meta: { tab: 'artes-chamadas' },
     },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],

@@ -150,6 +150,7 @@ import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useSnackbarStore } from '@/stores/snackbar.store'
 import { familiasApi } from '@/api/familias.api'
+import { useDebounce } from '@/composables/useDebounce'
 
 const route = useRoute()
 const router = useRouter()
@@ -172,7 +173,10 @@ const loadingVincular = ref(false)
 const confirmDeleteOpen = ref(false)
 const deleting = ref(false)
 
-let vincularTimer = null
+const debouncedVincular = useDebounce(() => {
+  if (vincularSearch.value.length < 2) { vincularResultados.value = []; return }
+  buscarMembros()
+})
 
 function formatDate(str) {
   if (!str) return ''
@@ -184,11 +188,6 @@ function initials(nome) {
   return nome.split(' ').slice(0, 2).map(n => n[0]).join('').toUpperCase()
 }
 
-function debouncedVincular() {
-  clearTimeout(vincularTimer)
-  if (vincularSearch.value.length < 2) { vincularResultados.value = []; return }
-  vincularTimer = setTimeout(buscarMembros, 400)
-}
 
 async function load() {
   loading.value = true

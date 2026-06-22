@@ -52,21 +52,17 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { familiasApi } from '@/api/familias.api'
+import { useDebounce } from '@/composables/useDebounce'
 
 const router = useRouter()
 const familias = ref([])
 const loading = ref(false)
 const search = ref('')
-let timer = null
+const debouncedSearch = useDebounce(load)
 
 function formatDate(str) {
   if (!str) return ''
   return new Date(str).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })
-}
-
-function debouncedSearch() {
-  clearTimeout(timer)
-  timer = setTimeout(load, 400)
 }
 
 function onClear() {

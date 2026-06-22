@@ -1,4 +1,11 @@
 export const modulosConfig = {
+  roupas: {
+    label: 'Doação de Roupas',
+    cor: '#7EB8FF',
+    corRgb: '126,184,255',
+    avatarGradient: 'linear-gradient(135deg, #7EB8FF, #1565C0)',
+    icone: 'mdi-hand-heart',
+  },
   admin: {
     label: 'Administração',
     cor: '#F44336',
@@ -9,6 +16,7 @@ export const modulosConfig = {
   familias: {
     label: 'Famílias',
     cor: '#4DB6AC',
+    corBar: '#00897B',
     corRgb: '77,182,172',
     avatarGradient: 'linear-gradient(135deg, #4DB6AC, #00695C)',
     icone: 'mdi-home-heart',

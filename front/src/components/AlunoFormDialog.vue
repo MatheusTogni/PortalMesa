@@ -173,6 +173,7 @@
 import { ref, computed, watch } from 'vue'
 import { atividadesApi } from '@/api/atividades.api'
 import PessoaFormDialog from '@/components/PessoaFormDialog.vue'
+import { useDebounce } from '@/composables/useDebounce'
 
 const props = defineProps({
   modelValue: Boolean,
@@ -199,7 +200,16 @@ const pessoaSelecionada = ref(null)
 const pessoaOptions = ref([])
 const loadingPessoas = ref(false)
 const showPessoaDialog = ref(false)
-let pessoaSearchTimer = null
+
+const debouncedBuscarPessoas = useDebounce(async (val) => {
+  loadingPessoas.value = true
+  try {
+    const { data } = await atividadesApi.buscarPessoas(val || undefined)
+    pessoaOptions.value = data
+  } finally {
+    loadingPessoas.value = false
+  }
+}, 350)
 
 const bairros = [
   'Jardim Maria Terezinha',
@@ -228,16 +238,7 @@ const form = ref({
 })
 
 function onPessoaSearch(val) {
-  clearTimeout(pessoaSearchTimer)
-  pessoaSearchTimer = setTimeout(async () => {
-    loadingPessoas.value = true
-    try {
-      const { data } = await atividadesApi.buscarPessoas(val || undefined)
-      pessoaOptions.value = data
-    } finally {
-      loadingPessoas.value = false
-    }
-  }, 350)
+  debouncedBuscarPessoas(val)
 }
 
 function onPessoaSelecionada(pessoa) {

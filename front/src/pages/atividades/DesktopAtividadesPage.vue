@@ -389,6 +389,7 @@ import { useAuthStore } from '@/stores/auth.store'
 import { useSnackbarStore } from '@/stores/snackbar.store'
 import { atividadesApi } from '@/api/atividades.api'
 import { modulosConfig } from '@/config/modulos.js'
+import { useDebounce } from '@/composables/useDebounce'
 import ChamadaDialog from '@/components/ChamadaDialog.vue'
 import RelatorioEsportesDialog from '@/components/RelatorioEsportesDialog.vue'
 import EsporteFormDialog from '@/components/EsporteFormDialog.vue'
@@ -437,7 +438,7 @@ const atividadeSelecionada = ref(null)
 const vincularOpen = ref(false)
 const deleteAtividadeOpen = ref(false)
 const loadingDeleteAtividade = ref(false)
-let alunoSearchTimer = null
+const debouncedAlunoSearch = useDebounce(loadAlunos)
 
 const chamadasFiltradas = computed(() => {
   if (!filtroAtividade.value) return chamadas.value
@@ -467,11 +468,6 @@ async function loadAlunos() {
   } finally {
     loadingAlunos.value = false
   }
-}
-
-function debouncedAlunoSearch() {
-  clearTimeout(alunoSearchTimer)
-  alunoSearchTimer = setTimeout(loadAlunos, 400)
 }
 
 function onAlunoClear() {

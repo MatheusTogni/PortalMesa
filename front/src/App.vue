@@ -3,8 +3,8 @@
 
     <!-- App Bar (mobile ou detalhe no desktop) -->
     <v-app-bar
-      v-if="auth.isAuthenticated && (!lgAndUp || isDetailPage || isFamiliaDetalhePage)"
-      :color="moduloBarColor"
+      v-if="auth.isAuthenticated && (!lgAndUp || isDetailPage)"
+      :color="cfg.corBar ?? cfg.cor"
       flat
       density="comfortable"
     >
@@ -17,8 +17,8 @@
       />
       <v-app-bar-title>
         <div v-if="!isSubPage" class="d-flex align-center" style="gap: 8px">
-          <v-icon class="mr-2 mb-1" color="white">{{ moduloIcon }}</v-icon>
-          <span class="font-weight-bold text-white">{{ moduloTitle }}</span>
+          <v-icon class="mr-2 mb-1" color="white">{{ cfg.icone }}</v-icon>
+          <span class="font-weight-bold text-white">{{ cfg.label }}</span>
         </div>
         <span v-else class="font-weight-semibold text-white">{{ subPageTitle }}</span>
       </v-app-bar-title>
@@ -47,7 +47,7 @@
     <v-bottom-navigation
       v-if="auth.isAuthenticated && !isDetailPage && !lgAndUp"
       v-model="activeTab"
-      :color="moduloNavColor"
+      :color="cfg.cor"
       grow
       elevation="8"
     >
@@ -129,11 +129,12 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, defineAsyncComponent } from 'vue'
+import { computed, defineAsyncComponent } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useDisplay } from 'vuetify'
 import { useAuthStore } from '@/stores/auth.store'
 import { useSnackbarStore } from '@/stores/snackbar.store'
+import { modulosConfig } from '@/config/modulos.js'
 
 const DesktopPage = defineAsyncComponent(() => import('@/pages/roupas/DesktopPage.vue'))
 const DesktopAtividadesPage = defineAsyncComponent(() => import('@/pages/atividades/DesktopAtividadesPage.vue'))
@@ -148,93 +149,13 @@ const route = useRoute()
 const router = useRouter()
 
 const modulo = computed(() => auth.user?.modulo ?? 'roupas')
+const cfg = computed(() => modulosConfig[modulo.value] ?? modulosConfig.roupas)
 
-const moduloTitle = computed(() => {
-  if (modulo.value === 'esportes') return 'Esportes'
-  if (modulo.value === 'artes') return 'Técnicas de Artes'
-  if (modulo.value === 'familias') return 'Famílias'
-  if (modulo.value === 'admin') return 'Administração'
-  return 'Doação de Roupas'
-})
 
-const moduloBarColor = computed(() => {
-  if (modulo.value === 'esportes') return '#FF9800'
-  if (modulo.value === 'artes') return '#9C27B0'
-  if (modulo.value === 'familias') return '#00897B'
-  if (modulo.value === 'admin') return '#F44336'
-  return 'primary'
-})
-
-const moduloNavColor = computed(() => {
-  if (modulo.value === 'esportes') return '#FF9800'
-  if (modulo.value === 'artes') return '#9C27B0'
-  if (modulo.value === 'familias') return '#4DB6AC'
-  if (modulo.value === 'admin') return '#F44336'
-  return '#7EB8FF'
-})
-
-const moduloIcon = computed(() => {
-  if (modulo.value === 'esportes') return 'mdi-trophy-outline'
-  if (modulo.value === 'artes') return 'mdi-palette-outline'
-  if (modulo.value === 'familias') return 'mdi-home-heart'
-  if (modulo.value === 'admin') return 'mdi-shield-crown-outline'
-  return 'mdi-hand-heart'
-})
-
-const isDetailPage = computed(
-  () => route.path.startsWith('/pessoas/') && !!route.params.id,
-)
-
-const isFamiliaDetalhePage = computed(
-  () => route.path.startsWith('/familias/') && !!route.params.id,
-)
-
-const isSubPage = computed(
-  () => isDetailPage.value
-    || isFamiliaDetalhePage.value
-    || route.path === '/pessoas-lista'
-    || route.path === '/esportes-lista'
-    || route.path === '/esportes-alunos-lista'
-    || route.path === '/artes-lista'
-    || route.path === '/artes-alunos-lista'
-    || route.path === '/familias-lista',
-)
-
-const subPageTitle = computed(() => {
-  if (isDetailPage.value) return 'Detalhes'
-  if (isFamiliaDetalhePage.value) return 'Detalhes da Família'
-  if (route.path === '/pessoas-lista') return 'Pessoas'
-  if (route.path === '/esportes-lista') return 'Modalidades'
-  if (route.path === '/esportes-alunos-lista') return 'Lista de Alunos'
-  if (route.path === '/artes-lista') return 'Técnicas'
-  if (route.path === '/artes-alunos-lista') return 'Lista de Alunos'
-  if (route.path === '/familias-lista') return 'Famílias'
-  return ''
-})
-
-const activeTab = ref('roupas')
-watch(
-  () => route.path,
-  (path) => {
-    if (path === '/esportes-alunos-lista') activeTab.value = 'esportes-alunos'
-    else if (path === '/esportes-alunos') activeTab.value = 'esportes-alunos'
-    else if (path === '/esportes-chamadas') activeTab.value = 'esportes-chamadas'
-    else if (path.startsWith('/esportes-lista')) activeTab.value = 'esportes'
-    else if (path.startsWith('/esportes')) activeTab.value = 'esportes'
-    else if (path === '/artes-alunos-lista') activeTab.value = 'artes-alunos'
-    else if (path === '/artes-alunos') activeTab.value = 'artes-alunos'
-    else if (path === '/artes-chamadas') activeTab.value = 'artes-chamadas'
-    else if (path.startsWith('/artes-lista')) activeTab.value = 'artes'
-    else if (path.startsWith('/artes')) activeTab.value = 'artes'
-    else if (path.startsWith('/pessoas')) activeTab.value = 'pessoas'
-    else if (path === '/relatorios') activeTab.value = 'relatorios'
-    else if (path === '/familias-lista') activeTab.value = 'familias-lista'
-    else if (path.startsWith('/familias')) activeTab.value = 'familias'
-    else if (path === '/admin') activeTab.value = 'admin'
-    else activeTab.value = modulo.value === 'esportes' ? 'esportes' : modulo.value === 'artes' ? 'artes' : modulo.value === 'familias' ? 'familias' : modulo.value === 'admin' ? 'admin' : 'roupas'
-  },
-  { immediate: true },
-)
+const isDetailPage = computed(() => !!route.meta.isDetail)
+const isSubPage = computed(() => !!route.meta.subPage)
+const subPageTitle = computed(() => route.meta.title ?? '')
+const activeTab = computed(() => route.meta.tab ?? modulo.value)
 
 function handleLogout() {
   auth.logout()

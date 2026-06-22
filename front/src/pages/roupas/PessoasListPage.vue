@@ -94,6 +94,7 @@ import { ref } from 'vue'
 import { pessoasApi } from '@/api/pessoas.api'
 import { useSnackbarStore } from '@/stores/snackbar.store'
 import PessoaFormDialog from '@/components/PessoaFormDialog.vue'
+import { useDebounce } from '@/composables/useDebounce'
 
 const snackbar = useSnackbarStore()
 
@@ -104,17 +105,16 @@ const buscou = ref(false)
 const formOpen = ref(false)
 const editingPessoa = ref(null)
 
-let searchTimer = null
+const debouncedLoadPessoas = useDebounce(loadPessoas)
 
 function debouncedSearch() {
-  clearTimeout(searchTimer)
   const termo = (search.value ?? '').trim()
   if (!termo) {
     buscou.value = false
     pessoas.value = []
     return
   }
-  searchTimer = setTimeout(loadPessoas, 400)
+  debouncedLoadPessoas()
 }
 
 function onClear() {

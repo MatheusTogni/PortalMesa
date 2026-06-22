@@ -313,6 +313,7 @@ import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth.store'
 import { useSnackbarStore } from '@/stores/snackbar.store'
 import { familiasApi } from '@/api/familias.api'
+import { useDebounce } from '@/composables/useDebounce'
 
 const auth = useAuthStore()
 const snackbar = useSnackbarStore()
@@ -338,8 +339,11 @@ const loadingVincular = ref(false)
 const confirmDeleteOpen = ref(false)
 const deleting = ref(false)
 
-let searchTimer = null
-let vincularTimer = null
+const debouncedSearch = useDebounce(() => loadFamilias())
+const debouncedVincularSearch = useDebounce(() => {
+  if (vincularSearch.value.length < 2) { vincularResultados.value = []; return }
+  buscarMembros()
+})
 
 const statCards = computed(() => [
   { label: 'Famílias cadastradas', value: familias.value.length, icon: 'mdi-home-group', color: '#4DB6AC', bg: 'rgba(77,182,172,0.12)' },
@@ -357,20 +361,9 @@ function initials(nome) {
   return nome.split(' ').slice(0, 2).map(n => n[0]).join('').toUpperCase()
 }
 
-function debouncedSearch() {
-  clearTimeout(searchTimer)
-  searchTimer = setTimeout(loadFamilias, 400)
-}
-
 function onSearchClear() {
   search.value = ''
   loadFamilias()
-}
-
-function debouncedVincularSearch() {
-  clearTimeout(vincularTimer)
-  if (vincularSearch.value.length < 2) { vincularResultados.value = []; return }
-  vincularTimer = setTimeout(buscarMembros, 400)
 }
 
 async function loadFamilias() {

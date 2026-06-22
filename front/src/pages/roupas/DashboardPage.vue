@@ -151,6 +151,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { pessoasApi } from '@/api/pessoas.api'
 import { roupasApi } from '@/api/roupas.api'
+import { parseLocalDate, formatDate } from '@/utils/date'
 
 const router = useRouter()
 const loading = ref(false)
@@ -209,10 +210,6 @@ function filterUnit() {
   return 'today'
 }
 
-function parseLocalDate(str) {
-  const [y, m, d] = str.split('T')[0].split('-').map(Number)
-  return new Date(y, m - 1, d)
-}
 
 const filteredMovements = computed(() => {
   let list
@@ -260,11 +257,6 @@ const statCards = computed(() => [
   { label: 'Peças doadas', value: stats.value.saidas, icon: 'mdi-arrow-up-circle', iconColor: 'warning', iconClass: 'icon-warning' },
 ])
 
-function formatDate(dateStr) {
-  return parseLocalDate(dateStr).toLocaleDateString('pt-BR', {
-    day: '2-digit', month: 'short', year: 'numeric',
-  })
-}
 
 onMounted(async () => {
   loading.value = true

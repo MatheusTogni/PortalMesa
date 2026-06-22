@@ -255,6 +255,8 @@ import { useAuthStore } from '@/stores/auth.store'
 import { useSnackbarStore } from '@/stores/snackbar.store'
 import { pessoasApi } from '@/api/pessoas.api'
 import { roupasApi } from '@/api/roupas.api'
+import { parseLocalDate, formatDate } from '@/utils/date'
+import { useDebounce } from '@/composables/useDebounce'
 import MovimentacaoFormDialog from '@/components/MovimentacaoFormDialog.vue'
 import PessoaFormDialog from '@/components/PessoaFormDialog.vue'
 const PessoaDetalhePage = defineAsyncComponent(() => import('@/pages/roupas/PessoaDetalhePage.vue'))
@@ -285,8 +287,6 @@ const loadingPessoas = ref(false)
 const pessoasList = ref([])
 const pessoaSearch = ref('')
 const buscouPessoas = ref(false)
-let searchTimer = null
-
 const filters = [
   { label: 'Tudo', value: 'all', icon: 'mdi-calendar-blank' },
   { label: 'Este mês', value: 'month', icon: 'mdi-calendar-month' },
@@ -335,10 +335,6 @@ function filterUnit() {
   return 'today'
 }
 
-function parseLocalDate(str) {
-  const [y, m, d] = str.split('T')[0].split('-').map(Number)
-  return new Date(y, m - 1, d)
-}
 
 const filteredMovements = computed(() => {
   let list
@@ -389,24 +385,22 @@ function lastMovByPessoa(pessoaId) {
   return movements.value.find((m) => m.pessoa_id === pessoaId) ?? null
 }
 
-function formatDate(dateStr) {
-  return parseLocalDate(dateStr).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })
-}
 
 function initials(nome) {
   if (!nome) return ''
   return nome.split(' ').slice(0, 2).map((n) => n[0]).join('').toUpperCase()
 }
 
+const debouncedLoadPessoas = useDebounce(loadPessoas)
+
 function debouncedPessoaSearch() {
-  clearTimeout(searchTimer)
   const termo = (pessoaSearch.value ?? '').trim()
   if (!termo) {
     buscouPessoas.value = false
     pessoasList.value = []
     return
   }
-  searchTimer = setTimeout(loadPessoas, 400)
+  debouncedLoadPessoas()
 }
 
 function onPessoaClear() {

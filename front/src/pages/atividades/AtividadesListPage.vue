@@ -135,6 +135,7 @@ import { useSnackbarStore } from '@/stores/snackbar.store'
 import { modulosConfig } from '@/config/modulos.js'
 import EsporteFormDialog from '@/components/EsporteFormDialog.vue'
 import VincularAlunoDialog from '@/components/VincularAlunoDialog.vue'
+import { useDebounce } from '@/composables/useDebounce'
 
 const snackbar = useSnackbarStore()
 
@@ -154,7 +155,7 @@ const editarOpen = ref(false)
 const vincularOpen = ref(false)
 const deleteConfirmOpen = ref(false)
 const atividadeSelecionada = ref(null)
-let searchTimer = null
+const debouncedSearch = useDebounce(carregarAtividades)
 
 onMounted(carregarAtividades)
 
@@ -167,11 +168,6 @@ async function carregarAtividades() {
   } finally {
     loading.value = false
   }
-}
-
-function debouncedSearch() {
-  clearTimeout(searchTimer)
-  searchTimer = setTimeout(carregarAtividades, 400)
 }
 
 function onClear() {
