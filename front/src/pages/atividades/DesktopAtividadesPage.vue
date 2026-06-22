@@ -383,18 +383,18 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted, defineAsyncComponent } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth.store'
 import { useSnackbarStore } from '@/stores/snackbar.store'
 import { atividadesApi } from '@/api/atividades.api'
 import { modulosConfig } from '@/config/modulos.js'
 import { useDebounce } from '@/composables/useDebounce'
-import ChamadaDialog from '@/components/ChamadaDialog.vue'
-import RelatorioEsportesDialog from '@/components/RelatorioEsportesDialog.vue'
-import EsporteFormDialog from '@/components/EsporteFormDialog.vue'
-import AlunoFormDialog from '@/components/AlunoFormDialog.vue'
-import VincularAlunoDialog from '@/components/VincularAlunoDialog.vue'
+const ChamadaDialog = defineAsyncComponent(() => import('@/components/ChamadaDialog.vue'))
+const RelatorioEsportesDialog = defineAsyncComponent(() => import('@/components/RelatorioEsportesDialog.vue'))
+const EsporteFormDialog = defineAsyncComponent(() => import('@/components/EsporteFormDialog.vue'))
+const AlunoFormDialog = defineAsyncComponent(() => import('@/components/AlunoFormDialog.vue'))
+const VincularAlunoDialog = defineAsyncComponent(() => import('@/components/VincularAlunoDialog.vue'))
 
 const auth = useAuthStore()
 const snackbar = useSnackbarStore()

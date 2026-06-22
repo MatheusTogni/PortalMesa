@@ -54,20 +54,12 @@ export class FamiliasService {
   async findMembros(familiaId: string) {
     await this.findOne(familiaId);
 
-    const pessoas = await this.db.query(
-      `SELECT id, nome, telefone, 'pessoa' AS tipo FROM pessoas
-       WHERE familia_id = $1 ORDER BY nome`,
+    return this.db.query(
+      `SELECT id, nome, telefone, 'pessoa' AS tipo FROM pessoas WHERE familia_id = $1
+       UNION ALL
+       SELECT id, nome, telefone, 'aluno' AS tipo FROM alunos WHERE familia_id = $1
+       ORDER BY nome`,
       [familiaId],
-    );
-
-    const alunos = await this.db.query(
-      `SELECT id, nome, telefone, 'aluno' AS tipo FROM alunos
-       WHERE familia_id = $1 ORDER BY nome`,
-      [familiaId],
-    );
-
-    return [...pessoas, ...alunos].sort((a: any, b: any) =>
-      a.nome.localeCompare(b.nome),
     );
   }
 
@@ -113,18 +105,12 @@ export class FamiliasService {
 
   async buscarMembros(search: string) {
     const termo = `%${search}%`;
-    const pessoas = await this.db.query(
-      `SELECT id, nome, telefone, 'pessoa' AS tipo, familia_id FROM pessoas
-       WHERE nome ILIKE $1 ORDER BY nome LIMIT 20`,
-      [termo],
-    );
-    const alunos = await this.db.query(
-      `SELECT id, nome, telefone, 'aluno' AS tipo, familia_id FROM alunos
-       WHERE nome ILIKE $1 ORDER BY nome LIMIT 20`,
-      [termo],
-    );
-    return [...pessoas, ...alunos].sort((a: any, b: any) =>
-      a.nome.localeCompare(b.nome),
+    return this.db.query(
+      `SELECT id, nome, telefone, 'pessoa' AS tipo, familia_id FROM pessoas WHERE nome ILIKE $1
+       UNION ALL
+       SELECT id, nome, telefone, 'aluno' AS tipo, familia_id FROM alunos WHERE nome ILIKE $1
+       ORDER BY nome LIMIT 40`,
+      [termo, termo],
     );
   }
 }

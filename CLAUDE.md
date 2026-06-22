@@ -115,6 +115,18 @@ Se a funcionalidade nova usar uma sub-página no mobile, atualizar `isSubPage` e
 
 Configurado via `vite-plugin-pwa` no `vite.config.mts`. Manifest gerado automaticamente no build. Service worker com `autoUpdate` e cache de API via `NetworkFirst`. Ícones em `public/icons/`.
 
+## Performance do frontend
+
+- **Dialogs em páginas Desktop sempre com `defineAsyncComponent`** — nunca usar `import` estático para dialogs nos arquivos `Desktop*.vue`. O padrão correto é:
+  ```js
+  const MeuDialog = defineAsyncComponent(() => import('@/components/MeuDialog.vue'))
+  ```
+  Assim o bundle do dialog só carrega quando o usuário abre o dialog pela primeira vez.
+
+- **Nunca adicionar dependências de backend no `package.json` do frontend** — bibliotecas como `sharp`, `fs-extra`, etc. não pertencem ao frontend e inflam o `node_modules` sem nenhum benefício.
+
+- **Rotas do router já usam lazy loading** — manter o padrão `() => import(...)` em todas as rotas. Nunca importar páginas estaticamente no router.
+
 ## Como rodar
 
 ```bash

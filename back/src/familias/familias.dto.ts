@@ -1,4 +1,4 @@
-import { IsString, IsNotEmpty, IsOptional, IsUUID, MaxLength } from 'class-validator';
+import { IsString, IsNotEmpty, IsOptional, IsUUID, MaxLength, IsIn } from 'class-validator';
 
 export class CreateFamiliaDto {
   @IsString()
@@ -19,9 +19,8 @@ export class VincularMembroDto {
   @IsUUID()
   id: string;
 
-  @IsString()
-  @IsNotEmpty()
-  tipo: string; // 'pessoa' | 'aluno'
+  @IsIn(['pessoa', 'aluno'])
+  tipo: string;
 }
 
 export class BuscaMembroDto {

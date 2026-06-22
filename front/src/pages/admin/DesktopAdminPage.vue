@@ -375,27 +375,34 @@
       <template v-else-if="moduloAtivo === 'usuarios'">
         <div class="usuarios-list">
           <div class="section-title mb-3">Usuários cadastrados</div>
-          <v-data-table
-            :headers="usuariosHeaders"
-            :items="usuarios"
-            :loading="loading"
-            density="comfortable"
-            class="usuarios-table"
-            no-data-text="Nenhum usuário encontrado"
-          >
-            <template #item.modulo="{ item }">
-              <v-chip
-                size="small"
-                :color="corDoModulo(item.modulo)"
-                variant="tonal"
-              >
-                {{ item.modulo ?? '—' }}
-              </v-chip>
-            </template>
-            <template #item.created_at="{ item }">
-              {{ formatDate(item.created_at) }}
-            </template>
-          </v-data-table>
+          <div v-if="loading" class="stats-loading">
+            <v-progress-circular indeterminate size="24" color="#F44336" />
+          </div>
+          <table v-else class="usuarios-table">
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>Login</th>
+                <th>Módulo</th>
+                <th>Criado em</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-if="!usuarios.length">
+                <td colspan="4" class="usuarios-empty">Nenhum usuário encontrado</td>
+              </tr>
+              <tr v-for="u in usuarios" :key="u.id">
+                <td>{{ u.nome }}</td>
+                <td>{{ u.login }}</td>
+                <td>
+                  <span class="modulo-badge-chip" :style="{ color: corDoModulo(u.modulo), borderColor: corDoModulo(u.modulo) }">
+                    {{ u.modulo ?? '—' }}
+                  </span>
+                </td>
+                <td>{{ formatDate(u.created_at) }}</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </template>
 
@@ -442,13 +449,6 @@ const subtituloAtual = computed(() => {
 const chamadasDoModulo = computed(() =>
   (recentes.value.chamadas ?? []).filter(c => c.modulo === moduloAtivo.value)
 )
-
-const usuariosHeaders = [
-  { title: 'Nome', key: 'nome' },
-  { title: 'Login', key: 'login' },
-  { title: 'Módulo', key: 'modulo' },
-  { title: 'Criado em', key: 'created_at' },
-]
 
 function corDoModulo(modulo) {
   const map = { roupas: '#1565C0', familias: '#4DB6AC', esportes: '#FF9800', artes: '#9C27B0', admin: '#F44336' }
@@ -741,7 +741,53 @@ onMounted(loadData)
 }
 
 .usuarios-table {
-  background: #1e1e1e !important;
+  width: 100%;
+  border-collapse: collapse;
+  background: #1e1e1e;
   border-radius: 12px;
+  overflow: hidden;
+}
+
+.usuarios-table th {
+  text-align: left;
+  padding: 12px 16px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: rgba(255,255,255,0.4);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.usuarios-table td {
+  padding: 12px 16px;
+  font-size: 13px;
+  color: rgba(255,255,255,0.85);
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.usuarios-table tr:last-child td {
+  border-bottom: none;
+}
+
+.usuarios-table tr:hover td {
+  background: rgba(255,255,255,0.03);
+}
+
+.modulo-badge-chip {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 20px;
+  border: 1px solid;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.usuarios-empty {
+  text-align: center;
+  color: rgba(255,255,255,0.3);
+  padding: 24px !important;
 }
 </style>

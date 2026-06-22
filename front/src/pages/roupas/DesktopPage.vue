@@ -257,10 +257,10 @@ import { pessoasApi } from '@/api/pessoas.api'
 import { roupasApi } from '@/api/roupas.api'
 import { parseLocalDate, formatDate } from '@/utils/date'
 import { useDebounce } from '@/composables/useDebounce'
-import MovimentacaoFormDialog from '@/components/MovimentacaoFormDialog.vue'
-import PessoaFormDialog from '@/components/PessoaFormDialog.vue'
+const MovimentacaoFormDialog = defineAsyncComponent(() => import('@/components/MovimentacaoFormDialog.vue'))
+const PessoaFormDialog = defineAsyncComponent(() => import('@/components/PessoaFormDialog.vue'))
 const PessoaDetalhePage = defineAsyncComponent(() => import('@/pages/roupas/PessoaDetalhePage.vue'))
-import RelatoriosDialog from '@/components/RelatoriosDialog.vue'
+const RelatoriosDialog = defineAsyncComponent(() => import('@/components/RelatoriosDialog.vue'))
 
 const auth = useAuthStore()
 const snackbar = useSnackbarStore()
