@@ -1,4 +1,11 @@
 export const modulosConfig = {
+  admin: {
+    label: 'Administração',
+    cor: '#F44336',
+    corRgb: '244,67,54',
+    avatarGradient: 'linear-gradient(135deg, #F44336, #B71C1C)',
+    icone: 'mdi-shield-crown-outline',
+  },
   familias: {
     label: 'Famílias',
     cor: '#4DB6AC',

@@ -26,6 +26,7 @@ const router = createRouter({
         const modulosComChamadas = ['esportes', 'artes']
         if (modulosComChamadas.includes(modulo)) return `/${modulo}-chamadas`
         if (modulo === 'familias') return '/familias'
+        if (modulo === 'admin') return '/admin'
         return `/${modulo}`
       },
     },
@@ -53,6 +54,10 @@ const router = createRouter({
     {
       path: '/relatorios',
       component: () => import('@/pages/roupas/DashboardPage.vue'),
+    },
+    {
+      path: '/admin',
+      component: () => import('@/pages/admin/AdminPage.vue'),
     },
     {
       path: '/familias',
@@ -123,6 +128,7 @@ router.beforeEach((to) => {
     const modulosComChamadas = ['esportes', 'artes']
     if (modulosComChamadas.includes(modulo)) return `/${modulo}-chamadas`
     if (modulo === 'familias') return '/familias'
+    if (modulo === 'admin') return '/admin'
     return `/${modulo}`
   }
 })

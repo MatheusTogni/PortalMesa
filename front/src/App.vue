@@ -37,6 +37,7 @@
       <template v-if="auth.isAuthenticated && lgAndUp && !isDetailPage">
         <DesktopPage v-if="modulo === 'roupas'" />
         <DesktopFamiliasPage v-else-if="modulo === 'familias'" />
+        <DesktopAdminPage v-else-if="modulo === 'admin'" />
         <DesktopAtividadesPage v-else />
       </template>
       <router-view v-else />
@@ -88,6 +89,12 @@
           <span>Ver Todas</span>
         </v-btn>
       </template>
+      <template v-else-if="modulo === 'admin'">
+        <v-btn value="admin" @click="router.push('/admin')">
+          <v-icon>mdi-shield-crown-outline</v-icon>
+          <span>Painel</span>
+        </v-btn>
+      </template>
       <template v-else>
         <v-btn value="roupas" @click="router.push('/roupas')">
           <v-icon>mdi-hanger</v-icon>
@@ -122,14 +129,16 @@
 </template>
 
 <script setup>
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, defineAsyncComponent } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useDisplay } from 'vuetify'
 import { useAuthStore } from '@/stores/auth.store'
 import { useSnackbarStore } from '@/stores/snackbar.store'
-import DesktopPage from '@/pages/roupas/DesktopPage.vue'
-import DesktopAtividadesPage from '@/pages/atividades/DesktopAtividadesPage.vue'
-import DesktopFamiliasPage from '@/pages/familias/DesktopFamiliasPage.vue'
+
+const DesktopPage = defineAsyncComponent(() => import('@/pages/roupas/DesktopPage.vue'))
+const DesktopAtividadesPage = defineAsyncComponent(() => import('@/pages/atividades/DesktopAtividadesPage.vue'))
+const DesktopFamiliasPage = defineAsyncComponent(() => import('@/pages/familias/DesktopFamiliasPage.vue'))
+const DesktopAdminPage = defineAsyncComponent(() => import('@/pages/admin/DesktopAdminPage.vue'))
 
 const { lgAndUp } = useDisplay()
 
@@ -144,6 +153,7 @@ const moduloTitle = computed(() => {
   if (modulo.value === 'esportes') return 'Esportes'
   if (modulo.value === 'artes') return 'Técnicas de Artes'
   if (modulo.value === 'familias') return 'Famílias'
+  if (modulo.value === 'admin') return 'Administração'
   return 'Doação de Roupas'
 })
 
@@ -151,6 +161,7 @@ const moduloBarColor = computed(() => {
   if (modulo.value === 'esportes') return '#FF9800'
   if (modulo.value === 'artes') return '#9C27B0'
   if (modulo.value === 'familias') return '#00897B'
+  if (modulo.value === 'admin') return '#F44336'
   return 'primary'
 })
 
@@ -158,6 +169,7 @@ const moduloNavColor = computed(() => {
   if (modulo.value === 'esportes') return '#FF9800'
   if (modulo.value === 'artes') return '#9C27B0'
   if (modulo.value === 'familias') return '#4DB6AC'
+  if (modulo.value === 'admin') return '#F44336'
   return '#7EB8FF'
 })
 
@@ -165,6 +177,7 @@ const moduloIcon = computed(() => {
   if (modulo.value === 'esportes') return 'mdi-trophy-outline'
   if (modulo.value === 'artes') return 'mdi-palette-outline'
   if (modulo.value === 'familias') return 'mdi-home-heart'
+  if (modulo.value === 'admin') return 'mdi-shield-crown-outline'
   return 'mdi-hand-heart'
 })
 
@@ -217,7 +230,8 @@ watch(
     else if (path === '/relatorios') activeTab.value = 'relatorios'
     else if (path === '/familias-lista') activeTab.value = 'familias-lista'
     else if (path.startsWith('/familias')) activeTab.value = 'familias'
-    else activeTab.value = modulo.value === 'esportes' ? 'esportes' : modulo.value === 'artes' ? 'artes' : modulo.value === 'familias' ? 'familias' : 'roupas'
+    else if (path === '/admin') activeTab.value = 'admin'
+    else activeTab.value = modulo.value === 'esportes' ? 'esportes' : modulo.value === 'artes' ? 'artes' : modulo.value === 'familias' ? 'familias' : modulo.value === 'admin' ? 'admin' : 'roupas'
   },
   { immediate: true },
 )

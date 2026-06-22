@@ -14,11 +14,13 @@ Após cada melhoria ou atualização no projeto, revisar este arquivo e verifica
 
 ## Como o projeto funciona
 
-Sistema de gestão para uma instituição social com 3 módulos, controlados pelo campo `modulo` do usuário no banco:
+Sistema de gestão para uma instituição social com 5 módulos, controlados pelo campo `modulo` do usuário no banco:
 
 - `roupas` — doação de roupas para beneficiários (lógica diferente dos outros)
 - `esportes` — chamadas de frequência para modalidades esportivas
 - `artes` — chamadas de frequência para técnicas de artes
+- `familias` — cadastro de famílias e vínculo de pessoas/alunos
+- `admin` — painel administrativo com relatórios consolidados de todos os módulos (cor vermelha `#F44336`)
 
 O usuário faz login e é redirecionado automaticamente para o módulo que lhe pertence. Não há troca de módulo em runtime.
 
@@ -29,7 +31,10 @@ front/src/
   config/modulos.js          ← cores, ícones e labels por módulo (fonte da verdade)
   pages/atividades/           ← páginas unificadas para esportes e artes
   pages/roupas/               ← módulo de roupas (separado, lógica diferente)
+  pages/familias/             ← módulo de famílias
+  pages/admin/                ← módulo admin (DesktopAdminPage.vue + AdminPage.vue)
   components/                 ← dialogs reutilizáveis entre módulos
+  api/                        ← um arquivo .ts por módulo (pessoas, roupas, atividades, familias, admin)
   router/index.ts             ← guard JWT + redirect por módulo
   stores/auth.store.ts        ← token JWT + user (modulo, nome, id)
 
@@ -38,6 +43,8 @@ back/src/
   atividades/                    ← alunos, chamadas, frequências, vínculos
   pessoas/                       ← beneficiários do módulo roupas
   roupas/                        ← movimentações de doação
+  familias/                      ← famílias e vínculo de membros
+  admin/                         ← relatórios consolidados (somente leitura)
   auth/                          ← login JWT
 ```
 
@@ -54,7 +61,7 @@ Para adicionar um novo módulo do tipo atividades:
 
 - Raw SQL em todos os serviços via `this.db.query()` e `this.db.queryOne()`
 - IDs são UUID (PostgreSQL)
-- Autenticação via JWT guard — `@UseGuards(JwtGuard)` nos controllers
+- Autenticação via `@RequireModulo('nome_do_modulo')` nos controllers — o decorator está em `auth/jwt.guard.ts` e restringe o acesso por módulo do usuário no JWT
 - Variáveis de ambiente: `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASS`, `DB_NAME`, `JWT_SECRET`
 - **Sempre criar DTOs para toda entrada de dados** (create, update, query params), usando `class-validator` para validação (`@IsString()`, `@IsNotEmpty()`, `@IsOptional()`, etc.).
 - **Sempre que criar ou alterar tabelas, colunas ou índices no banco, atualizar `back/schema.sql`** para refletir o estado atual completo do banco.
@@ -69,7 +76,7 @@ Usa `lgAndUp` do Vuetify (`lg` = 1145px). Abaixo disso é mobile, acima é deskt
 
 ### Desktop (≥ 1145px)
 
-- Renderiza `DesktopPage.vue` (roupas) ou `DesktopAtividadesPage.vue` (esportes/artes) diretamente no `<v-main>`
+- Renderiza o Desktop*.vue do módulo do usuário diretamente no `<v-main>`: `DesktopPage.vue` (roupas), `DesktopFamiliasPage.vue` (familias), `DesktopAdminPage.vue` (admin), `DesktopAtividadesPage.vue` (esportes/artes)
 - Layout sidebar (240px fixo) + main content
 - Sidebar tem logo, badge do módulo, ações, filtros e lista de atividades
 - Main tem topbar com título/subtítulo, stat cards em grid, e grid de registros
@@ -80,10 +87,12 @@ Usa `lgAndUp` do Vuetify (`lg` = 1145px). Abaixo disso é mobile, acima é deskt
 
 - Renderiza via `<router-view>` — cada rota aponta para uma página mobile específica
 - `<v-app-bar>` aparece no topo com título do módulo e botão de logout
-- `<v-bottom-navigation>` aparece no rodapé com 3 abas por módulo:
+- `<v-bottom-navigation>` aparece no rodapé com abas por módulo:
   - **Roupas**: Roupas / Pessoas / Movimentações
   - **Esportes**: Chamadas / Alunos / Esportes
   - **Artes**: Chamadas / Alunos / Técnicas
+  - **Famílias**: Famílias / Ver Todas
+  - **Admin**: Painel (aba única)
 - Páginas mobile usam `padding-bottom: 96px` para não ficarem cobertas pela bottom navigation
 - Páginas de lista (`*-lista`) e detalhe (`/pessoas/:id`) são sub-páginas: escondem as abas, mostram app bar com botão voltar e título da sub-página
 
