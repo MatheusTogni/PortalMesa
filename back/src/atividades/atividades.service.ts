@@ -373,6 +373,15 @@ export class AtividadesService {
     );
   }
 
+  async buscarPessoasParaResponsavel(search?: string) {
+    const where = search ? `WHERE nome ILIKE $1` : '';
+    const params = search ? [`%${search}%`] : [];
+    return this.db.query(
+      `SELECT id, nome FROM pessoas ${where} ORDER BY nome LIMIT 30`,
+      params,
+    );
+  }
+
   async frequenciaByAluno(alunoId: string) {
     return this.db.query(
       `SELECT
