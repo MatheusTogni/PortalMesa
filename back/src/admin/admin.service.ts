@@ -1,5 +1,6 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
+import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class AdminService {
@@ -87,6 +88,56 @@ export class AdminService {
       FROM usuarios
       ORDER BY nome
     `);
+  }
+
+  async createUsuario(dto: { nome: string; login: string; senha: string; modulo: string }) {
+    const existing = await this.db.queryOne(`SELECT id FROM usuarios WHERE login = $1`, [dto.login]);
+    if (existing) throw new ConflictException('Login já está em uso');
+
+    const senha_hash = await bcrypt.hash(dto.senha, 10);
+    return this.db.queryOne(
+      `INSERT INTO usuarios (nome, login, senha_hash, modulo)
+       VALUES ($1, $2, $3, $4)
+       RETURNING id, nome, login, modulo, created_at`,
+      [dto.nome, dto.login, senha_hash, dto.modulo],
+    );
+  }
+
+  async updateUsuario(id: string, dto: { nome?: string; login?: string; modulo?: string }) {
+    const user = await this.db.queryOne(`SELECT id FROM usuarios WHERE id = $1`, [id]);
+    if (!user) throw new NotFoundException('Usuário não encontrado');
+
+    if (dto.login) {
+      const existing = await this.db.queryOne(
+        `SELECT id FROM usuarios WHERE login = $1 AND id != $2`,
+        [dto.login, id],
+      );
+      if (existing) throw new ConflictException('Login já está em uso');
+    }
+
+    return this.db.queryOne(
+      `UPDATE usuarios
+       SET nome   = COALESCE($2, nome),
+           login  = COALESCE($3, login),
+           modulo = COALESCE($4, modulo)
+       WHERE id = $1
+       RETURNING id, nome, login, modulo, created_at`,
+      [id, dto.nome ?? null, dto.login ?? null, dto.modulo ?? null],
+    );
+  }
+
+  async updateSenha(id: string, novaSenha: string) {
+    const user = await this.db.queryOne(`SELECT id FROM usuarios WHERE id = $1`, [id]);
+    if (!user) throw new NotFoundException('Usuário não encontrado');
+
+    const senha_hash = await bcrypt.hash(novaSenha, 10);
+    await this.db.query(`UPDATE usuarios SET senha_hash = $2 WHERE id = $1`, [id, senha_hash]);
+  }
+
+  async removeUsuario(id: string) {
+    const user = await this.db.queryOne(`SELECT id FROM usuarios WHERE id = $1`, [id]);
+    if (!user) throw new NotFoundException('Usuário não encontrado');
+    await this.db.query(`DELETE FROM usuarios WHERE id = $1`, [id]);
   }
 
   async getAtividadesRecentes() {

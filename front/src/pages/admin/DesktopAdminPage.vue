@@ -374,7 +374,12 @@
       <!-- Usuários -->
       <template v-else-if="moduloAtivo === 'usuarios'">
         <div class="usuarios-list">
-          <div class="section-title mb-3">Usuários cadastrados</div>
+          <div class="d-flex align-center justify-space-between mb-3">
+            <div class="section-title mb-0">Usuários cadastrados</div>
+            <v-btn variant="flat" color="#F44336" size="small" rounded="lg" class="text-none" prepend-icon="mdi-plus" @click="abrirCriar">
+              Novo usuário
+            </v-btn>
+          </div>
           <div v-if="loading" class="stats-loading">
             <v-progress-circular indeterminate size="24" color="#F44336" />
           </div>
@@ -385,11 +390,12 @@
                 <th>Login</th>
                 <th>Módulo</th>
                 <th>Criado em</th>
+                <th></th>
               </tr>
             </thead>
             <tbody>
               <tr v-if="!usuarios.length">
-                <td colspan="4" class="usuarios-empty">Nenhum usuário encontrado</td>
+                <td colspan="5" class="usuarios-empty">Nenhum usuário encontrado</td>
               </tr>
               <tr v-for="u in usuarios" :key="u.id">
                 <td>{{ u.nome }}</td>
@@ -400,10 +406,37 @@
                   </span>
                 </td>
                 <td>{{ formatDate(u.created_at) }}</td>
+                <td class="usuarios-acoes">
+                  <v-btn icon size="x-small" variant="text" color="rgba(255,255,255,0.5)" @click="abrirEditar(u)" title="Editar">
+                    <v-icon size="16">mdi-pencil-outline</v-icon>
+                  </v-btn>
+                  <v-btn icon size="x-small" variant="text" color="rgba(255,255,255,0.5)" @click="abrirSenha(u)" title="Trocar senha">
+                    <v-icon size="16">mdi-lock-outline</v-icon>
+                  </v-btn>
+                  <v-btn icon size="x-small" variant="text" color="error" @click="abrirDeletar(u)" title="Excluir">
+                    <v-icon size="16">mdi-delete-outline</v-icon>
+                  </v-btn>
+                </td>
               </tr>
             </tbody>
           </table>
         </div>
+
+        <UsuarioFormDialog v-model="usuarioFormOpen" :usuario="usuarioSelecionado" :modo="usuarioModo" @saved="loadData" />
+
+        <v-dialog v-model="deletarOpen" max-width="360" persistent>
+          <v-card rounded="xl" color="#1A2535" style="border: 1px solid rgba(239,83,80,0.3)">
+            <v-card-text class="pa-6 text-center">
+              <v-icon size="44" color="error" class="mb-3">mdi-alert-circle-outline</v-icon>
+              <p class="text-body-1 font-weight-bold mb-1">Excluir usuário?</p>
+              <p class="text-body-2 text-medium-emphasis">{{ usuarioSelecionado?.nome }} perderá o acesso ao sistema.</p>
+            </v-card-text>
+            <v-card-actions class="px-6 pb-5" style="gap: 8px">
+              <v-btn variant="flat" color="secondary" rounded="lg" class="text-none flex-grow-1" @click="deletarOpen = false">Cancelar</v-btn>
+              <v-btn variant="flat" color="error" rounded="lg" class="text-none flex-grow-1" :loading="deletando" @click="confirmarDeletar">Excluir</v-btn>
+            </v-card-actions>
+          </v-card>
+        </v-dialog>
       </template>
 
     </main>
@@ -411,15 +444,60 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, defineAsyncComponent } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth.store'
 import { useSnackbarStore } from '@/stores/snackbar.store'
 import { adminApi } from '@/api/admin.api'
 
+const UsuarioFormDialog = defineAsyncComponent(() => import('@/components/UsuarioFormDialog.vue'))
+
 const auth = useAuthStore()
 const snackbar = useSnackbarStore()
 const router = useRouter()
+
+const usuarioFormOpen = ref(false)
+const usuarioSelecionado = ref(null)
+const usuarioModo = ref('criar')
+const deletarOpen = ref(false)
+const deletando = ref(false)
+
+function abrirCriar() {
+  usuarioSelecionado.value = null
+  usuarioModo.value = 'criar'
+  usuarioFormOpen.value = true
+}
+
+function abrirEditar(u) {
+  usuarioSelecionado.value = u
+  usuarioModo.value = 'editar'
+  usuarioFormOpen.value = true
+}
+
+function abrirSenha(u) {
+  usuarioSelecionado.value = u
+  usuarioModo.value = 'senha'
+  usuarioFormOpen.value = true
+}
+
+function abrirDeletar(u) {
+  usuarioSelecionado.value = u
+  deletarOpen.value = true
+}
+
+async function confirmarDeletar() {
+  deletando.value = true
+  try {
+    await adminApi.removeUsuario(usuarioSelecionado.value.id)
+    snackbar.notify('Usuário excluído', 'success')
+    deletarOpen.value = false
+    loadData()
+  } catch {
+    snackbar.notify('Erro ao excluir usuário', 'error')
+  } finally {
+    deletando.value = false
+  }
+}
 
 const loading = ref(false)
 const moduloAtivo = ref('geral')
@@ -793,5 +871,10 @@ onMounted(loadData)
   text-align: center;
   color: rgba(255,255,255,0.3);
   padding: 24px !important;
+}
+
+.usuarios-acoes {
+  text-align: right;
+  white-space: nowrap;
 }
 </style>
