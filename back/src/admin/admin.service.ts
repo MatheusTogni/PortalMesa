@@ -27,7 +27,7 @@ export class AdminService {
   async getResumoRoupas() {
     const stats = await this.db.queryOne<any>(`
       SELECT
-        (SELECT COUNT(*)::int FROM pessoas) AS total_pessoas,
+        (SELECT COUNT(*)::int FROM pessoas_roupas) AS total_pessoas,
         (SELECT COUNT(*)::int FROM movimentacoes_roupas) AS total_movimentacoes,
         (SELECT COUNT(*)::int FROM movimentacoes_roupas WHERE tipo = 'saida') AS total_doacoes,
         (SELECT COALESCE(SUM(qtd_roupas + qtd_calcados + qtd_acessorios), 0)::int FROM movimentacoes_roupas WHERE tipo = 'saida') AS total_pecas_doadas,
@@ -40,7 +40,7 @@ export class AdminService {
     const stats = await this.db.queryOne<any>(`
       SELECT
         (SELECT COUNT(*)::int FROM familias) AS total_familias,
-        (SELECT COUNT(*)::int FROM pessoas WHERE familia_id IS NOT NULL) AS pessoas_vinculadas,
+        (SELECT COUNT(*)::int FROM pessoas_roupas WHERE familia_id IS NOT NULL) AS pessoas_vinculadas,
         (SELECT COUNT(*)::int FROM alunos WHERE familia_id IS NOT NULL AND ativo = true) AS alunos_vinculados,
         (SELECT COUNT(*)::int FROM familias WHERE created_at >= NOW() - INTERVAL '30 days') AS familias_ultimo_mes
     `);
@@ -150,7 +150,7 @@ export class AdminService {
         mr.data_movimentacao AS data,
         'roupas' AS modulo
       FROM movimentacoes_roupas mr
-      JOIN pessoas p ON p.id = mr.pessoa_id
+      JOIN pessoas_roupas p ON p.id = mr.pessoa_id
       ORDER BY mr.created_at DESC
       LIMIT 5
     `);

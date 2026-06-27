@@ -12,7 +12,7 @@ export class RoupasService {
               m.data_movimentacao, m.observacoes, m.created_at,
               p.id AS pessoa_id, p.nome AS pessoa_nome
        FROM movimentacoes_roupas m
-       JOIN pessoas p ON p.id = m.pessoa_id
+       JOIN pessoas_roupas p ON p.id = m.pessoa_id
        ORDER BY m.data_movimentacao DESC, p.nome`,
     );
   }

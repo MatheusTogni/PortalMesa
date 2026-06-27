@@ -2,7 +2,7 @@
 
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
-CREATE TABLE pessoas (
+CREATE TABLE pessoas_roupas (
   id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   nome        TEXT NOT NULL,
   telefone    TEXT,
@@ -16,7 +16,7 @@ CREATE TABLE pessoas (
 
 CREATE TABLE movimentacoes_roupas (
   id                 UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  pessoa_id          UUID NOT NULL REFERENCES pessoas(id) ON DELETE CASCADE,
+  pessoa_id          UUID NOT NULL REFERENCES pessoas_roupas(id) ON DELETE CASCADE,
   tipo               TEXT NOT NULL DEFAULT 'saida',
   qtd_roupas         INTEGER NOT NULL DEFAULT 0,
   qtd_calcados       INTEGER NOT NULL DEFAULT 0,

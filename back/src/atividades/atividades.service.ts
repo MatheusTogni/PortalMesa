@@ -377,7 +377,7 @@ export class AtividadesService {
     const where = search ? `WHERE nome ILIKE $1` : '';
     const params = search ? [`%${search}%`] : [];
     return this.db.query(
-      `SELECT id, nome FROM pessoas ${where} ORDER BY nome LIMIT 30`,
+      `SELECT id, nome FROM pessoas_roupas ${where} ORDER BY nome LIMIT 30`,
       params,
     );
   }

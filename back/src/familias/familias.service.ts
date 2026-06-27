@@ -55,7 +55,7 @@ export class FamiliasService {
     await this.findOne(familiaId);
 
     return this.db.query(
-      `SELECT id, nome, telefone, 'pessoa' AS tipo FROM pessoas WHERE familia_id = $1
+      `SELECT id, nome, telefone, 'pessoa' AS tipo FROM pessoas_roupas WHERE familia_id = $1
        UNION ALL
        SELECT id, nome, telefone, 'aluno' AS tipo FROM alunos WHERE familia_id = $1
        ORDER BY nome`,
@@ -68,12 +68,12 @@ export class FamiliasService {
 
     if (tipo === 'pessoa') {
       const pessoa = await this.db.queryOne(
-        `SELECT id FROM pessoas WHERE id = $1`,
+        `SELECT id FROM pessoas_roupas WHERE id = $1`,
         [membroId],
       );
       if (!pessoa) throw new NotFoundException('Pessoa não encontrada');
       await this.db.query(
-        `UPDATE pessoas SET familia_id = $1 WHERE id = $2`,
+        `UPDATE pessoas_roupas SET familia_id = $1 WHERE id = $2`,
         [familiaId, membroId],
       );
     } else {
@@ -92,7 +92,7 @@ export class FamiliasService {
   async desvincularMembro(membroId: string, tipo: string) {
     if (tipo === 'pessoa') {
       await this.db.query(
-        `UPDATE pessoas SET familia_id = NULL WHERE id = $1`,
+        `UPDATE pessoas_roupas SET familia_id = NULL WHERE id = $1`,
         [membroId],
       );
     } else {
@@ -106,7 +106,7 @@ export class FamiliasService {
   async buscarMembros(search: string) {
     const termo = `%${search}%`;
     return this.db.query(
-      `SELECT id, nome, telefone, 'pessoa' AS tipo, familia_id FROM pessoas WHERE nome ILIKE $1
+      `SELECT id, nome, telefone, 'pessoa' AS tipo, familia_id FROM pessoas_roupas WHERE nome ILIKE $1
        UNION ALL
        SELECT id, nome, telefone, 'aluno' AS tipo, familia_id FROM alunos WHERE nome ILIKE $1
        ORDER BY nome LIMIT 40`,
