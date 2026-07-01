@@ -49,12 +49,12 @@ export class FamiliasController {
 
   @Patch(':id/vincular')
   vincular(@Param('id') id: string, @Body() dto: VincularMembroDto) {
-    return this.familiasService.vincularMembro(id, dto.id, dto.tipo);
+    return this.familiasService.vincularMembro(id, dto.id);
   }
 
-  @Patch('desvincular/:tipo/:membroId')
+  @Patch('desvincular/:membroId')
   @HttpCode(HttpStatus.NO_CONTENT)
-  desvincular(@Param('membroId') membroId: string, @Param('tipo') tipo: string) {
-    return this.familiasService.desvincularMembro(membroId, tipo);
+  desvincular(@Param('membroId') membroId: string) {
+    return this.familiasService.desvincularMembro(membroId);
   }
 }

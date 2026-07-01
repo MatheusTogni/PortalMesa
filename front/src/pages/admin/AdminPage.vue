@@ -52,12 +52,8 @@
               <span class="stat-chip-lbl">Famílias</span>
             </div>
             <div class="stat-chip">
-              <span class="stat-chip-val">{{ resumo.familias.pessoas_vinculadas }}</span>
-              <span class="stat-chip-lbl">Pessoas</span>
-            </div>
-            <div class="stat-chip">
-              <span class="stat-chip-val">{{ resumo.familias.alunos_vinculados }}</span>
-              <span class="stat-chip-lbl">Alunos</span>
+              <span class="stat-chip-val">{{ resumo.familias.membros_vinculados }}</span>
+              <span class="stat-chip-lbl">Membros</span>
             </div>
           </div>
 

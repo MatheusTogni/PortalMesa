@@ -22,9 +22,9 @@ export const familiasApi = {
   remove: (id: string) =>
     api.delete(`/familias/${id}`),
 
-  vincular: (familiaId: string, id: string, tipo: string) =>
-    api.patch(`/familias/${familiaId}/vincular`, { id, tipo }),
+  vincular: (familiaId: string, id: string) =>
+    api.patch(`/familias/${familiaId}/vincular`, { id }),
 
-  desvincular: (tipo: string, membroId: string) =>
-    api.patch(`/familias/desvincular/${tipo}/${membroId}`),
+  desvincular: (membroId: string) =>
+    api.patch(`/familias/desvincular/${membroId}`),
 }

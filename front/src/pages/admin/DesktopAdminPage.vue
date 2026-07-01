@@ -116,12 +116,8 @@
                 <div class="stat-label">Famílias</div>
               </div>
               <div class="stat-item">
-                <div class="stat-value">{{ resumo.familias.pessoas_vinculadas }}</div>
-                <div class="stat-label">Pessoas</div>
-              </div>
-              <div class="stat-item">
-                <div class="stat-value">{{ resumo.familias.alunos_vinculados }}</div>
-                <div class="stat-label">Alunos</div>
+                <div class="stat-value">{{ resumo.familias.membros_vinculados }}</div>
+                <div class="stat-label">Membros</div>
               </div>
               <div class="stat-item">
                 <div class="stat-value">{{ resumo.familias.familias_ultimo_mes }}</div>
@@ -277,13 +273,8 @@
           </div>
           <div class="stat-card">
             <v-icon size="28" color="#4DB6AC">mdi-account</v-icon>
-            <div class="stat-card-value">{{ resumo.familias.pessoas_vinculadas }}</div>
-            <div class="stat-card-label">Pessoas vinculadas</div>
-          </div>
-          <div class="stat-card">
-            <v-icon size="28" color="#4DB6AC">mdi-account-school</v-icon>
-            <div class="stat-card-value">{{ resumo.familias.alunos_vinculados }}</div>
-            <div class="stat-card-label">Alunos vinculados</div>
+            <div class="stat-card-value">{{ resumo.familias.membros_vinculados }}</div>
+            <div class="stat-card-label">Membros vinculados</div>
           </div>
           <div class="stat-card">
             <v-icon size="28" color="#4DB6AC">mdi-calendar-month</v-icon>

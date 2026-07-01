@@ -40,8 +40,7 @@ export class AdminService {
     const stats = await this.db.queryOne<any>(`
       SELECT
         (SELECT COUNT(*)::int FROM familias) AS total_familias,
-        (SELECT COUNT(*)::int FROM pessoas_roupas WHERE familia_id IS NOT NULL) AS pessoas_vinculadas,
-        (SELECT COUNT(*)::int FROM alunos WHERE familia_id IS NOT NULL AND ativo = true) AS alunos_vinculados,
+        (SELECT COUNT(*)::int FROM pessoas_acompanhamento WHERE familia_id IS NOT NULL) AS membros_vinculados,
         (SELECT COUNT(*)::int FROM familias WHERE created_at >= NOW() - INTERVAL '30 days') AS familias_ultimo_mes
     `);
     return stats;

@@ -55,62 +55,40 @@ export class FamiliasService {
     await this.findOne(familiaId);
 
     return this.db.query(
-      `SELECT id, nome, telefone, 'pessoa' AS tipo FROM pessoas_roupas WHERE familia_id = $1
-       UNION ALL
-       SELECT id, nome, telefone, 'aluno' AS tipo FROM alunos WHERE familia_id = $1
+      `SELECT id, nome, telefone FROM pessoas_acompanhamento WHERE familia_id = $1
        ORDER BY nome`,
       [familiaId],
     );
   }
 
-  async vincularMembro(familiaId: string, membroId: string, tipo: string) {
+  async vincularMembro(familiaId: string, membroId: string) {
     await this.findOne(familiaId);
 
-    if (tipo === 'pessoa') {
-      const pessoa = await this.db.queryOne(
-        `SELECT id FROM pessoas_roupas WHERE id = $1`,
-        [membroId],
-      );
-      if (!pessoa) throw new NotFoundException('Pessoa não encontrada');
-      await this.db.query(
-        `UPDATE pessoas_roupas SET familia_id = $1 WHERE id = $2`,
-        [familiaId, membroId],
-      );
-    } else {
-      const aluno = await this.db.queryOne(
-        `SELECT id FROM alunos WHERE id = $1`,
-        [membroId],
-      );
-      if (!aluno) throw new NotFoundException('Aluno não encontrado');
-      await this.db.query(
-        `UPDATE alunos SET familia_id = $1 WHERE id = $2`,
-        [familiaId, membroId],
-      );
-    }
+    const pessoa = await this.db.queryOne(
+      `SELECT id FROM pessoas_acompanhamento WHERE id = $1`,
+      [membroId],
+    );
+    if (!pessoa) throw new NotFoundException('Pessoa não encontrada');
+    await this.db.query(
+      `UPDATE pessoas_acompanhamento SET familia_id = $1 WHERE id = $2`,
+      [familiaId, membroId],
+    );
   }
 
-  async desvincularMembro(membroId: string, tipo: string) {
-    if (tipo === 'pessoa') {
-      await this.db.query(
-        `UPDATE pessoas_roupas SET familia_id = NULL WHERE id = $1`,
-        [membroId],
-      );
-    } else {
-      await this.db.query(
-        `UPDATE alunos SET familia_id = NULL WHERE id = $1`,
-        [membroId],
-      );
-    }
+  async desvincularMembro(membroId: string) {
+    await this.db.query(
+      `UPDATE pessoas_acompanhamento SET familia_id = NULL WHERE id = $1`,
+      [membroId],
+    );
   }
 
   async buscarMembros(search: string) {
     const termo = `%${search}%`;
     return this.db.query(
-      `SELECT id, nome, telefone, 'pessoa' AS tipo, familia_id FROM pessoas_roupas WHERE nome ILIKE $1
-       UNION ALL
-       SELECT id, nome, telefone, 'aluno' AS tipo, familia_id FROM alunos WHERE nome ILIKE $1
+      `SELECT id, nome, telefone, familia_id FROM pessoas_acompanhamento
+       WHERE nome ILIKE $1
        ORDER BY nome LIMIT 40`,
-      [termo, termo],
+      [termo],
     );
   }
 }

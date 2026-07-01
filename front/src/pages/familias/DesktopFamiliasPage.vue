@@ -175,23 +175,14 @@
         </div>
 
         <div v-else class="membros-grid">
-          <div v-for="(m, i) in membros" :key="m.id + m.tipo" class="membro-card" :style="{ animationDelay: `${i * 30}ms` }">
-            <v-avatar size="42" rounded="lg" :style="{ background: m.tipo === 'pessoa' ? 'linear-gradient(135deg,#3E7DCA,#576470)' : 'linear-gradient(135deg,#7B5EA7,#4A3570)' }">
+          <div v-for="(m, i) in membros" :key="m.id" class="membro-card" :style="{ animationDelay: `${i * 30}ms` }">
+            <v-avatar size="42" rounded="lg" style="background: linear-gradient(135deg,#3E7DCA,#576470)">
               <span class="text-white font-weight-bold text-subtitle-2">{{ initials(m.nome) }}</span>
             </v-avatar>
             <div class="membro-card-body">
               <span class="membro-nome">{{ m.nome }}</span>
               <span v-if="m.telefone" class="membro-info"><v-icon size="11">mdi-phone</v-icon> {{ m.telefone }}</span>
             </div>
-            <v-chip
-              size="x-small"
-              rounded="lg"
-              :color="m.tipo === 'pessoa' ? '#7EB8FF' : '#9C27B0'"
-              variant="tonal"
-              class="membro-chip"
-            >
-              {{ m.tipo === 'pessoa' ? 'Pessoa' : 'Aluno' }}
-            </v-chip>
             <button class="btn-desvincular" @click="desvincular(m)">
               <v-icon size="16" color="rgba(255,255,255,0.3)">mdi-link-off</v-icon>
             </button>
@@ -236,6 +227,13 @@
     </v-dialog>
 
     <!-- Vincular membro -->
+    <PessoaAcompanhamentoFormDialog
+      v-model="pessoaFormOpen"
+      :pessoa="null"
+      :nome-inicial="vincularSearch"
+      :familia-id="familiaAtiva?.id"
+      @saved="onPessoaCriada"
+    />
     <v-dialog v-model="vincularOpen" max-width="480" persistent>
       <v-card rounded="xl" style="background-color: #1E2530; border: 1px solid rgba(77,182,172,0.3)">
         <v-card-title class="px-6 py-4" style="display: flex; align-items: center; justify-content: space-between">
@@ -262,26 +260,34 @@
           <div v-else-if="vincularResultados.length > 0" class="mt-3" style="display: flex; flex-direction: column; gap: 6px">
             <div
               v-for="r in vincularResultados"
-              :key="r.id + r.tipo"
+              :key="r.id"
               class="vincular-item"
               :class="{ 'ja-vinculado': r.familia_id }"
               @click="!r.familia_id && vincularMembro(r)"
             >
-              <v-avatar size="36" rounded="lg" :style="{ background: r.tipo === 'pessoa' ? 'linear-gradient(135deg,#3E7DCA,#576470)' : 'linear-gradient(135deg,#7B5EA7,#4A3570)' }">
+              <v-avatar size="36" rounded="lg" style="background: linear-gradient(135deg,#3E7DCA,#576470)">
                 <span class="text-white font-weight-bold" style="font-size: 12px">{{ initials(r.nome) }}</span>
               </v-avatar>
               <div style="flex: 1; min-width: 0">
                 <div class="font-weight-semibold text-body-2 text-truncate">{{ r.nome }}</div>
                 <div v-if="r.telefone" class="text-caption text-medium-emphasis">{{ r.telefone }}</div>
               </div>
-              <v-chip size="x-small" rounded="lg" :color="r.tipo === 'pessoa' ? '#7EB8FF' : '#9C27B0'" variant="tonal">
-                {{ r.tipo === 'pessoa' ? 'Pessoa' : 'Aluno' }}
-              </v-chip>
               <span v-if="r.familia_id" class="text-caption" style="color: rgba(255,255,255,0.3); font-size: 10px; white-space: nowrap">já vinculado</span>
             </div>
           </div>
-          <div v-else-if="vincularSearch.length > 1" class="mt-4 text-center text-medium-emphasis text-body-2">
-            Nenhum resultado
+          <div v-else-if="vincularSearch.length > 1" class="mt-4 text-center">
+            <p class="text-body-2 text-medium-emphasis mb-2">Nenhuma pessoa encontrada</p>
+            <v-btn
+              color="success"
+              variant="tonal"
+              size="small"
+              rounded="lg"
+              prepend-icon="mdi-account-plus"
+              class="text-none"
+              @click="pessoaFormOpen = true"
+            >
+              Cadastrar nova pessoa
+            </v-btn>
           </div>
         </v-card-text>
       </v-card>
@@ -308,12 +314,14 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, defineAsyncComponent, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth.store'
 import { useSnackbarStore } from '@/stores/snackbar.store'
 import { familiasApi } from '@/api/familias.api'
 import { useDebounce } from '@/composables/useDebounce'
+
+const PessoaAcompanhamentoFormDialog = defineAsyncComponent(() => import('@/components/PessoaAcompanhamentoFormDialog.vue'))
 
 const auth = useAuthStore()
 const snackbar = useSnackbarStore()
@@ -335,6 +343,7 @@ const vincularOpen = ref(false)
 const vincularSearch = ref('')
 const vincularResultados = ref([])
 const loadingVincular = ref(false)
+const pessoaFormOpen = ref(false)
 
 const confirmDeleteOpen = ref(false)
 const deleting = ref(false)
@@ -435,7 +444,7 @@ async function salvarFamilia() {
 
 async function vincularMembro(membro) {
   try {
-    await familiasApi.vincular(familiaAtiva.value.id, membro.id, membro.tipo)
+    await familiasApi.vincular(familiaAtiva.value.id, membro.id)
     snackbar.notify(`${membro.nome} vinculado!`)
     vincularOpen.value = false
     vincularSearch.value = ''
@@ -447,10 +456,20 @@ async function vincularMembro(membro) {
   }
 }
 
+async function onPessoaCriada(pessoa) {
+  snackbar.notify(`${pessoa.nome} cadastrado e vinculado!`)
+  pessoaFormOpen.value = false
+  vincularOpen.value = false
+  vincularSearch.value = ''
+  vincularResultados.value = []
+  const { data } = await familiasApi.getMembros(familiaAtiva.value.id)
+  membros.value = data
+}
+
 async function desvincular(membro) {
   try {
-    await familiasApi.desvincular(membro.tipo, membro.id)
-    membros.value = membros.value.filter(m => !(m.id === membro.id && m.tipo === membro.tipo))
+    await familiasApi.desvincular(membro.id)
+    membros.value = membros.value.filter(m => m.id !== membro.id)
     snackbar.notify(`${membro.nome} desvinculado`)
   } catch {
     snackbar.notify('Erro ao desvincular', 'error')

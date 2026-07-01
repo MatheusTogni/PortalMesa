@@ -19,7 +19,7 @@ Sistema de gestão para uma instituição social com 5 módulos, controlados pel
 - `roupas` — doação de roupas para beneficiários (lógica diferente dos outros)
 - `esportes` — chamadas de frequência para modalidades esportivas
 - `artes` — chamadas de frequência para técnicas de artes
-- `familias` — cadastro de famílias e vínculo de pessoas/alunos
+- `familias` — cadastro de famílias e vínculo de pessoas de acompanhamento (tabela `pessoas_acompanhamento`, própria desse módulo — não usa `pessoas_roupas` nem `alunos`)
 - `admin` — painel administrativo com relatórios consolidados de todos os módulos (cor vermelha `#F44336`)
 
 O usuário faz login e é redirecionado automaticamente para o módulo que lhe pertence. Não há troca de módulo em runtime.
@@ -44,6 +44,7 @@ back/src/
   pessoas/                       ← beneficiários do módulo roupas
   roupas/                        ← movimentações de doação
   familias/                      ← famílias e vínculo de membros
+  pessoas-acompanhamento/        ← CRUD de pessoas_acompanhamento, usado só a partir do módulo famílias (@RequireModulo('familias'))
   admin/                         ← relatórios consolidados (somente leitura)
   auth/                          ← login JWT
 ```
@@ -64,7 +65,6 @@ Para adicionar um novo módulo do tipo atividades:
 - Autenticação via `@RequireModulo('nome_do_modulo')` nos controllers — o decorator está em `auth/jwt.guard.ts` e restringe o acesso por módulo do usuário no JWT
 - Variáveis de ambiente: `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASS`, `DB_NAME`, `JWT_SECRET`
 - **Sempre criar DTOs para toda entrada de dados** (create, update, query params), usando `class-validator` para validação (`@IsString()`, `@IsNotEmpty()`, `@IsOptional()`, etc.).
-- **Sempre que criar ou alterar tabelas, colunas ou índices no banco, atualizar `back/schema.sql`** para refletir o estado atual completo do banco.
 
 ## Layout responsivo e PWA
 
