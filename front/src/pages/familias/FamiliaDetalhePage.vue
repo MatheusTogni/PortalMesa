@@ -18,10 +18,10 @@
 
       <!-- Ações -->
       <div class="acoes-row">
-        <v-btn variant="outlined" rounded="lg" size="small" class="text-none" color="#4DB6AC" @click="editOpen = true">
+        <v-btn variant="flat" rounded="lg" size="small" class="text-none" color="#4DB6AC" @click="editOpen = true">
           <v-icon size="15" class="mr-1">mdi-pencil</v-icon> Editar
         </v-btn>
-        <v-btn variant="outlined" rounded="lg" size="small" class="text-none" color="error" @click="confirmDeleteOpen = true">
+        <v-btn variant="flat" rounded="lg" size="small" class="text-none" color="error" @click="confirmDeleteOpen = true">
           <v-icon size="15" class="mr-1">mdi-delete</v-icon> Apagar
         </v-btn>
         <v-btn variant="flat" rounded="lg" size="small" class="text-none" color="#4DB6AC" @click="vincularOpen = true">

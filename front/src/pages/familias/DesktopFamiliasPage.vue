@@ -433,7 +433,7 @@
         </v-card-text>
         <v-divider style="opacity: 0.1" />
         <v-card-actions class="px-6 pb-5 pt-3" style="gap: 8px">
-          <v-btn color="error" variant="outlined" rounded="lg" class="text-none" size="small" @click="pessoaDetalheOpen = false; confirmDeletePessoaOpen = true">
+          <v-btn color="error" variant="flat" rounded="lg" class="text-none" size="small" @click="pessoaDetalheOpen = false; confirmDeletePessoaOpen = true">
             <v-icon size="15" class="mr-1">mdi-delete</v-icon> Apagar
           </v-btn>
           <v-spacer />
