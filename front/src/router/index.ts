@@ -76,6 +76,11 @@ const router = createRouter({
       meta: { tab: 'familias-lista', subPage: true, title: 'Famílias' },
     },
     {
+      path: '/familias-pessoas',
+      component: () => import('@/pages/familias/PessoasAcompanhamentoPage.vue'),
+      meta: { tab: 'familias-pessoas' },
+    },
+    {
       path: '/familias/:id',
       component: () => import('@/pages/familias/FamiliaDetalhePage.vue'),
       meta: { tab: 'familias', subPage: true, title: 'Detalhes da Família', isDetail: true },

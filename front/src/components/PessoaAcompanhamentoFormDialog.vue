@@ -31,7 +31,6 @@
                 v-model="form.genero"
                 :items="['Masculino', 'Feminino', 'Outro']"
                 label="Gênero"
-                prepend-inner-icon="mdi-gender-male-female"
                 clearable
               />
             </v-col>
@@ -50,14 +49,12 @@
               <v-text-field
                 v-model="form.documento"
                 label="Documento"
-                prepend-inner-icon="mdi-card-account-details-outline"
               />
             </v-col>
             <v-col cols="6">
               <v-text-field
                 v-model="form.nacionalidade"
                 label="Nacionalidade"
-                prepend-inner-icon="mdi-flag-outline"
               />
             </v-col>
           </v-row>
@@ -129,6 +126,7 @@
 import { ref, computed, watch } from 'vue'
 import { pessoasAcompanhamentoApi } from '@/api/pessoasAcompanhamento.api'
 import { useDebounce } from '@/composables/useDebounce'
+import { useSnackbarStore } from '@/stores/snackbar.store'
 
 const props = defineProps({
   modelValue: Boolean,
@@ -138,6 +136,8 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['update:modelValue', 'saved'])
+
+const snackbar = useSnackbarStore()
 
 const dialog = computed({
   get: () => props.modelValue,
@@ -246,6 +246,9 @@ async function save() {
       emit('saved', criada)
     }
     dialog.value = false
+  } catch (err) {
+    const msg = err?.response?.data?.message
+    snackbar.notify(msg ?? 'Erro ao salvar pessoa', 'error')
   } finally {
     loading.value = false
   }

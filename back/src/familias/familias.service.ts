@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
 import { CreateFamiliaDto, UpdateFamiliaDto } from './familias.dto';
 
@@ -30,6 +30,11 @@ export class FamiliasService {
   }
 
   async create(dto: CreateFamiliaDto) {
+    const existente = await this.db.queryOne(
+      `SELECT id FROM familias WHERE LOWER(nome) = LOWER($1)`,
+      [dto.nome],
+    );
+    if (existente) throw new ConflictException('Já existe uma família com esse nome');
     return this.db.queryOne(
       `INSERT INTO familias (nome) VALUES ($1)
        RETURNING id, nome, created_at`,
@@ -39,6 +44,13 @@ export class FamiliasService {
 
   async update(id: string, dto: UpdateFamiliaDto) {
     await this.findOne(id);
+    if (dto.nome) {
+      const existente = await this.db.queryOne(
+        `SELECT id FROM familias WHERE LOWER(nome) = LOWER($1) AND id <> $2`,
+        [dto.nome, id],
+      );
+      if (existente) throw new ConflictException('Já existe uma família com esse nome');
+    }
     return this.db.queryOne(
       `UPDATE familias SET nome = COALESCE($2, nome) WHERE id = $1
        RETURNING id, nome, created_at`,

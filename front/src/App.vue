@@ -88,6 +88,10 @@
           <v-icon>mdi-home-group</v-icon>
           <span>Ver Todas</span>
         </v-btn>
+        <v-btn value="familias-pessoas" @click="router.push('/familias-pessoas')">
+          <v-icon>mdi-account-group</v-icon>
+          <span>Pessoas</span>
+        </v-btn>
       </template>
       <template v-else-if="modulo === 'admin'">
         <v-btn value="admin" @click="router.push('/admin')">

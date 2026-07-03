@@ -17,13 +17,35 @@
           <span>Famílias</span>
         </div>
 
+        <div class="sidebar-section-label" style="margin-top: 28px">Visualizar</div>
+        <nav class="sidebar-nav">
+          <button class="nav-item" :class="{ accent: viewAtiva === 'familias' }" @click="viewAtiva = 'familias'; familiaAtiva = null">
+            <div class="nav-icon" style="background: rgba(77,182,172,0.2)">
+              <v-icon size="18" color="#4DB6AC">mdi-home-group</v-icon>
+            </div>
+            <span>Famílias</span>
+          </button>
+          <button class="nav-item" :class="{ accent: viewAtiva === 'pessoas' }" @click="viewAtiva = 'pessoas'; familiaAtiva = null; loadPessoas()">
+            <div class="nav-icon" style="background: rgba(77,182,172,0.2)">
+              <v-icon size="18" color="#4DB6AC">mdi-account-group</v-icon>
+            </div>
+            <span>Pessoas</span>
+          </button>
+        </nav>
+
         <div class="sidebar-section-label" style="margin-top: 28px">Ações</div>
         <nav class="sidebar-nav">
-          <button class="nav-item accent" @click="familiaFormOpen = true; familiaEdit = null">
+          <button v-if="viewAtiva === 'familias'" class="nav-item accent" @click="familiaFormOpen = true; familiaEdit = null">
             <div class="nav-icon" style="background: rgba(77,182,172,0.2)">
               <v-icon size="18" color="#4DB6AC">mdi-home-plus</v-icon>
             </div>
             <span>Nova Família</span>
+          </button>
+          <button v-else class="nav-item accent" @click="pessoaNovaOpen = true">
+            <div class="nav-icon" style="background: rgba(77,182,172,0.2)">
+              <v-icon size="18" color="#4DB6AC">mdi-account-plus</v-icon>
+            </div>
+            <span>Nova Pessoa</span>
           </button>
         </nav>
 
@@ -62,12 +84,13 @@
       <!-- Top bar -->
       <div class="topbar">
         <div>
-          <h1 class="topbar-title">Famílias</h1>
-          <p class="topbar-sub">Gerencie famílias e seus membros</p>
+          <h1 class="topbar-title">{{ viewAtiva === 'pessoas' ? 'Pessoas' : 'Famílias' }}</h1>
+          <p class="topbar-sub">{{ viewAtiva === 'pessoas' ? 'Pessoas de acompanhamento cadastradas' : 'Gerencie famílias e seus membros' }}</p>
         </div>
         <div style="display: flex; gap: 10px">
           <div class="search-wrap">
             <v-text-field
+              v-if="viewAtiva === 'familias'"
               v-model="search"
               placeholder="Buscar família..."
               prepend-inner-icon="mdi-magnify"
@@ -80,6 +103,21 @@
               style="width: 240px"
               @update:model-value="debouncedSearch"
               @click:clear="onSearchClear"
+            />
+            <v-text-field
+              v-else
+              v-model="searchPessoas"
+              placeholder="Buscar pessoa..."
+              prepend-inner-icon="mdi-magnify"
+              clearable
+              variant="outlined"
+              rounded="xl"
+              density="compact"
+              hide-details
+              bg-color="#1A2535"
+              style="width: 240px"
+              @update:model-value="debouncedSearchPessoas"
+              @click:clear="onSearchPessoasClear"
             />
           </div>
         </div>
@@ -98,94 +136,135 @@
         </div>
       </div>
 
-      <!-- Listagem de famílias (sem família selecionada) -->
-      <template v-if="!familiaAtiva">
-        <div class="section-header">
-          <h2 class="section-title">Todas as Famílias</h2>
-          <span class="section-count">{{ familias.length }} família{{ familias.length !== 1 ? 's' : '' }}</span>
-        </div>
-
-        <div v-if="loading" class="state-center">
-          <v-progress-circular indeterminate color="#4DB6AC" size="44" />
-        </div>
-
-        <div v-else-if="familias.length === 0" class="state-center state-empty">
-          <v-icon size="52" color="rgba(255,255,255,0.15)">mdi-home-off-outline</v-icon>
-          <p>Nenhuma família cadastrada</p>
-          <button class="btn-ghost" @click="familiaFormOpen = true; familiaEdit = null">Cadastrar família</button>
-        </div>
-
-        <div v-else class="familias-grid">
-          <div
-            v-for="(f, i) in familias"
-            :key="f.id"
-            class="familia-card"
-            :style="{ animationDelay: `${i * 30}ms` }"
-            @click="selectFamilia(f)"
-          >
-            <div class="familia-card-avatar">
-              <v-icon size="24" color="#4DB6AC">mdi-home-heart</v-icon>
-            </div>
-            <div class="familia-card-body">
-              <span class="familia-card-nome">{{ f.nome }}</span>
-              <span class="familia-card-data">Desde {{ formatDate(f.created_at) }}</span>
-            </div>
-            <v-icon size="18" color="rgba(255,255,255,0.2)">mdi-chevron-right</v-icon>
+      <!-- ── View: Famílias ── -->
+      <template v-if="viewAtiva === 'familias'">
+        <!-- Listagem -->
+        <template v-if="!familiaAtiva">
+          <div class="section-header">
+            <h2 class="section-title">Todas as Famílias</h2>
+            <span class="section-count">{{ familias.length }} família{{ familias.length !== 1 ? 's' : '' }}</span>
           </div>
-        </div>
+
+          <div v-if="loading" class="state-center">
+            <v-progress-circular indeterminate color="#4DB6AC" size="44" />
+          </div>
+
+          <div v-else-if="familias.length === 0" class="state-center state-empty">
+            <v-icon size="52" color="rgba(255,255,255,0.15)">mdi-home-off-outline</v-icon>
+            <p>Nenhuma família cadastrada</p>
+            <button class="btn-ghost" @click="familiaFormOpen = true; familiaEdit = null">Cadastrar família</button>
+          </div>
+
+          <div v-else class="familias-grid">
+            <div
+              v-for="(f, i) in familias"
+              :key="f.id"
+              class="familia-card"
+              :style="{ animationDelay: `${i * 30}ms` }"
+              @click="selectFamilia(f)"
+            >
+              <div class="familia-card-avatar">
+                <v-icon size="24" color="#4DB6AC">mdi-home-heart</v-icon>
+              </div>
+              <div class="familia-card-body">
+                <span class="familia-card-nome">{{ f.nome }}</span>
+                <span class="familia-card-data">Desde {{ formatDate(f.created_at) }}</span>
+              </div>
+              <v-icon size="18" color="rgba(255,255,255,0.2)">mdi-chevron-right</v-icon>
+            </div>
+          </div>
+        </template>
+
+        <!-- Detalhe da família selecionada -->
+        <template v-else>
+          <div class="detalhe-header">
+            <button class="btn-back" @click="familiaAtiva = null">
+              <v-icon size="16">mdi-arrow-left</v-icon>
+              <span>Voltar</span>
+            </button>
+            <div class="detalhe-titulo">
+              <v-icon size="22" color="#4DB6AC">mdi-home-heart</v-icon>
+              <h2>{{ familiaAtiva.nome }}</h2>
+            </div>
+            <div style="display: flex; gap: 8px">
+              <button class="btn-ghost" @click="familiaEdit = familiaAtiva; familiaFormOpen = true">
+                <v-icon size="15">mdi-pencil</v-icon> Editar
+              </button>
+              <button class="btn-ghost danger" @click="confirmDeleteOpen = true">
+                <v-icon size="15">mdi-delete</v-icon> Apagar
+              </button>
+            </div>
+          </div>
+
+          <div class="section-header" style="margin-top: 24px">
+            <h2 class="section-title">Membros</h2>
+            <span class="section-count">{{ membros.length }} membro{{ membros.length !== 1 ? 's' : '' }}</span>
+            <button class="btn-ghost" style="margin-left: auto" @click="vincularOpen = true">
+              <v-icon size="15">mdi-account-plus</v-icon> Vincular membro
+            </button>
+          </div>
+
+          <div v-if="loadingMembros" class="state-center">
+            <v-progress-circular indeterminate color="#4DB6AC" size="44" />
+          </div>
+
+          <div v-else-if="membros.length === 0" class="state-center state-empty">
+            <v-icon size="52" color="rgba(255,255,255,0.15)">mdi-account-off-outline</v-icon>
+            <p>Nenhum membro vinculado</p>
+            <button class="btn-ghost" @click="vincularOpen = true">Vincular membro</button>
+          </div>
+
+          <div v-else class="membros-grid">
+            <div v-for="(m, i) in membros" :key="m.id" class="membro-card" :style="{ animationDelay: `${i * 30}ms` }">
+              <v-avatar size="42" rounded="lg" style="background: linear-gradient(135deg,#3E7DCA,#576470)">
+                <span class="text-white font-weight-bold text-subtitle-2">{{ initials(m.nome) }}</span>
+              </v-avatar>
+              <div class="membro-card-body">
+                <span class="membro-nome">{{ m.nome }}</span>
+                <span v-if="m.telefone" class="membro-info"><v-icon size="11">mdi-phone</v-icon> {{ m.telefone }}</span>
+              </div>
+              <button class="btn-desvincular" @click="desvincular(m)">
+                <v-icon size="16" color="rgba(255,255,255,0.3)">mdi-link-off</v-icon>
+              </button>
+            </div>
+          </div>
+        </template>
       </template>
 
-      <!-- Detalhe da família selecionada -->
+      <!-- ── View: Pessoas ── -->
       <template v-else>
-        <div class="detalhe-header">
-          <button class="btn-back" @click="familiaAtiva = null">
-            <v-icon size="16">mdi-arrow-left</v-icon>
-            <span>Voltar</span>
-          </button>
-          <div class="detalhe-titulo">
-            <v-icon size="22" color="#4DB6AC">mdi-home-heart</v-icon>
-            <h2>{{ familiaAtiva.nome }}</h2>
-          </div>
-          <div style="display: flex; gap: 8px">
-            <button class="btn-ghost" @click="familiaEdit = familiaAtiva; familiaFormOpen = true">
-              <v-icon size="15">mdi-pencil</v-icon> Editar
-            </button>
-            <button class="btn-ghost danger" @click="confirmDeleteOpen = true">
-              <v-icon size="15">mdi-delete</v-icon> Apagar
-            </button>
-          </div>
+        <div class="section-header">
+          <h2 class="section-title">Todas as Pessoas</h2>
+          <span class="section-count">{{ pessoas.length }} pessoa{{ pessoas.length !== 1 ? 's' : '' }}</span>
         </div>
 
-        <div class="section-header" style="margin-top: 24px">
-          <h2 class="section-title">Membros</h2>
-          <span class="section-count">{{ membros.length }} membro{{ membros.length !== 1 ? 's' : '' }}</span>
-          <button class="btn-ghost" style="margin-left: auto" @click="vincularOpen = true">
-            <v-icon size="15">mdi-account-plus</v-icon> Vincular membro
-          </button>
-        </div>
-
-        <div v-if="loadingMembros" class="state-center">
+        <div v-if="loadingPessoas" class="state-center">
           <v-progress-circular indeterminate color="#4DB6AC" size="44" />
         </div>
 
-        <div v-else-if="membros.length === 0" class="state-center state-empty">
+        <div v-else-if="pessoas.length === 0" class="state-center state-empty">
           <v-icon size="52" color="rgba(255,255,255,0.15)">mdi-account-off-outline</v-icon>
-          <p>Nenhum membro vinculado</p>
-          <button class="btn-ghost" @click="vincularOpen = true">Vincular membro</button>
+          <p>Nenhuma pessoa cadastrada</p>
+          <button class="btn-ghost" @click="pessoaNovaOpen = true">Cadastrar pessoa</button>
         </div>
 
-        <div v-else class="membros-grid">
-          <div v-for="(m, i) in membros" :key="m.id" class="membro-card" :style="{ animationDelay: `${i * 30}ms` }">
-            <v-avatar size="42" rounded="lg" style="background: linear-gradient(135deg,#3E7DCA,#576470)">
-              <span class="text-white font-weight-bold text-subtitle-2">{{ initials(m.nome) }}</span>
+        <div v-else class="pessoas-grid">
+          <div
+            v-for="(p, i) in pessoas"
+            :key="p.id"
+            class="pessoa-card-desktop"
+            :style="{ animationDelay: `${i * 20}ms` }"
+            @click="pessoaSelecionada = p; pessoaDetalheOpen = true"
+          >
+            <v-avatar size="40" rounded="lg" style="background: linear-gradient(135deg,#3E7DCA,#576470); flex-shrink: 0">
+              <span class="text-white font-weight-bold" style="font-size: 13px">{{ initials(p.nome) }}</span>
             </v-avatar>
-            <div class="membro-card-body">
-              <span class="membro-nome">{{ m.nome }}</span>
-              <span v-if="m.telefone" class="membro-info"><v-icon size="11">mdi-phone</v-icon> {{ m.telefone }}</span>
+            <div class="pessoa-card-body">
+              <span class="pessoa-card-nome">{{ p.nome }}</span>
+              <span v-if="p.telefone" class="pessoa-card-info">{{ p.telefone }}</span>
+              <span v-else-if="p.bairro" class="pessoa-card-info">{{ p.bairro }}</span>
             </div>
-            <button class="btn-desvincular" @click="desvincular(m)">
-              <v-icon size="16" color="rgba(255,255,255,0.3)">mdi-link-off</v-icon>
-            </button>
+            <v-icon size="16" color="rgba(255,255,255,0.2)">mdi-chevron-right</v-icon>
           </div>
         </div>
       </template>
@@ -293,7 +372,101 @@
       </v-card>
     </v-dialog>
 
-    <!-- Confirm delete -->
+    <!-- Nova pessoa (view pessoas) -->
+    <PessoaAcompanhamentoFormDialog
+      v-model="pessoaNovaOpen"
+      :pessoa="null"
+      @saved="onPessoaNovaSalva"
+    />
+
+    <!-- Detalhe pessoa -->
+    <v-dialog v-model="pessoaDetalheOpen" max-width="480" persistent scrollable>
+      <v-card v-if="pessoaSelecionada" rounded="xl" style="background-color: #1E2530; border: 1px solid rgba(77,182,172,0.3)">
+        <v-card-title class="px-6 py-4" style="display: flex; align-items: center; justify-content: space-between">
+          <div style="display: flex; align-items: center; gap: 10px">
+            <v-avatar size="36" rounded="lg" style="background: linear-gradient(135deg,#3E7DCA,#576470)">
+              <span class="text-white font-weight-bold" style="font-size: 12px">{{ initials(pessoaSelecionada.nome) }}</span>
+            </v-avatar>
+            <span class="text-subtitle-1 font-weight-bold">{{ pessoaSelecionada.nome }}</span>
+          </div>
+          <v-btn icon="mdi-close" variant="text" size="small" @click="pessoaDetalheOpen = false" />
+        </v-card-title>
+        <v-divider style="opacity: 0.1" />
+        <v-card-text class="px-6 py-4">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px">
+            <div v-if="pessoaSelecionada.telefone" style="display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: rgba(255,255,255,0.75)">
+              <v-icon size="16" color="#4DB6AC">mdi-phone-outline</v-icon>
+              <span>{{ pessoaSelecionada.telefone }}</span>
+            </div>
+            <div v-if="pessoaSelecionada.documento" style="display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: rgba(255,255,255,0.75)">
+              <v-icon size="16" color="#4DB6AC">mdi-card-account-details-outline</v-icon>
+              <span>{{ pessoaSelecionada.documento }}</span>
+            </div>
+            <div v-if="pessoaSelecionada.genero" style="display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: rgba(255,255,255,0.75)">
+              <v-icon size="16" color="#4DB6AC">mdi-account-outline</v-icon>
+              <span>{{ pessoaSelecionada.genero }}</span>
+            </div>
+            <div v-if="pessoaSelecionada.data_nascimento" style="display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: rgba(255,255,255,0.75)">
+              <v-icon size="16" color="#4DB6AC">mdi-cake-variant-outline</v-icon>
+              <span>{{ formatDate(pessoaSelecionada.data_nascimento) }}</span>
+            </div>
+            <div v-if="pessoaSelecionada.nacionalidade" style="display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: rgba(255,255,255,0.75)">
+              <v-icon size="16" color="#4DB6AC">mdi-flag-outline</v-icon>
+              <span>{{ pessoaSelecionada.nacionalidade }}</span>
+            </div>
+            <div v-if="pessoaSelecionada.bairro" style="display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: rgba(255,255,255,0.75)">
+              <v-icon size="16" color="#4DB6AC">mdi-map-marker-outline</v-icon>
+              <span>{{ pessoaSelecionada.bairro }}</span>
+            </div>
+            <div v-if="pessoaSelecionada.endereco" style="display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: rgba(255,255,255,0.75); grid-column: 1 / -1">
+              <v-icon size="16" color="#4DB6AC">mdi-home-outline</v-icon>
+              <span>{{ pessoaSelecionada.endereco }}</span>
+            </div>
+            <div v-if="pessoaSelecionada.observacoes" style="display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: rgba(255,255,255,0.75); grid-column: 1 / -1">
+              <v-icon size="16" color="#4DB6AC">mdi-note-text-outline</v-icon>
+              <span>{{ pessoaSelecionada.observacoes }}</span>
+            </div>
+          </div>
+          <p v-if="!pessoaSelecionada.telefone && !pessoaSelecionada.documento && !pessoaSelecionada.genero && !pessoaSelecionada.data_nascimento && !pessoaSelecionada.bairro && !pessoaSelecionada.endereco" class="text-body-2 text-medium-emphasis text-center py-2">
+            Nenhuma informação adicional
+          </p>
+        </v-card-text>
+        <v-divider style="opacity: 0.1" />
+        <v-card-actions class="px-6 pb-5 pt-3" style="gap: 8px">
+          <v-btn color="error" variant="outlined" rounded="lg" class="text-none" size="small" @click="pessoaDetalheOpen = false; confirmDeletePessoaOpen = true">
+            <v-icon size="15" class="mr-1">mdi-delete</v-icon> Apagar
+          </v-btn>
+          <v-spacer />
+          <v-btn color="#4DB6AC" variant="flat" rounded="lg" class="text-none" size="small" @click="pessoaDetalheOpen = false; pessoaEditOpen = true">
+            <v-icon size="15" class="mr-1">mdi-pencil</v-icon> Editar
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+
+    <!-- Editar pessoa -->
+    <PessoaAcompanhamentoFormDialog
+      v-model="pessoaEditOpen"
+      :pessoa="pessoaSelecionada"
+      @saved="onPessoaEditada"
+    />
+
+    <!-- Confirm delete pessoa -->
+    <v-dialog v-model="confirmDeletePessoaOpen" max-width="340" persistent>
+      <v-card rounded="xl" style="background-color: #1E2530; border: 1px solid rgba(255,82,82,0.3)">
+        <v-card-title class="px-6 py-4">
+          <span class="text-subtitle-1 font-weight-bold">Apagar pessoa?</span>
+        </v-card-title>
+        <v-card-text class="px-6 pb-2">Esta ação não pode ser desfeita.</v-card-text>
+        <v-card-actions class="px-6 pb-5" style="gap: 8px">
+          <v-btn color="#5A6573" variant="flat" rounded="lg" class="text-none" @click="confirmDeletePessoaOpen = false">Cancelar</v-btn>
+          <v-spacer />
+          <v-btn color="error" variant="flat" rounded="lg" class="text-none" :loading="deletingPessoa" @click="deletarPessoa">Apagar</v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+
+    <!-- Confirm delete família -->
     <v-dialog v-model="confirmDeleteOpen" max-width="360" persistent>
       <v-card rounded="xl" style="background-color: #1E2530; border: 1px solid rgba(255,82,82,0.3)">
         <v-card-title class="px-6 py-4">
@@ -319,6 +492,7 @@ import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth.store'
 import { useSnackbarStore } from '@/stores/snackbar.store'
 import { familiasApi } from '@/api/familias.api'
+import { pessoasAcompanhamentoApi } from '@/api/pessoasAcompanhamento.api'
 import { useDebounce } from '@/composables/useDebounce'
 
 const PessoaAcompanhamentoFormDialog = defineAsyncComponent(() => import('@/components/PessoaAcompanhamentoFormDialog.vue'))
@@ -326,6 +500,8 @@ const PessoaAcompanhamentoFormDialog = defineAsyncComponent(() => import('@/comp
 const auth = useAuthStore()
 const snackbar = useSnackbarStore()
 const router = useRouter()
+
+const viewAtiva = ref('familias')
 
 const loading = ref(false)
 const familias = ref([])
@@ -347,6 +523,16 @@ const pessoaFormOpen = ref(false)
 
 const confirmDeleteOpen = ref(false)
 const deleting = ref(false)
+
+const pessoas = ref([])
+const loadingPessoas = ref(false)
+const searchPessoas = ref('')
+const pessoaSelecionada = ref(null)
+const pessoaNovaOpen = ref(false)
+const pessoaDetalheOpen = ref(false)
+const pessoaEditOpen = ref(false)
+const confirmDeletePessoaOpen = ref(false)
+const deletingPessoa = ref(false)
 
 const debouncedSearch = useDebounce(() => loadFamilias())
 const debouncedVincularSearch = useDebounce(() => {
@@ -435,8 +621,9 @@ async function salvarFamilia() {
     familiaFormOpen.value = false
     familiaFormNome.value = ''
     await loadFamilias()
-  } catch {
-    snackbar.notify('Erro ao salvar família', 'error')
+  } catch (err) {
+    const msg = err?.response?.data?.message
+    snackbar.notify(msg ?? 'Erro ao salvar família', 'info')
   } finally {
     saving.value = false
   }
@@ -488,6 +675,51 @@ async function deletarFamilia() {
     snackbar.notify('Erro ao apagar família', 'error')
   } finally {
     deleting.value = false
+  }
+}
+
+async function loadPessoas() {
+  loadingPessoas.value = true
+  try {
+    const { data } = await pessoasAcompanhamentoApi.list(searchPessoas.value || undefined)
+    pessoas.value = data
+  } catch {
+    snackbar.notify('Erro ao carregar pessoas', 'error')
+  } finally {
+    loadingPessoas.value = false
+  }
+}
+
+const debouncedSearchPessoas = useDebounce(() => loadPessoas())
+
+function onSearchPessoasClear() {
+  searchPessoas.value = ''
+  loadPessoas()
+}
+
+function onPessoaNovaSalva() {
+  snackbar.notify('Pessoa cadastrada!')
+  loadPessoas()
+}
+
+function onPessoaEditada() {
+  snackbar.notify('Pessoa atualizada!')
+  pessoaEditOpen.value = false
+  loadPessoas()
+}
+
+async function deletarPessoa() {
+  deletingPessoa.value = true
+  try {
+    await pessoasAcompanhamentoApi.remove(pessoaSelecionada.value.id)
+    snackbar.notify('Pessoa apagada!')
+    confirmDeletePessoaOpen.value = false
+    pessoaSelecionada.value = null
+    await loadPessoas()
+  } catch {
+    snackbar.notify('Erro ao apagar pessoa', 'error')
+  } finally {
+    deletingPessoa.value = false
   }
 }
 
@@ -586,6 +818,13 @@ onMounted(loadFamilias)
 .vincular-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: #141E28; border: 1px solid rgba(255,255,255,0.07); cursor: pointer; transition: border-color 0.15s, background 0.15s; }
 .vincular-item:hover:not(.ja-vinculado) { border-color: rgba(77,182,172,0.4); background: rgba(77,182,172,0.05); }
 .vincular-item.ja-vinculado { opacity: 0.45; cursor: default; }
+
+.pessoas-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.pessoa-card-desktop { background: #1A2535; border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; cursor: pointer; animation: fadeUp 0.35s ease both; transition: border-color 0.15s, transform 0.15s; }
+.pessoa-card-desktop:hover { border-color: rgba(77,182,172,0.3); transform: translateY(-2px); }
+.pessoa-card-body { flex: 1; min-width: 0; }
+.pessoa-card-nome { display: block; font-size: 14px; font-weight: 600; color: white; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pessoa-card-info { display: block; font-size: 11px; color: rgba(255,255,255,0.35); margin-top: 2px; }
 
 @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 </style>

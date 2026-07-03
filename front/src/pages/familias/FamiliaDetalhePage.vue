@@ -242,8 +242,9 @@ async function salvarEdit() {
     familia.value = { ...familia.value, nome: editNome.value.trim() }
     snackbar.notify('Família atualizada!')
     editOpen.value = false
-  } catch {
-    snackbar.notify('Erro ao atualizar família', 'error')
+  } catch (err) {
+    const msg = err?.response?.data?.message
+    snackbar.notify(msg ?? 'Erro ao atualizar família', 'info')
   } finally {
     saving.value = false
   }

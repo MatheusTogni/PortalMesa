@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
 import { CreatePessoaAcompanhamentoDto, UpdatePessoaAcompanhamentoDto } from './pessoas-acompanhamento.dto';
 
@@ -30,7 +30,25 @@ export class PessoasAcompanhamentoService {
     return pessoa;
   }
 
+  private async checkDuplicatas(telefone?: string, documento?: string, excludeId?: string) {
+    if (telefone) {
+      const t = await this.db.queryOne(
+        `SELECT id, nome FROM pessoas_acompanhamento WHERE telefone = $1${excludeId ? ' AND id <> $2' : ''}`,
+        excludeId ? [telefone, excludeId] : [telefone],
+      );
+      if (t) throw new ConflictException(`Telefone já cadastrado para "${t.nome}"`);
+    }
+    if (documento) {
+      const d = await this.db.queryOne(
+        `SELECT id, nome FROM pessoas_acompanhamento WHERE documento = $1${excludeId ? ' AND id <> $2' : ''}`,
+        excludeId ? [documento, excludeId] : [documento],
+      );
+      if (d) throw new ConflictException(`Documento já cadastrado para "${d.nome}"`);
+    }
+  }
+
   async create(dto: CreatePessoaAcompanhamentoDto) {
+    await this.checkDuplicatas(dto.telefone, dto.documento);
     return this.db.queryOne(
       `INSERT INTO pessoas_acompanhamento
          (nome, data_nascimento, genero, documento, telefone, nacionalidade, endereco, bairro, ativo, observacoes, responsavel_id, familia_id)
@@ -55,6 +73,7 @@ export class PessoasAcompanhamentoService {
 
   async update(id: string, dto: UpdatePessoaAcompanhamentoDto) {
     await this.findOne(id);
+    await this.checkDuplicatas(dto.telefone, dto.documento, id);
     return this.db.queryOne(
       `UPDATE pessoas_acompanhamento
        SET nome            = COALESCE($2, nome),

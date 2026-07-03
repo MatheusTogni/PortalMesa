@@ -91,6 +91,9 @@ async function salvar() {
     snackbar.notify('Família cadastrada!')
     familiaFormOpen.value = false
     nome.value = ''
+  } catch (err) {
+    const msg = err?.response?.data?.message
+    snackbar.notify(msg ?? 'Erro ao cadastrar família', 'info')
   } finally {
     saving.value = false
   }
