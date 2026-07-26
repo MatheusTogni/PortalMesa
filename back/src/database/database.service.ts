@@ -28,4 +28,19 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
     const rows = await this.query<T>(sql, params);
     return rows[0] ?? null;
   }
+
+  async withTransaction<T>(fn: (client: import('pg').PoolClient) => Promise<T>): Promise<T> {
+    const client = await this.pool.connect();
+    try {
+      await client.query('BEGIN');
+      const result = await fn(client);
+      await client.query('COMMIT');
+      return result;
+    } catch (err) {
+      await client.query('ROLLBACK');
+      throw err;
+    } finally {
+      client.release();
+    }
+  }
 }

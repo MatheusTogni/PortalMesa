@@ -1,0 +1,202 @@
+<script setup>
+import { ref, computed } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import Drawer from 'primevue/drawer'
+import Toast from 'primevue/toast'
+import ConfirmDialog from 'primevue/confirmdialog'
+import Button from 'primevue/button'
+import IconButton from '@/components/IconButton.vue'
+import { useAuthStore } from '@/stores/auth.store'
+import { modulosConfig } from '@/config/modulos.js'
+
+const auth = useAuthStore()
+const route = useRoute()
+const router = useRouter()
+
+const drawerOpen = ref(false)
+
+const navItems = computed(() => [
+  auth.hasModulo('roupas') && { modulo: 'roupas', label: modulosConfig.roupas.label, icon: modulosConfig.roupas.icone, to: '/roupas' },
+  auth.hasModulo('familias') && { modulo: 'familias', label: modulosConfig.familias.label, icon: modulosConfig.familias.icone, to: '/familias' },
+  auth.hasModulo('admin') && { modulo: 'admin', label: modulosConfig.admin.label, icon: modulosConfig.admin.icone, to: '/admin' },
+].filter(Boolean))
+
+const activeModulo = computed(() => route.meta.modulo)
+
+function navigate(to) {
+  router.push(to)
+  drawerOpen.value = false
+}
+
+function handleLogout() {
+  auth.logout()
+  router.push('/login')
+}
+</script>
+
+<template>
+  <div class="shell">
+    <header class="topbar">
+      <IconButton icon="pi pi-bars" aria-label="Abrir menu" @click="drawerOpen = true" />
+      <span class="topbar-title">Oficinas Mesa</span>
+    </header>
+
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <img src="@/assets/logo.png" alt="Mesa" class="brand-logo" />
+        <span class="brand-name">Oficinas Mesa</span>
+      </div>
+      <nav class="nav-list">
+        <button
+          v-for="item in navItems"
+          :key="item.modulo"
+          class="nav-item"
+          :class="{ active: activeModulo === item.modulo }"
+          :style="activeModulo === item.modulo ? { '--modulo-cor': modulosConfig[item.modulo].cor } : {}"
+          @click="navigate(item.to)"
+        >
+          <i :class="item.icon" />
+          <span>{{ item.label }}</span>
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <IconButton icon="pi pi-sign-out" aria-label="Sair" severity="danger" @click="handleLogout" />
+      </div>
+    </aside>
+
+    <Drawer v-model:visible="drawerOpen" header="Oficinas Mesa">
+      <nav class="nav-list">
+        <button
+          v-for="item in navItems"
+          :key="item.modulo"
+          class="nav-item"
+          :class="{ active: activeModulo === item.modulo }"
+          :style="activeModulo === item.modulo ? { '--modulo-cor': modulosConfig[item.modulo].cor } : {}"
+          @click="navigate(item.to)"
+        >
+          <i :class="item.icon" />
+          <span>{{ item.label }}</span>
+        </button>
+      </nav>
+      <template #footer>
+        <Button label="Sair" icon="pi pi-sign-out" severity="danger" outlined fluid @click="handleLogout" />
+      </template>
+    </Drawer>
+
+    <main class="main-content">
+      <router-view />
+    </main>
+
+    <Toast />
+    <ConfirmDialog :draggable="false" />
+  </div>
+</template>
+
+<style scoped>
+.shell {
+  min-height: 100vh;
+  display: flex;
+}
+
+.topbar {
+  display: none;
+}
+
+.sidebar {
+  width: 240px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--p-content-background);
+  border-right: 1px solid var(--p-content-border-color);
+  padding: 20px 12px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px 24px;
+}
+
+.brand-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.brand-name {
+  font-weight: 700;
+}
+
+.nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: none;
+  background: transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  color: var(--p-text-color);
+  text-align: left;
+}
+
+.nav-item:hover {
+  background: var(--p-content-hover-background);
+}
+
+.nav-item.active {
+  background: color-mix(in srgb, var(--modulo-cor) 18%, transparent);
+  color: var(--modulo-cor);
+  font-weight: 600;
+}
+
+.sidebar-footer {
+  padding: 8px 12px;
+}
+
+.main-content {
+  flex: 1;
+  min-width: 0;
+  padding: 24px;
+}
+
+@media (max-width: 1024px) {
+  .sidebar {
+    display: none;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--p-content-background);
+    border-bottom: 1px solid var(--p-content-border-color);
+  }
+
+  .topbar-title {
+    font-weight: 700;
+  }
+
+  .main-content {
+    padding: 16px;
+  }
+}
+</style>

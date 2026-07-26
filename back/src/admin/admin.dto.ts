@@ -1,4 +1,4 @@
-import { IsString, IsNotEmpty, IsOptional, IsIn, MinLength, MaxLength } from 'class-validator';
+import { IsString, IsNotEmpty, IsOptional, IsIn, IsArray, ArrayNotEmpty, MinLength, MaxLength } from 'class-validator';
 
 const MODULOS = ['roupas', 'esportes', 'artes', 'familias', 'admin'];
 
@@ -17,8 +17,10 @@ export class CreateUsuarioDto {
   @MinLength(6)
   senha: string;
 
-  @IsIn(MODULOS)
-  modulo: string;
+  @IsArray()
+  @ArrayNotEmpty()
+  @IsIn(MODULOS, { each: true })
+  modulos: string[];
 }
 
 export class UpdateUsuarioDto {
@@ -35,8 +37,10 @@ export class UpdateUsuarioDto {
   login?: string;
 
   @IsOptional()
-  @IsIn(MODULOS)
-  modulo?: string;
+  @IsArray()
+  @ArrayNotEmpty()
+  @IsIn(MODULOS, { each: true })
+  modulos?: string[];
 }
 
 export class UpdateSenhaDto {

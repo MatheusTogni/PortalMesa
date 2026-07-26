@@ -53,8 +53,9 @@ export class JwtAuthGuard implements CanActivate {
     ]);
 
     if (requiredModulos && requiredModulos.length > 0) {
-      const userModulo: string | undefined = request.user?.modulo;
-      if (!userModulo || !requiredModulos.includes(userModulo)) {
+      const userModulos: string[] = request.user?.modulos ?? [];
+      const hasAccess = requiredModulos.some((m) => userModulos.includes(m));
+      if (!hasAccess) {
         throw new UnauthorizedException('Acesso negado para este módulo');
       }
     }
