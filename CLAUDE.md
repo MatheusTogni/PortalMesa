@@ -25,10 +25,9 @@ Após cada melhoria ou atualização no projeto, revisar este arquivo e verifica
 
 Sistema de gestão para uma instituição social.
 
-- **`front`** (Vue 3 + PrimeVue 4.5.4) — **frontend padrão do projeto.** Todo desenvolvimento novo acontece aqui.
-- **`old_front`** (Vue 3 + Vuetify) — frontend legado, descontinuado. Mantido no repositório apenas como referência histórica, não é mais buildado nem deployado. Não desenvolver nada nele.
+- **`front`** (Vue 3 + PrimeVue 4.5.4) — único frontend do projeto. Um frontend legado em Vuetify (`old_front`) existiu, mas foi removido do repositório; se precisar consultar seu código, ver histórico do git antes desta remoção.
 
-Backend (`back/`) é compartilhado, mas na prática só é consumido pelo `front`.
+Backend (`back/`) é consumido pelo `front`.
 
 ### Módulos
 
@@ -38,7 +37,7 @@ Backend (`back/`) é compartilhado, mas na prática só é consumido pelo `front
 - `familias` — cadastro de famílias e vínculo de pessoas de acompanhamento (tabela `pessoas_acompanhamento`, própria desse módulo — não usa `pessoas_roupas`)
 - `admin` — painel administrativo com relatórios consolidados (roupas + famílias) e gestão de usuários/permissões
 
-Os módulos `esportes`/`artes` (chamadas de frequência) existiam no `old_front` legado e **não foram portados** para o `front`. O backend (`atividades/`, tabelas relacionadas) continua intacto, apenas não é mais consumido pelo `front`.
+Os módulos `esportes`/`artes` (chamadas de frequência) existiam no frontend legado (removido) e **não foram portados** para o `front`. O backend (`atividades/`, tabelas relacionadas) continua intacto, apenas não é mais consumido pelo `front`.
 
 ### Permissões
 
@@ -90,7 +89,7 @@ back/sql/                        ← scripts SQL numerados, sem framework de mig
 
 ## Layout responsivo e PWA (`front`)
 
-Layout único responsivo (não há mais dois shells separados por breakpoint como no `old_front` legado):
+Layout único responsivo (não há mais dois shells separados por breakpoint como no frontend legado):
 
 - **Sidebar fixa** em telas largas (`AppShell.vue`), sempre visível, com navegação filtrada por `auth.hasModulo(...)`.
 - **Telas estreitas**: sidebar vira um `Drawer` (overlay) acionado por botão hambúrguer numa topbar fina. Não há bottom navigation.
@@ -98,7 +97,7 @@ Layout único responsivo (não há mais dois shells separados por breakpoint com
 
 ### PWA
 
-Configurado via `vite-plugin-pwa` no `vite.config.ts`. Manifest e ícones portados do `old_front` legado (`public/icons/`, `public/favicon.ico`). Service worker com `autoUpdate` e cache de API via `NetworkFirst`.
+Configurado via `vite-plugin-pwa` no `vite.config.ts`. Service worker com `autoUpdate` e cache de API via `NetworkFirst`.
 
 ## Performance do frontend
 
@@ -111,8 +110,6 @@ Configurado via `vite-plugin-pwa` no `vite.config.ts`. Manifest e ícones portad
 # Backend (porta 3000)
 cd back && npm run start:dev
 
-# Frontend (PrimeVue, padrão do projeto)
+# Frontend (PrimeVue)
 cd front && npm run dev
 ```
-
-O `old_front/` legado (Vuetify) não é mais rodado nem deployado — não usar `cd old_front && npm run dev` a não ser que seja explicitamente para consultar código antigo como referência.
