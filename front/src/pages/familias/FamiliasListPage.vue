@@ -80,7 +80,7 @@ onMounted(loadFamilias)
       <h1 class="page-title">Famílias</h1>
       <div class="topbar-actions">
         <Button label="Pessoas de Acompanhamento" icon="pi pi-users" outlined @click="router.push('/familias-pessoas')" />
-        <Button label="Nova Família" icon="pi pi-plus" severity="success" @click="openNovaFamilia" />
+        <Button label="Nova Família" icon="pi pi-plus" @click="openNovaFamilia" />
       </div>
     </div>
 
@@ -126,7 +126,7 @@ onMounted(loadFamilias)
       </FloatLabel>
       <div class="actions-row">
         <Button label="Cancelar" severity="secondary" outlined class="flex-1" @click="familiaFormOpen = false" />
-        <Button label="Salvar" severity="success" class="flex-1" :loading="saving" :disabled="!familiaFormNome.trim()" @click="salvarFamilia" />
+        <Button label="Salvar" class="flex-1" :loading="saving" :disabled="!familiaFormNome.trim()" @click="salvarFamilia" />
       </div>
     </Dialog>
   </div>

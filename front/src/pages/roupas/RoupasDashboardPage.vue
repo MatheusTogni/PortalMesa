@@ -240,7 +240,7 @@ onMounted(loadData)
       </FloatLabel>
       <div class="actions-row">
         <Button label="Fechar" severity="secondary" outlined class="flex-1" @click="cancelCustomFilter" />
-        <Button label="Buscar" severity="success" class="flex-1" :disabled="!customDateStart || !customDateEnd" @click="applyCustomFilter" />
+        <Button label="Buscar" class="flex-1" :disabled="!customDateStart || !customDateEnd" @click="applyCustomFilter" />
       </div>
     </Dialog>
   </div>

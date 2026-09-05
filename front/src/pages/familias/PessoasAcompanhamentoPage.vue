@@ -100,7 +100,7 @@ onMounted(() => load(''))
   <div class="pessoas-acomp-page">
     <div class="topbar">
       <h1 class="page-title">Pessoas de Acompanhamento</h1>
-      <Button label="Nova Pessoa" icon="pi pi-user-plus" severity="success" @click="formOpen = true" />
+      <Button label="Nova Pessoa" icon="pi pi-user-plus" @click="formOpen = true" />
     </div>
 
     <IconField class="mb-4">
@@ -154,7 +154,7 @@ onMounted(() => load(''))
 
       <template #footer>
         <Button label="Apagar" icon="pi pi-trash" severity="danger" outlined @click="confirmDelete" />
-        <Button label="Editar" icon="pi pi-pencil" severity="success" @click="detalheOpen = false; editOpen = true" />
+        <Button label="Editar" icon="pi pi-pencil" @click="detalheOpen = false; editOpen = true" />
       </template>
     </Dialog>
 

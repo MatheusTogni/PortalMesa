@@ -179,7 +179,6 @@ async function handleSubmit({ valid, values }) {
         <Button
           type="submit"
           :label="isEditing ? 'Salvar' : 'Cadastrar'"
-          severity="success"
           :loading="loading"
           class="flex-1"
         />

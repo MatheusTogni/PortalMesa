@@ -234,7 +234,6 @@ async function save() {
                 <Button
                   label="Cadastrar nova pessoa"
                   icon="pi pi-user-plus"
-                  severity="success"
                   outlined
                   size="small"
                   @click="pessoaFormOpen = true"
@@ -283,7 +282,7 @@ async function save() {
 
       <div class="actions-row">
         <Button label="Cancelar" severity="secondary" outlined class="flex-1" @click="dialog = false" />
-        <Button type="submit" label="Revisar" severity="success" class="flex-1" />
+        <Button type="submit" label="Revisar" class="flex-1" />
       </div>
     </Form>
 
@@ -317,7 +316,7 @@ async function save() {
 
       <div class="actions-row">
         <Button label="Cancelar" severity="secondary" outlined class="flex-1" @click="dialog = false" />
-        <Button label="Confirmar" severity="success" :loading="loading" class="flex-1" @click="save" />
+        <Button label="Confirmar" :loading="loading" class="flex-1" @click="save" />
       </div>
     </div>
   </Dialog>

@@ -129,7 +129,7 @@ onMounted(loadData)
         <div class="header-detail"><i class="pi pi-user" /> {{ pessoa.qtd_filhos ?? 0 }} {{ (pessoa.qtd_filhos ?? 0) === 1 ? 'filho' : 'filhos' }} em casa</div>
       </div>
       <div class="header-actions">
-        <IconButton icon="pi pi-pencil" severity="success" @click="pessoaFormOpen = true" />
+        <IconButton icon="pi pi-pencil" @click="pessoaFormOpen = true" />
         <IconButton icon="pi pi-trash" severity="danger" @click="confirmDeletePessoa" />
       </div>
     </div>
@@ -174,7 +174,7 @@ onMounted(loadData)
           <span v-if="mov.qtd_calcados > 0" class="breakdown-chip"><i class="pi pi-box" /> {{ mov.qtd_calcados }} Calçados (Pares)</span>
           <span v-if="mov.qtd_acessorios > 0" class="breakdown-chip"><i class="pi pi-star" /> {{ mov.qtd_acessorios }} Acessórios</span>
           <span class="flex-spacer" />
-          <IconButton icon="pi pi-pencil" size="small" severity="success" @click.stop="openEditMov(mov)" />
+          <IconButton icon="pi pi-pencil" size="small" @click.stop="openEditMov(mov)" />
           <IconButton icon="pi pi-trash" size="small" severity="danger" @click.stop="confirmDeleteMov(mov.id)" />
         </div>
         <div v-if="mov.observacoes" class="mov-obs">"{{ mov.observacoes }}"</div>
