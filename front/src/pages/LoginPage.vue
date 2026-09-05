@@ -51,7 +51,7 @@ async function handleSubmit({ valid, values }) {
         </div>
       </div>
 
-      <Form :resolver="resolver" :initialValues="initialValues" @submit="handleSubmit" class="login-form">
+      <Form v-slot="$form" :resolver="resolver" :initialValues="initialValues" @submit="handleSubmit" class="login-form">
         <FloatLabel variant="on" class="mb-4">
           <InputText id="login" name="login" fluid autofocus />
           <label for="login">Login</label>
