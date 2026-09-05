@@ -1,96 +1,13 @@
-<template>
-  <v-dialog persistent v-model="dialog" max-width="520" scrollable>
-    <v-card rounded="xl" style="background-color: #141E2B; border: 2px solid #3E7DCA; max-height: 88vh">
-      <v-card-title class="px-6 py-0" style="display: flex; align-items: center; justify-content: space-between; min-height: 56px">
-        <div style="display: flex; align-items: center; gap: 10px">
-          <v-icon color="#7EB8FF" size="20">mdi-chart-bar</v-icon>
-          <span class="text-subtitle-1 font-weight-bold">Relatórios Personalizados</span>
-        </div>
-        <v-btn icon="mdi-close" variant="text" size="large" @click="dialog = false" style="margin-right: -8px" />
-      </v-card-title>
-      <v-divider />
-
-      <v-card-text class="pa-4" style="overflow-y: auto">
-
-        <div v-if="loading" class="d-flex justify-center align-center py-12">
-          <v-progress-circular indeterminate color="primary" size="48" />
-        </div>
-
-        <template v-else>
-
-          <!-- Bairros -->
-          <p class="report-title mb-3">
-            <v-icon size="13" color="#7EB8FF" style="margin-right: 5px">mdi-map-marker</v-icon>
-            Bairros com mais doações
-          </p>
-          <div v-if="bairroRanking.length === 0" class="empty-report">Sem dados registrados</div>
-          <div v-for="(item, i) in bairroRanking" :key="item.bairro" class="ranking-row mb-2">
-            <span class="rank-num" :style="{ color: rankColor(i) }">{{ i + 1 }}º</span>
-            <span class="rank-name">{{ item.bairro }}</span>
-            <span class="rank-value">{{ item.total }} peças</span>
-          </div>
-
-          <v-divider class="my-4" style="opacity: 0.12" />
-
-          <!-- Pessoas -->
-          <p class="report-title mb-3">
-            <v-icon size="13" color="#7EB8FF" style="margin-right: 5px">mdi-account-group</v-icon>
-            Pessoas que mais buscaram
-          </p>
-          <div v-if="pessoaRanking.length === 0" class="empty-report">Sem dados registrados</div>
-          <div v-for="(item, i) in pessoaRanking" :key="item.nome + i" class="ranking-row mb-2">
-            <span class="rank-num" :style="{ color: rankColor(i) }">{{ i + 1 }}º</span>
-            <span class="rank-name">{{ item.nome }}</span>
-            <span class="rank-value">{{ item.total }} peças</span>
-          </div>
-
-          <v-divider class="my-4" style="opacity: 0.12" />
-
-          <!-- Distribuição de peças -->
-          <p class="report-title mb-3">
-            <v-icon size="13" color="#7EB8FF" style="margin-right: 5px">mdi-hanger</v-icon>
-            Distribuição de peças
-          </p>
-          <div v-if="totalPecas === 0" class="empty-report">Sem dados registrados</div>
-          <template v-else>
-            <div v-for="item in pecasBreakdown" :key="item.label" class="mb-3">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px">
-                <div style="display: flex; align-items: center; gap: 6px">
-                  <v-icon size="14" :color="item.color">{{ item.icon }}</v-icon>
-                  <span style="font-size: 13px; color: rgba(255,255,255,0.8)">{{ item.label }}</span>
-                </div>
-                <span style="font-size: 13px; font-weight: 600; color: white">{{ item.value }} <span style="color: rgba(255,255,255,0.4); font-weight: 400">({{ item.pct }}%)</span></span>
-              </div>
-              <v-progress-linear :model-value="item.pct" :color="item.color" bg-color="rgba(255,255,255,0.07)" rounded height="7" />
-            </div>
-          </template>
-
-          <v-divider class="my-4" style="opacity: 0.12" />
-
-          <!-- Visitas por pessoa (frequência) -->
-          <p class="report-title mb-3">
-            <v-icon size="13" color="#7EB8FF" style="margin-right: 5px">mdi-calendar-check</v-icon>
-            Frequência de visitas
-          </p>
-          <div v-if="visitasRanking.length === 0" class="empty-report">Sem dados registrados</div>
-          <div v-for="(item, i) in visitasRanking" :key="item.nome + 'v' + i" class="ranking-row mb-2">
-            <span class="rank-num" :style="{ color: rankColor(i) }">{{ i + 1 }}º</span>
-            <span class="rank-name">{{ item.nome }}</span>
-            <span class="rank-value">{{ item.visitas }} {{ item.visitas === 1 ? 'visita' : 'visitas' }}</span>
-          </div>
-
-        </template>
-      </v-card-text>
-    </v-card>
-  </v-dialog>
-</template>
-
 <script setup>
 import { ref, computed, watch } from 'vue'
+import Dialog from 'primevue/dialog'
+import ProgressBar from 'primevue/progressbar'
+import IconButton from '@/components/IconButton.vue'
 import { roupasApi } from '@/api/roupas.api'
 import { pessoasApi } from '@/api/pessoas.api'
-import { useSnackbarStore } from '@/stores/snackbar.store'
-const snackbar = useSnackbarStore()
+import { useNotify } from '@/composables/useNotify'
+
+const { notify } = useNotify()
 
 const props = defineProps({ modelValue: Boolean })
 const emit = defineEmits(['update:modelValue'])
@@ -112,7 +29,7 @@ watch(dialog, async (open) => {
     movements.value = movsRes.data
     pessoas.value = pessoasRes.data
   } catch {
-    snackbar.notify('Erro ao carregar relatório', 'error')
+    notify('Erro ao carregar relatório', 'error')
   } finally {
     loading.value = false
   }
@@ -122,7 +39,7 @@ function rankColor(i) {
   if (i === 0) return '#FFD700'
   if (i === 1) return '#C0C0C0'
   if (i === 2) return '#CD7F32'
-  return 'rgba(255,255,255,0.4)'
+  return 'var(--p-text-muted-color)'
 }
 
 const bairroRanking = computed(() => {
@@ -180,30 +97,115 @@ const pecasBreakdown = computed(() => {
   const acessorios = movements.value.reduce((s, m) => s + m.qtd_acessorios, 0)
   const total = totalPecas.value || 1
   return [
-    { label: 'Roupas', value: roupas, pct: Math.round((roupas / total) * 100), icon: 'mdi-hanger', color: '#7EB8FF' },
-    { label: 'Calçados', value: calcados, pct: Math.round((calcados / total) * 100), icon: 'mdi-shoe-formal', color: '#FF9800' },
-    { label: 'Acessórios', value: acessorios, pct: Math.round((acessorios / total) * 100), icon: 'mdi-star', color: '#4CAF7D' },
+    { label: 'Roupas', value: roupas, pct: Math.round((roupas / total) * 100), icon: 'pi pi-shopping-bag', color: '#7EB8FF' },
+    { label: 'Calçados', value: calcados, pct: Math.round((calcados / total) * 100), icon: 'pi pi-box', color: '#FF9800' },
+    { label: 'Acessórios', value: acessorios, pct: Math.round((acessorios / total) * 100), icon: 'pi pi-star', color: '#4CAF7D' },
   ]
 })
 </script>
 
+<template>
+  <Dialog v-model:visible="dialog" modal :draggable="false" :style="{ width: '520px' }">
+    <template #header>
+      <div class="header-row">
+        <i class="pi pi-chart-bar" style="color: #7EB8FF" />
+        <span class="font-bold">Relatórios Personalizados</span>
+      </div>
+    </template>
+    <template #closebutton>
+      <IconButton icon="pi pi-times" size="small" @click="dialog = false" />
+    </template>
+
+    <div v-if="loading" class="loading-box">
+      <i class="pi pi-spin pi-spinner" style="font-size: 2.5rem" />
+    </div>
+
+    <template v-else>
+      <p class="report-title mb-3"><i class="pi pi-map-marker" style="color: #7EB8FF" /> Bairros com mais doações</p>
+      <div v-if="bairroRanking.length === 0" class="empty-report">Sem dados registrados</div>
+      <div v-for="(item, i) in bairroRanking" :key="item.bairro" class="ranking-row mb-2">
+        <span class="rank-num" :style="{ color: rankColor(i) }">{{ i + 1 }}º</span>
+        <span class="rank-name">{{ item.bairro }}</span>
+        <span class="rank-value">{{ item.total }} peças</span>
+      </div>
+
+      <div class="section-divider" />
+
+      <p class="report-title mb-3"><i class="pi pi-users" style="color: #7EB8FF" /> Pessoas que mais buscaram</p>
+      <div v-if="pessoaRanking.length === 0" class="empty-report">Sem dados registrados</div>
+      <div v-for="(item, i) in pessoaRanking" :key="item.nome + i" class="ranking-row mb-2">
+        <span class="rank-num" :style="{ color: rankColor(i) }">{{ i + 1 }}º</span>
+        <span class="rank-name">{{ item.nome }}</span>
+        <span class="rank-value">{{ item.total }} peças</span>
+      </div>
+
+      <div class="section-divider" />
+
+      <p class="report-title mb-3"><i class="pi pi-shopping-bag" style="color: #7EB8FF" /> Distribuição de peças</p>
+      <div v-if="totalPecas === 0" class="empty-report">Sem dados registrados</div>
+      <template v-else>
+        <div v-for="item in pecasBreakdown" :key="item.label" class="mb-3">
+          <div class="breakdown-row">
+            <div class="breakdown-label">
+              <i :class="item.icon" :style="{ color: item.color }" />
+              <span>{{ item.label }}</span>
+            </div>
+            <span class="breakdown-value">{{ item.value }} <span class="breakdown-pct">({{ item.pct }}%)</span></span>
+          </div>
+          <ProgressBar :value="item.pct" :showValue="false" style="height: 7px" />
+        </div>
+      </template>
+
+      <div class="section-divider" />
+
+      <p class="report-title mb-3"><i class="pi pi-calendar" style="color: #7EB8FF" /> Frequência de visitas</p>
+      <div v-if="visitasRanking.length === 0" class="empty-report">Sem dados registrados</div>
+      <div v-for="(item, i) in visitasRanking" :key="item.nome + 'v' + i" class="ranking-row mb-2">
+        <span class="rank-num" :style="{ color: rankColor(i) }">{{ i + 1 }}º</span>
+        <span class="rank-name">{{ item.nome }}</span>
+        <span class="rank-value">{{ item.visitas }} {{ item.visitas === 1 ? 'visita' : 'visitas' }}</span>
+      </div>
+    </template>
+  </Dialog>
+</template>
+
 <style scoped>
+.header-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.loading-box {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 60px 0;
+}
+
 .report-title {
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.45);
+  color: var(--p-text-muted-color);
   display: flex;
   align-items: center;
+  gap: 5px;
+}
+
+.section-divider {
+  height: 1px;
+  background: var(--p-content-border-color);
+  margin: 16px 0;
 }
 
 .ranking-row {
   display: flex;
   align-items: center;
   gap: 10px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--p-content-hover-background);
+  border: 1px solid var(--p-content-border-color);
   border-radius: 10px;
   padding: 10px 14px;
 }
@@ -218,7 +220,6 @@ const pecasBreakdown = computed(() => {
 .rank-name {
   flex: 1;
   font-size: 13px;
-  color: white;
   font-weight: 500;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -228,14 +229,38 @@ const pecasBreakdown = computed(() => {
 .rank-value {
   font-size: 12px;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--p-text-muted-color);
   flex-shrink: 0;
 }
 
 .empty-report {
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.3);
+  color: var(--p-text-muted-color);
   text-align: center;
   padding: 12px;
+}
+
+.breakdown-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 5px;
+}
+
+.breakdown-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.breakdown-value {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.breakdown-pct {
+  color: var(--p-text-muted-color);
+  font-weight: 400;
 }
 </style>

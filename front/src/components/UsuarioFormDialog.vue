@@ -1,69 +1,18 @@
-<template>
-  <v-dialog v-model="dialog" max-width="440" persistent>
-    <v-card rounded="xl" color="#1A2535">
-      <v-card-title class="px-6 pt-5 pb-2 text-subtitle-1 font-weight-bold">
-        {{ titulo }}
-      </v-card-title>
-
-      <v-card-text class="px-6 pb-2">
-        <v-form ref="formRef">
-
-          <template v-if="modo !== 'senha'">
-            <v-text-field
-              v-model="form.nome"
-              label="Nome"
-              :rules="[v => !!v || 'Obrigatório']"
-              class="mb-3"
-              autofocus
-            />
-            <v-text-field
-              v-model="form.login"
-              label="Login"
-              :rules="[v => !!v || 'Obrigatório']"
-              class="mb-3"
-            />
-            <v-select
-              v-model="form.modulo"
-              label="Módulo"
-              :items="modulos"
-              item-title="label"
-              item-value="value"
-              :rules="[v => !!v || 'Obrigatório']"
-              class="mb-3"
-            />
-          </template>
-
-          <template v-if="modo === 'criar' || modo === 'senha'">
-            <v-text-field
-              v-model="form.senha"
-              label="Senha"
-              :type="showSenha ? 'text' : 'password'"
-              :append-inner-icon="showSenha ? 'mdi-eye-outline' : 'mdi-eye-off-outline'"
-              @click:append-inner="showSenha = !showSenha"
-              :rules="[v => !!v || 'Obrigatório', v => v.length >= 6 || 'Mínimo 6 caracteres']"
-              class="mb-1"
-            />
-          </template>
-
-        </v-form>
-      </v-card-text>
-
-      <v-card-actions class="px-6 pb-5" style="gap: 8px">
-        <v-btn variant="flat" color="secondary" rounded="lg" class="text-none flex-grow-1" @click="dialog = false">
-          Cancelar
-        </v-btn>
-        <v-btn variant="flat" color="#F44336" rounded="lg" class="text-none flex-grow-1" :loading="loading" @click="salvar">
-          Salvar
-        </v-btn>
-      </v-card-actions>
-    </v-card>
-  </v-dialog>
-</template>
-
 <script setup>
 import { ref, computed, watch } from 'vue'
+import { z } from 'zod'
+import { Form } from '@primevue/forms'
+import { zodResolver } from '@primevue/forms/resolvers/zod'
+import Dialog from 'primevue/dialog'
+import InputText from 'primevue/inputtext'
+import Password from 'primevue/password'
+import MultiSelect from 'primevue/multiselect'
+import FloatLabel from 'primevue/floatlabel'
+import Message from 'primevue/message'
+import Button from 'primevue/button'
+import IconButton from '@/components/IconButton.vue'
 import { adminApi } from '@/api/admin.api'
-import { useSnackbarStore } from '@/stores/snackbar.store'
+import { useNotify } from '@/composables/useNotify'
 
 const props = defineProps({
   modelValue: Boolean,
@@ -73,20 +22,14 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue', 'saved'])
 
-const snackbar = useSnackbarStore()
-const formRef = ref(null)
+const { notify } = useNotify()
 const loading = ref(false)
-const showSenha = ref(false)
 
-const modulos = [
-  { label: 'Roupas',   value: 'roupas' },
-  { label: 'Esportes', value: 'esportes' },
-  { label: 'Artes',    value: 'artes' },
+const modulosOptions = [
+  { label: 'Doação de Roupas', value: 'roupas' },
   { label: 'Famílias', value: 'familias' },
-  { label: 'Admin',    value: 'admin' },
+  { label: 'Administração', value: 'admin' },
 ]
-
-const form = ref({ nome: '', login: '', modulo: '', senha: '' })
 
 const dialog = computed({
   get: () => props.modelValue,
@@ -99,38 +42,151 @@ const titulo = computed(() => {
   return 'Trocar senha'
 })
 
+const modulosSelecionados = ref([])
+
+const initialValues = ref({ nome: '', login: '', senha: '' })
+
+const schema = computed(() => {
+  if (props.modo === 'senha') {
+    return z.object({ senha: z.string().min(6, 'Mínimo 6 caracteres') })
+  }
+  if (props.modo === 'criar') {
+    return z.object({
+      nome: z.string().min(1, 'Obrigatório'),
+      login: z.string().min(1, 'Obrigatório'),
+      senha: z.string().min(6, 'Mínimo 6 caracteres'),
+    })
+  }
+  return z.object({
+    nome: z.string().min(1, 'Obrigatório'),
+    login: z.string().min(1, 'Obrigatório'),
+  })
+})
+
+const resolver = computed(() => zodResolver(schema.value))
+
 watch(dialog, (open) => {
   if (!open) return
-  showSenha.value = false
   if (props.modo === 'editar' && props.usuario) {
-    form.value = { nome: props.usuario.nome, login: props.usuario.login, modulo: props.usuario.modulo, senha: '' }
+    initialValues.value = { nome: props.usuario.nome, login: props.usuario.login, senha: '' }
+    modulosSelecionados.value = [...(props.usuario.modulos ?? [])]
   } else {
-    form.value = { nome: '', login: '', modulo: '', senha: '' }
+    initialValues.value = { nome: '', login: '', senha: '' }
+    modulosSelecionados.value = []
   }
 })
 
-async function salvar() {
-  const { valid } = await formRef.value.validate()
+async function handleSubmit({ valid, values }) {
   if (!valid) return
+  if (props.modo !== 'senha' && modulosSelecionados.value.length === 0) {
+    notify('Selecione ao menos um módulo', 'error')
+    return
+  }
+
   loading.value = true
   try {
     if (props.modo === 'criar') {
-      await adminApi.createUsuario({ nome: form.value.nome, login: form.value.login, modulo: form.value.modulo, senha: form.value.senha })
-      snackbar.notify('Usuário criado!', 'success')
+      await adminApi.createUsuario({
+        nome: values.nome,
+        login: values.login,
+        senha: values.senha,
+        modulos: modulosSelecionados.value,
+      })
+      notify('Usuário criado!')
     } else if (props.modo === 'editar') {
-      await adminApi.updateUsuario(props.usuario.id, { nome: form.value.nome, login: form.value.login, modulo: form.value.modulo })
-      snackbar.notify('Usuário atualizado!', 'success')
+      await adminApi.updateUsuario(props.usuario.id, {
+        nome: values.nome,
+        login: values.login,
+        modulos: modulosSelecionados.value,
+      })
+      notify('Usuário atualizado!')
     } else {
-      await adminApi.updateSenha(props.usuario.id, form.value.senha)
-      snackbar.notify('Senha atualizada!', 'success')
+      await adminApi.updateSenha(props.usuario.id, values.senha)
+      notify('Senha atualizada!')
     }
     dialog.value = false
     emit('saved')
   } catch (e) {
     const msg = e.response?.data?.message
-    snackbar.notify(Array.isArray(msg) ? msg[0] : (msg || 'Erro ao salvar'), 'error')
+    notify(Array.isArray(msg) ? msg[0] : (msg || 'Erro ao salvar'), 'error')
   } finally {
     loading.value = false
   }
 }
 </script>
+
+<template>
+  <Dialog v-model:visible="dialog" modal :draggable="false" :style="{ width: '420px' }">
+    <template #header>
+      <span class="font-bold">{{ titulo }}</span>
+    </template>
+    <template #closebutton>
+      <IconButton icon="pi pi-times" size="small" @click="dialog = false" />
+    </template>
+
+    <Form v-slot="$form" :resolver="resolver" :initialValues="initialValues" @submit="handleSubmit" class="usuario-form">
+      <template v-if="modo !== 'senha'">
+        <FloatLabel variant="on" class="mb-1">
+          <InputText id="nome" name="nome" fluid autofocus />
+          <label for="nome">Nome</label>
+        </FloatLabel>
+        <Message v-if="$form.nome?.invalid" severity="error" size="small" variant="simple" class="mb-3">
+          {{ $form.nome.error?.message }}
+        </Message>
+
+        <FloatLabel variant="on" class="mb-1">
+          <InputText id="login" name="login" fluid />
+          <label for="login">Login</label>
+        </FloatLabel>
+        <Message v-if="$form.login?.invalid" severity="error" size="small" variant="simple" class="mb-3">
+          {{ $form.login.error?.message }}
+        </Message>
+
+        <FloatLabel variant="on" class="mb-1">
+          <MultiSelect
+            id="modulos"
+            v-model="modulosSelecionados"
+            :options="modulosOptions"
+            optionLabel="label"
+            optionValue="value"
+            display="chip"
+            fluid
+          />
+          <label for="modulos">Módulos</label>
+        </FloatLabel>
+      </template>
+
+      <template v-if="modo === 'criar' || modo === 'senha'">
+        <FloatLabel variant="on" class="mb-1 mt-3">
+          <Password id="senha" name="senha" fluid toggleMask :feedback="false" />
+          <label for="senha">Senha</label>
+        </FloatLabel>
+        <Message v-if="$form.senha?.invalid" severity="error" size="small" variant="simple" class="mb-3">
+          {{ $form.senha.error?.message }}
+        </Message>
+      </template>
+
+      <div class="actions-row">
+        <Button label="Cancelar" severity="secondary" outlined class="flex-1" @click="dialog = false" />
+        <Button type="submit" label="Salvar" severity="danger" :loading="loading" class="flex-1" />
+      </div>
+    </Form>
+  </Dialog>
+</template>
+
+<style scoped>
+.usuario-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.actions-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.flex-1 {
+  flex: 1;
+}
+</style>

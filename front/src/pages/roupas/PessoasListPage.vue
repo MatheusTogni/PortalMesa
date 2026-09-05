@@ -1,135 +1,21 @@
-﻿<template>
-  <div class="px-4 pt-5 pb-6">
-    <!-- Busca -->
-    <v-text-field
-      v-model="search"
-      placeholder="Buscar por nome..."
-      prepend-inner-icon="mdi-magnify"
-      clearable
-      variant="outlined"
-      rounded="xl"
-      density="comfortable"
-      class="mb-4"
-      hide-details
-      bg-color="#1E2A3A"
-      @update:model-value="debouncedSearch"
-      @click:clear="onClear"
-    />
-
-    <!-- Loading -->
-    <div v-if="loading" style="position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 10">
-      <v-progress-circular indeterminate color="primary" size="48" />
-    </div>
-
-    <!-- Estado inicial (sem busca) -->
-    <v-card v-else-if="!buscou" rounded="xl" class="pa-10 text-center" style="background-color: #1E2A3A; border: 1.5px solid #3E7DCA">
-      <v-icon size="64" color="grey-lighten-1" class="mb-3">mdi-magnify</v-icon>
-      <p class="text-h6 font-weight-medium mb-1">Buscar pessoas</p>
-      <p class="text-body-2 text-medium-emphasis">Digite um nome para pesquisar</p>
-    </v-card>
-
-    <!-- Vazio -->
-    <v-card v-else-if="pessoas.length === 0" rounded="xl" class="pa-10 text-center" style="background-color: #1E2A3A; border: 1.5px solid #3E7DCA">
-      <v-icon size="64" color="grey-lighten-1" class="mb-3">mdi-account-off-outline</v-icon>
-      <p class="text-h6 font-weight-medium mb-1">Nenhuma pessoa encontrada</p>
-    </v-card>
-
-    <!-- Lista -->
-    <template v-else>
-      <v-card
-        v-for="pessoa in pessoas"
-        :key="pessoa.id"
-        rounded="xl"
-        class="mb-3 pessoa-card"
-        :to="`/pessoas/${pessoa.id}`"
-        ripple
-      >
-        <div style="display: flex; align-items: center; gap: 12px; padding: 16px; flex-wrap: nowrap">
-            <v-avatar
-              class="avatar-gradient"
-              size="50"
-              style="flex-shrink: 0"
-            >
-              <span class="text-white font-weight-bold text-subtitle-1">
-                {{ initials(pessoa.nome) }}
-              </span>
-            </v-avatar>
-
-            <div style="flex: 1; min-width: 0; overflow: hidden">
-              <div class="font-weight-semibold text-body-1 text-truncate">{{ pessoa.nome }}</div>
-              <div
-                v-if="pessoa.telefone"
-                class="text-caption text-medium-emphasis d-flex align-center"
-                style="gap: 4px"
-              >
-                <v-icon size="12">mdi-phone</v-icon>
-                {{ pessoa.telefone }}
-              </div>
-              <div
-                v-if="pessoa.bairro"
-                class="text-caption text-medium-emphasis d-flex align-center"
-                style="gap: 4px"
-              >
-                <v-icon size="12">mdi-map-marker</v-icon>
-                {{ pessoa.bairro }}
-              </div>
-            </div>
-
-            <v-icon size="22" color="white" style="flex-shrink: 0">mdi-chevron-right</v-icon>
-          </div>
-      </v-card>
-    </template>
-
-    <!-- Dialog -->
-    <PessoaFormDialog
-      v-model="formOpen"
-      :pessoa="editingPessoa"
-      @saved="onSaved"
-    />
-  </div>
-</template>
-
 <script setup>
 import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+import InputText from 'primevue/inputtext'
+import IconField from 'primevue/iconfield'
+import InputIcon from 'primevue/inputicon'
 import { pessoasApi } from '@/api/pessoas.api'
-import { useSnackbarStore } from '@/stores/snackbar.store'
-import PessoaFormDialog from '@/components/PessoaFormDialog.vue'
 import { useDebounce } from '@/composables/useDebounce'
 
-const snackbar = useSnackbarStore()
+const router = useRouter()
 
 const loading = ref(false)
 const pessoas = ref([])
 const search = ref('')
 const buscou = ref(false)
-const formOpen = ref(false)
-const editingPessoa = ref(null)
-
-const debouncedLoadPessoas = useDebounce(loadPessoas)
-
-function debouncedSearch() {
-  const termo = (search.value ?? '').trim()
-  if (!termo) {
-    buscou.value = false
-    pessoas.value = []
-    return
-  }
-  debouncedLoadPessoas()
-}
-
-function onClear() {
-  search.value = ''
-  buscou.value = false
-  pessoas.value = []
-}
 
 function initials(nome) {
-  return nome.split(' ').slice(0, 2).map(n => n[0]).join('').toUpperCase()
-}
-
-function openForm(pessoa) {
-  editingPessoa.value = pessoa ?? null
-  formOpen.value = true
+  return nome.split(' ').slice(0, 2).map((n) => n[0]).join('').toUpperCase()
 }
 
 async function loadPessoas() {
@@ -145,25 +31,154 @@ async function loadPessoas() {
   }
 }
 
-function onSaved() {
-  snackbar.notify('Pessoa salva com sucesso!')
-  if (buscou.value) loadPessoas()
+const debouncedLoadPessoas = useDebounce(loadPessoas)
+
+function onSearchInput() {
+  const termo = (search.value ?? '').trim()
+  if (!termo) {
+    buscou.value = false
+    pessoas.value = []
+    return
+  }
+  debouncedLoadPessoas()
 }
 </script>
 
+<template>
+  <div class="pessoas-list-page">
+    <h1 class="page-title">Pessoas</h1>
+
+    <IconField class="mb-4">
+      <InputIcon class="pi pi-search" />
+      <InputText v-model="search" placeholder="Buscar por nome..." fluid @input="onSearchInput" />
+    </IconField>
+
+    <div v-if="loading" class="state-center">
+      <i class="pi pi-spin pi-spinner" style="font-size: 2.5rem" />
+    </div>
+
+    <div v-else-if="!buscou" class="state-card">
+      <i class="pi pi-search" style="font-size: 3rem; opacity: 0.3" />
+      <p class="state-title">Buscar pessoas</p>
+      <p class="state-sub">Digite um nome para pesquisar</p>
+    </div>
+
+    <div v-else-if="pessoas.length === 0" class="state-card">
+      <i class="pi pi-user" style="font-size: 3rem; opacity: 0.3" />
+      <p class="state-title">Nenhuma pessoa encontrada</p>
+    </div>
+
+    <div v-else class="pessoas-grid">
+      <div
+        v-for="pessoa in pessoas"
+        :key="pessoa.id"
+        class="pessoa-card"
+        @click="router.push(`/roupas/pessoas/${pessoa.id}`)"
+      >
+        <div class="avatar-gradient">{{ initials(pessoa.nome) }}</div>
+        <div class="pessoa-info">
+          <div class="pessoa-nome">{{ pessoa.nome }}</div>
+          <div v-if="pessoa.telefone" class="pessoa-detail"><i class="pi pi-phone" /> {{ pessoa.telefone }}</div>
+          <div v-if="pessoa.bairro" class="pessoa-detail"><i class="pi pi-map-marker" /> {{ pessoa.bairro }}</div>
+        </div>
+        <i class="pi pi-chevron-right" />
+      </div>
+    </div>
+  </div>
+</template>
+
 <style scoped>
+.pessoas-list-page {
+  display: flex;
+  flex-direction: column;
+}
+
+.page-title {
+  font-size: 22px;
+  font-weight: 800;
+  margin-bottom: 16px;
+}
+
+.state-center {
+  display: flex;
+  justify-content: center;
+  padding: 60px 0;
+}
+
+.state-card {
+  background: var(--p-content-background);
+  border: 1px solid var(--p-content-border-color);
+  border-radius: 16px;
+  padding: 48px 24px;
+  text-align: center;
+}
+
+.state-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin-top: 8px;
+}
+
+.state-sub {
+  font-size: 13px;
+  color: var(--p-text-muted-color);
+}
+
+.pessoas-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 12px;
+}
+
 .pessoa-card {
-  background-color: #1E2A3A !important;
-  border: 1.5px solid #3E7DCA !important;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  background: var(--p-content-background);
+  border: 1px solid var(--p-content-border-color);
+  border-radius: 16px;
+  cursor: pointer;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .pessoa-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(62, 125, 202, 0.3) !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
 }
 
 .avatar-gradient {
-  background: linear-gradient(135deg, #3E7DCA, #576470) !important;
+  width: 50px;
+  height: 50px;
+  border-radius: 12px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #3E7DCA, #576470);
+  color: white;
+  font-weight: 700;
+}
+
+.pessoa-info {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.pessoa-nome {
+  font-weight: 600;
+  font-size: 15px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pessoa-detail {
+  font-size: 12px;
+  color: var(--p-text-muted-color);
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 </style>

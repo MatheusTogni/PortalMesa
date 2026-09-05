@@ -5,18 +5,19 @@ export const api = axios.create({
   timeout: 10000,
 })
 
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('token')
+api.interceptors.request.use(async (config) => {
+  const { useAuthStore } = await import('@/stores/auth.store')
+  const token = useAuthStore().getToken()
   if (token) config.headers.Authorization = `Bearer ${token}`
   return config
 })
 
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
+  async (error) => {
     if (error.response?.status === 401) {
-      localStorage.removeItem('token')
-      localStorage.removeItem('user')
+      const { useAuthStore } = await import('@/stores/auth.store')
+      useAuthStore().logout()
       window.location.href = '/login'
     }
     return Promise.reject(error)

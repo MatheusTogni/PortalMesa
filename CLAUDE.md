@@ -6,12 +6,12 @@ Após cada melhoria ou atualização no projeto, revisar este arquivo e verifica
 
 ## Regras obrigatórias
 
-- **`new-front` usa TypeScript** (`<script setup>` sem `lang="ts"` mas com arquivos `.ts` em api/stores/router/composables) — decisão específica deste projeto. Não aplicar a regra genérica "nunca TypeScript no frontend" aqui.
+- **`front` usa TypeScript** (`<script setup>` sem `lang="ts"` mas com arquivos `.ts` em api/stores/router/composables) — decisão específica deste projeto. Não aplicar a regra genérica "nunca TypeScript no frontend" aqui.
 - **Composition API com `<script setup>`** em todos os componentes Vue, novos ou editados. Nunca usar Options API (`export default {}`).
 - Não criar arquivos de documentação ou README a não ser que o usuário peça explicitamente.
 - Não adicionar comentários no código a não ser que o motivo seja não-óbvio.
 
-### Convenções de UI (PrimeVue) — `new-front`
+### Convenções de UI (PrimeVue) — `front`
 
 - **Todo `Dialog` precisa de `:draggable="false"`** — PrimeVue Dialog é arrastável por padrão, isso deve ser sempre desabilitado explicitamente.
 - **Nunca usar a prop `text` do `Button`** (botão sem borda/preenchimento). Botões de ação usam `severity` + opcionalmente `outlined`. Botões só-ícone (fechar, voltar, editar/excluir em linha) usam o componente `components/IconButton.vue`, que já força `:text="false"` e usa `outlined` por padrão.
@@ -23,37 +23,37 @@ Após cada melhoria ou atualização no projeto, revisar este arquivo e verifica
 
 ## Como o projeto funciona
 
-Sistema de gestão para uma instituição social. Há dois frontends no repositório:
+Sistema de gestão para uma instituição social.
 
-- **`new-front`** (Vue 3 + PrimeVue 4.5.4) — frontend atual em desenvolvimento, substituindo o `front/` antigo.
-- **`front`** (Vue 3 + Vuetify) — frontend legado, mantido no repositório mas sendo descontinuado. Não desenvolver funcionalidades novas nele.
+- **`front`** (Vue 3 + PrimeVue 4.5.4) — **frontend padrão do projeto.** Todo desenvolvimento novo acontece aqui.
+- **`old_front`** (Vue 3 + Vuetify) — frontend legado, descontinuado. Mantido no repositório apenas como referência histórica, não é mais buildado nem deployado. Não desenvolver nada nele.
 
-Backend (`back/`) é compartilhado pelos dois.
+Backend (`back/`) é compartilhado, mas na prática só é consumido pelo `front`.
 
 ### Módulos
 
-`new-front` tem 3 módulos:
+`front` tem 3 módulos:
 
 - `roupas` — doação de roupas para beneficiários (tabela `pessoas_roupas`, `movimentacoes_roupas`)
 - `familias` — cadastro de famílias e vínculo de pessoas de acompanhamento (tabela `pessoas_acompanhamento`, própria desse módulo — não usa `pessoas_roupas`)
 - `admin` — painel administrativo com relatórios consolidados (roupas + famílias) e gestão de usuários/permissões
 
-Os módulos `esportes`/`artes` (chamadas de frequência) existiam no `front` legado e **não foram portados** para o `new-front`. O backend (`atividades/`, tabelas relacionadas) continua intacto, apenas não é mais consumido pelo `new-front`.
+Os módulos `esportes`/`artes` (chamadas de frequência) existiam no `old_front` legado e **não foram portados** para o `front`. O backend (`atividades/`, tabelas relacionadas) continua intacto, apenas não é mais consumido pelo `front`.
 
 ### Permissões
 
 Cada usuário pode ter acesso a **múltiplos módulos** (não é mais um único `modulo` por usuário). Isso é modelado por uma tabela de junção `usuarios_modulos` (`usuario_id`, `modulo`), populada/gerenciada via o módulo admin. O JWT carrega `modulos: string[]` (não mais `modulo: string`).
 
 - Backend: `back/src/auth/jwt.guard.ts` (`RequireModulo(...modulos)` checa se há interseção entre os módulos exigidos pela rota e `request.user.modulos`), `back/src/auth/auth.service.ts` (login monta `modulos` via join com `usuarios_modulos`).
-- Frontend: `new-front/src/stores/auth.store.ts` expõe `hasModulo(modulo)`; o menu lateral (`AppShell.vue`) e o router guard filtram/bloqueiam rotas com base nisso.
+- Frontend: `front/src/stores/auth.store.ts` expõe `hasModulo(modulo)`; o menu lateral (`AppShell.vue`) e o router guard filtram/bloqueiam rotas com base nisso.
 - SQL de setup em `back/sql/` (sem framework de migration — scripts numerados rodados manualmente via psql).
 
 O usuário faz login e vê no menu lateral apenas os módulos aos quais tem acesso. Não há mais redirect fixo baseado em um único módulo — o primeiro módulo permitido (ordem de prioridade `roupas > familias > admin`) é usado como destino pós-login.
 
-## Estrutura de arquivos relevante (`new-front`)
+## Estrutura de arquivos relevante (`front`)
 
 ```
-new-front/src/
+front/src/
   config/modulos.js          ← cores, ícones e labels por módulo (roupas/familias/admin)
   config/icon-map.js         ← referência mdi → pi (PrimeIcons)
   layouts/AppShell.vue        ← layout único responsivo: sidebar fixa (desktop) / Drawer overlay (mobile), Toast + ConfirmDialog globais
@@ -68,7 +68,7 @@ new-front/src/
 
 back/src/
   database/database.service.ts  ← query(), queryOne() e withTransaction() — raw SQL, sem ORM
-  atividades/                    ← alunos, chamadas, frequências (legado, não consumido pelo new-front)
+  atividades/                    ← alunos, chamadas, frequências (legado, não consumido pelo front)
   pessoas/                       ← beneficiários do módulo roupas
   roupas/                        ← movimentações de doação
   familias/                      ← famílias e vínculo de membros
@@ -88,9 +88,9 @@ back/sql/                        ← scripts SQL numerados, sem framework de mig
 - **Sempre criar DTOs para toda entrada de dados** (create, update, query params), usando `class-validator` para validação (`@IsString()`, `@IsNotEmpty()`, `@IsOptional()`, `@IsArray()`, etc.)
 - **Não há framework de migration** — alterações de schema vão em `back/sql/NNN_descricao.sql`, script numerado rodado manualmente
 
-## Layout responsivo e PWA (`new-front`)
+## Layout responsivo e PWA (`front`)
 
-Layout único responsivo (não há mais dois shells separados por breakpoint como no `front` legado):
+Layout único responsivo (não há mais dois shells separados por breakpoint como no `old_front` legado):
 
 - **Sidebar fixa** em telas largas (`AppShell.vue`), sempre visível, com navegação filtrada por `auth.hasModulo(...)`.
 - **Telas estreitas**: sidebar vira um `Drawer` (overlay) acionado por botão hambúrguer numa topbar fina. Não há bottom navigation.
@@ -98,7 +98,7 @@ Layout único responsivo (não há mais dois shells separados por breakpoint com
 
 ### PWA
 
-Configurado via `vite-plugin-pwa` no `vite.config.ts`. Manifest e ícones portados do `front` legado (`public/icons/`, `public/favicon.ico`). Service worker com `autoUpdate` e cache de API via `NetworkFirst`.
+Configurado via `vite-plugin-pwa` no `vite.config.ts`. Manifest e ícones portados do `old_front` legado (`public/icons/`, `public/favicon.ico`). Service worker com `autoUpdate` e cache de API via `NetworkFirst`.
 
 ## Performance do frontend
 
@@ -111,9 +111,8 @@ Configurado via `vite-plugin-pwa` no `vite.config.ts`. Manifest e ícones portad
 # Backend (porta 3000)
 cd back && npm run start:dev
 
-# Frontend novo (PrimeVue)
-cd new-front && npm run dev
-
-# Frontend legado (Vuetify, em descontinuação)
+# Frontend (PrimeVue, padrão do projeto)
 cd front && npm run dev
 ```
+
+O `old_front/` legado (Vuetify) não é mais rodado nem deployado — não usar `cd old_front && npm run dev` a não ser que seja explicitamente para consultar código antigo como referência.
