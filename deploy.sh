@@ -74,7 +74,7 @@ npm ci
 npm run build
 
 echo "♻️ Atualizando backend..."
-pm2 reload oficinasmesa-api --update-env || pm2 start dist/main.js --name oficinasmesa-api -i max
+pm2 reload oficinasmesa-api --update-env || pm2 start dist/main.js --name oficinasmesa-api
 
 echo "💾 Salvando PM2..."
 pm2 save
