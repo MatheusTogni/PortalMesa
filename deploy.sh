@@ -24,7 +24,7 @@ rollback() {
     echo "↩️  Restaurando backend..."
     rm -rf "$REPO_DIR/back/dist"
     cp -a "$BACKUP_DIR/back/." "$REPO_DIR/back/dist/"
-    pm2 reload backend --update-env || true
+    pm2 reload oficinasmesa-api --update-env || true
   fi
 
   if [ -n "$PREV_COMMIT" ]; then
@@ -35,7 +35,7 @@ rollback() {
 
   sudo systemctl reload nginx || true
 
-  echo "⚠️  Rollback concluído. Verifique os logs: pm2 logs backend"
+  echo "⚠️  Rollback concluído. Verifique os logs: pm2 logs oficinasmesa-api"
   exit 1
 }
 
@@ -74,7 +74,7 @@ npm ci
 npm run build
 
 echo "♻️ Atualizando backend..."
-pm2 reload backend --update-env || pm2 start dist/main.js --name backend -i max
+pm2 reload oficinasmesa-api --update-env || pm2 start dist/main.js --name oficinasmesa-api -i max
 
 echo "💾 Salvando PM2..."
 pm2 save
