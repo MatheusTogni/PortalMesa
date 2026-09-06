@@ -60,7 +60,7 @@ function handleLogout() {
         </button>
       </nav>
       <div class="sidebar-footer">
-        <IconButton icon="pi pi-sign-out" aria-label="Sair" severity="danger" @click="handleLogout" />
+        <Button label="Sair" icon="pi pi-sign-out" severity="danger" fluid @click="handleLogout" />
       </div>
     </aside>
 
@@ -103,13 +103,13 @@ function handleLogout() {
 }
 
 .sidebar {
-  width: 240px;
+  width: 300px;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
   background: var(--p-content-background);
   border-right: 1px solid var(--p-content-border-color);
-  padding: 20px 12px;
+  padding: 24px 16px;
   position: sticky;
   top: 0;
   height: 100vh;
@@ -118,40 +118,45 @@ function handleLogout() {
 .sidebar-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 12px 24px;
+  gap: 12px;
+  padding: 8px 12px 28px;
 }
 
 .brand-logo {
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
   object-fit: cover;
 }
 
 .brand-name {
+  font-size: 19px;
   font-weight: 700;
 }
 
 .nav-list {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 8px;
   flex: 1;
 }
 
 .nav-item {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
+  gap: 14px;
+  padding: 16px;
   border: none;
   background: transparent;
-  border-radius: 10px;
+  border-radius: 12px;
   cursor: pointer;
-  font-size: 0.95rem;
+  font-size: 18px;
   color: var(--p-text-color);
   text-align: left;
+}
+
+.nav-item i {
+  font-size: 20px;
 }
 
 .nav-item:hover {
@@ -161,11 +166,11 @@ function handleLogout() {
 .nav-item.active {
   background: color-mix(in srgb, var(--modulo-cor) 18%, transparent);
   color: var(--modulo-cor);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .sidebar-footer {
-  padding: 8px 12px;
+  padding: 8px 12px 0;
 }
 
 .main-content {
@@ -194,6 +199,7 @@ function handleLogout() {
   }
 
   .topbar-title {
+    font-size: 19px;
     font-weight: 700;
   }
 

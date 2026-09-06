@@ -126,7 +126,7 @@ async function handleSubmit({ valid, values }) {
       <span class="font-bold">{{ isEditing ? 'Editar Pessoa' : 'Nova Pessoa' }}</span>
     </template>
     <template #closebutton>
-      <IconButton icon="pi pi-times" size="small" @click="dialog = false" />
+      <IconButton icon="pi pi-times" @click="dialog = false" />
     </template>
 
     <Message v-if="duplicateError" severity="error" class="mb-4">{{ duplicateError }}</Message>

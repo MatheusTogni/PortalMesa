@@ -2,13 +2,10 @@
 import { ref, computed, onMounted } from 'vue'
 import { useConfirm } from 'primevue/useconfirm'
 import Button from 'primevue/button'
-import DataTable from 'primevue/datatable'
-import Column from 'primevue/column'
 import Tag from 'primevue/tag'
 import { adminApi } from '@/api/admin.api'
 import { useNotify } from '@/composables/useNotify'
 import UsuarioFormDialog from '@/components/UsuarioFormDialog.vue'
-import IconButton from '@/components/IconButton.vue'
 
 const { notify } = useNotify()
 const confirm = useConfirm()
@@ -123,27 +120,21 @@ onMounted(loadData)
       <span class="section-count">{{ usuarios.length }} usuário{{ usuarios.length !== 1 ? 's' : '' }}</span>
     </div>
 
-    <div class="table-scroll">
-      <DataTable :value="usuarios" :loading="loading" class="usuarios-table">
-        <Column field="nome" header="Nome" />
-        <Column field="login" header="Login" />
-        <Column header="Módulos">
-          <template #body="{ data }">
-            <div class="modulos-tags">
-              <Tag v-for="m in data.modulos" :key="m" :value="MODULO_LABELS[m] ?? m" severity="danger" />
-            </div>
-          </template>
-        </Column>
-        <Column header="Ações" style="width: 140px">
-          <template #body="{ data }">
-            <div class="row-actions">
-              <IconButton icon="pi pi-pencil" size="small" @click="openEditarUsuario(data)" />
-              <IconButton icon="pi pi-lock" size="small" severity="secondary" @click="openSenhaUsuario(data)" />
-              <IconButton icon="pi pi-trash" size="small" severity="danger" @click="confirmDeleteUsuario(data)" />
-            </div>
-          </template>
-        </Column>
-      </DataTable>
+    <div class="usuarios-list">
+      <div v-for="usuario in usuarios" :key="usuario.id" class="usuario-card">
+        <div class="usuario-info">
+          <span class="usuario-nome">{{ usuario.nome }}</span>
+          <span class="usuario-login">Login: {{ usuario.login }}</span>
+          <div class="modulos-tags">
+            <Tag v-for="m in usuario.modulos" :key="m" :value="MODULO_LABELS[m] ?? m" severity="danger" />
+          </div>
+        </div>
+        <div class="usuario-acoes">
+          <Button label="Editar" icon="pi pi-pencil" severity="secondary" @click="openEditarUsuario(usuario)" />
+          <Button label="Trocar senha" icon="pi pi-lock" severity="secondary" @click="openSenhaUsuario(usuario)" />
+          <Button label="Excluir" icon="pi pi-trash" severity="danger" @click="confirmDeleteUsuario(usuario)" />
+        </div>
+      </div>
     </div>
 
     <UsuarioFormDialog
@@ -162,56 +153,52 @@ onMounted(loadData)
   min-width: 0;
 }
 
-.table-scroll {
-  overflow-x: auto;
-}
-
 .topbar {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 16px;
-  margin-bottom: 24px;
+  margin-bottom: 28px;
 }
 
 .page-title {
-  font-size: 22px;
+  font-size: 28px;
   font-weight: 800;
 }
 
 .page-sub {
-  font-size: 13px;
+  font-size: 16px;
   color: var(--p-text-muted-color);
   margin-top: 4px;
 }
 
 .stats-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 14px;
-  margin-bottom: 32px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 36px;
 }
 
 .stat-card {
   background: var(--p-content-background);
   border: 1px solid var(--p-content-border-color);
   border-radius: 16px;
-  padding: 18px;
+  padding: 20px;
   display: flex;
   align-items: center;
   gap: 16px;
 }
 
 .stat-card-icon {
-  width: 46px;
-  height: 46px;
+  width: 52px;
+  height: 52px;
   border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  font-size: 1.3rem;
+  font-size: 1.5rem;
 }
 
 .stat-card-body {
@@ -220,12 +207,12 @@ onMounted(loadData)
 }
 
 .stat-value {
-  font-size: 24px;
+  font-size: 26px;
   font-weight: 800;
 }
 
 .stat-label {
-  font-size: 12px;
+  font-size: 15px;
   color: var(--p-text-muted-color);
   margin-top: 2px;
 }
@@ -234,30 +221,64 @@ onMounted(loadData)
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
 }
 
 .section-title {
-  font-size: 15px;
+  font-size: 19px;
   font-weight: 700;
 }
 
 .section-count {
-  font-size: 12px;
+  font-size: 15px;
   color: var(--p-text-muted-color);
   background: var(--p-content-hover-background);
   border-radius: 20px;
-  padding: 2px 10px;
+  padding: 4px 12px;
+}
+
+.usuarios-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.usuario-card {
+  background: var(--p-content-background);
+  border: 1px solid var(--p-content-border-color);
+  border-radius: 16px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.usuario-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.usuario-nome {
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.usuario-login {
+  font-size: 16px;
+  color: var(--p-text-muted-color);
 }
 
 .modulos-tags {
   display: flex;
-  gap: 4px;
+  gap: 6px;
   flex-wrap: wrap;
+  margin-top: 4px;
 }
 
-.row-actions {
+.usuario-acoes {
   display: flex;
-  gap: 6px;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 </style>

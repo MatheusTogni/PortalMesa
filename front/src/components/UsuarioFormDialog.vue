@@ -121,7 +121,7 @@ async function handleSubmit({ valid, values }) {
       <span class="font-bold">{{ titulo }}</span>
     </template>
     <template #closebutton>
-      <IconButton icon="pi pi-times" size="small" @click="dialog = false" />
+      <IconButton icon="pi pi-times" @click="dialog = false" />
     </template>
 
     <Form v-slot="$form" :resolver="resolver" :initialValues="initialValues" @submit="handleSubmit" class="usuario-form">

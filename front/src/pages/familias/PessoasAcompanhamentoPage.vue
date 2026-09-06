@@ -137,7 +137,7 @@ onMounted(() => load(''))
         </div>
       </template>
       <template #closebutton>
-        <IconButton icon="pi pi-times" size="small" @click="detalheOpen = false" />
+        <IconButton icon="pi pi-times" @click="detalheOpen = false" />
       </template>
 
       <div v-if="pessoaSelecionada" class="detalhe-grid">

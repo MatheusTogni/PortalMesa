@@ -205,14 +205,14 @@ async function save() {
   <Dialog v-model:visible="dialog" modal :draggable="false" :style="{ width: '460px' }">
     <template #header>
       <div class="header-row">
-        <IconButton v-if="step === 2" icon="pi pi-arrow-left" size="small" @click="step = 1" />
+        <IconButton v-if="step === 2" icon="pi pi-arrow-left" @click="step = 1" />
         <span class="font-bold">
           {{ step === 1 ? (isEditing ? 'Editar Doação' : 'Nova Doação') : 'Confirmar Registro' }}
         </span>
       </div>
     </template>
     <template #closebutton>
-      <IconButton icon="pi pi-times" size="small" @click="dialog = false" />
+      <IconButton icon="pi pi-times" @click="dialog = false" />
     </template>
 
     <Form v-if="step === 1" v-slot="$form" :resolver="resolver" :initialValues="initialValues" @submit="goToConfirm" class="mov-form">

@@ -180,7 +180,7 @@ async function handleSubmit({ valid, values }) {
       <span class="font-bold">{{ isEditing ? 'Editar Pessoa' : 'Nova Pessoa' }}</span>
     </template>
     <template #closebutton>
-      <IconButton icon="pi pi-times" size="small" @click="dialog = false" />
+      <IconButton icon="pi pi-times" @click="dialog = false" />
     </template>
 
     <Form v-slot="$form" :resolver="resolver" :initialValues="initialValues" @submit="handleSubmit" class="pessoa-acomp-form">

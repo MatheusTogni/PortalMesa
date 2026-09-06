@@ -222,7 +222,7 @@ onMounted(load)
     <Dialog v-model:visible="editOpen" modal :draggable="false" :style="{ width: '400px' }">
       <template #header><span class="font-bold">Editar Família</span></template>
       <template #closebutton>
-        <IconButton icon="pi pi-times" size="small" @click="editOpen = false" />
+        <IconButton icon="pi pi-times" @click="editOpen = false" />
       </template>
       <FloatLabel variant="on" class="mb-1">
         <InputText id="editNome" v-model="editNome" fluid autofocus @keyup.enter="salvarEdit" />
@@ -245,7 +245,7 @@ onMounted(load)
     <Dialog v-model:visible="vincularOpen" modal :draggable="false" :style="{ width: '460px' }">
       <template #header><span class="font-bold">Vincular Membro</span></template>
       <template #closebutton>
-        <IconButton icon="pi pi-times" size="small" @click="closeVincular" />
+        <IconButton icon="pi pi-times" @click="closeVincular" />
       </template>
       <FloatLabel variant="on" class="mb-1">
         <InputText id="vincularSearch" v-model="vincularSearch" fluid autofocus @input="onVincularSearchInput" />

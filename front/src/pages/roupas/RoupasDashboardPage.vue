@@ -228,7 +228,7 @@ onMounted(loadData)
     <Dialog v-model:visible="customDateOpen" modal :draggable="false" :style="{ width: '340px' }">
       <template #header><span class="font-bold">Período personalizado</span></template>
       <template #closebutton>
-        <IconButton icon="pi pi-times" size="small" @click="cancelCustomFilter" />
+        <IconButton icon="pi pi-times" @click="cancelCustomFilter" />
       </template>
       <FloatLabel variant="on" class="mb-4">
         <DatePicker id="dataInicial" v-model="customDateStart" fluid dateFormat="dd/mm/yy" />

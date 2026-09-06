@@ -5,7 +5,7 @@ defineProps({
   icon: { type: String, required: true },
   severity: { type: String, default: 'secondary' },
   outlined: { type: Boolean, default: true },
-  size: { type: String, default: undefined },
+  size: { type: String, default: 'large' },
   ariaLabel: { type: String, default: undefined },
 })
 defineEmits(['click'])

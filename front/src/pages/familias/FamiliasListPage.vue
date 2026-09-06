@@ -118,7 +118,7 @@ onMounted(loadFamilias)
     <Dialog v-model:visible="familiaFormOpen" modal :draggable="false" :style="{ width: '400px' }">
       <template #header><span class="font-bold">Nova Família</span></template>
       <template #closebutton>
-        <IconButton icon="pi pi-times" size="small" @click="familiaFormOpen = false" />
+        <IconButton icon="pi pi-times" @click="familiaFormOpen = false" />
       </template>
       <FloatLabel variant="on" class="mb-1">
         <InputText id="familiaNome" v-model="familiaFormNome" fluid autofocus @keyup.enter="salvarFamilia" />

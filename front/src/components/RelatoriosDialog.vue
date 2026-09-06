@@ -113,7 +113,7 @@ const pecasBreakdown = computed(() => {
       </div>
     </template>
     <template #closebutton>
-      <IconButton icon="pi pi-times" size="small" @click="dialog = false" />
+      <IconButton icon="pi pi-times" @click="dialog = false" />
     </template>
 
     <div v-if="loading" class="loading-box">
