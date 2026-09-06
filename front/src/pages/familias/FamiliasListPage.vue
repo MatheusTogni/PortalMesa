@@ -1,16 +1,13 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import Button from 'primevue/button'
-import Dialog from 'primevue/dialog'
 import InputText from 'primevue/inputtext'
 import IconField from 'primevue/iconfield'
 import InputIcon from 'primevue/inputicon'
-import FloatLabel from 'primevue/floatlabel'
 import { familiasApi } from '@/api/familias.api'
 import { useDebounce } from '@/composables/useDebounce'
 import { useNotify } from '@/composables/useNotify'
-import IconButton from '@/components/IconButton.vue'
 
 const router = useRouter()
 const { notify } = useNotify()
@@ -18,10 +15,6 @@ const { notify } = useNotify()
 const loading = ref(false)
 const familias = ref([])
 const search = ref('')
-
-const familiaFormOpen = ref(false)
-const familiaFormNome = ref('')
-const saving = ref(false)
 
 function formatDate(str) {
   if (!str) return ''
@@ -51,37 +44,13 @@ function onSearchClear() {
   loadFamilias()
 }
 
-function openNovaFamilia() {
-  familiaFormNome.value = ''
-  familiaFormOpen.value = true
-}
-
-async function salvarFamilia() {
-  if (!familiaFormNome.value.trim()) return
-  saving.value = true
-  try {
-    await familiasApi.create({ nome: familiaFormNome.value.trim() })
-    notify('Família cadastrada!')
-    familiaFormOpen.value = false
-    await loadFamilias()
-  } catch (err) {
-    notify(err?.response?.data?.message ?? 'Erro ao salvar família', 'error')
-  } finally {
-    saving.value = false
-  }
-}
-
 onMounted(loadFamilias)
 </script>
 
 <template>
   <div class="familias-page">
     <div class="topbar">
-      <h1 class="page-title">Famílias</h1>
-      <div class="topbar-actions">
-        <Button label="Pessoas de Acompanhamento" icon="pi pi-users" @click="router.push('/familias-pessoas')" />
-        <Button label="Nova Família" icon="pi pi-plus" @click="openNovaFamilia" />
-      </div>
+      <h1 class="page-title">Consultar Famílias</h1>
     </div>
 
     <IconField class="mb-4">
@@ -96,7 +65,7 @@ onMounted(loadFamilias)
     <div v-else-if="familias.length === 0" class="state-card">
       <i class="pi pi-home" style="font-size: 3rem; opacity: 0.3" />
       <p class="state-title">Nenhuma família cadastrada</p>
-      <Button label="Cadastrar família" @click="openNovaFamilia" />
+      <Button label="Cadastrar família" @click="router.push('/familias/nova')" />
     </div>
 
     <div v-else class="familias-grid">
@@ -114,21 +83,6 @@ onMounted(loadFamilias)
         <i class="pi pi-chevron-right nav-chevron" />
       </div>
     </div>
-
-    <Dialog v-model:visible="familiaFormOpen" modal :draggable="false" :style="{ width: '400px' }">
-      <template #header><span class="font-bold">Nova Família</span></template>
-      <template #closebutton>
-        <IconButton icon="pi pi-times" @click="familiaFormOpen = false" />
-      </template>
-      <FloatLabel variant="on" class="mb-1">
-        <InputText id="familiaNome" v-model="familiaFormNome" fluid autofocus @keyup.enter="salvarFamilia" />
-        <label for="familiaNome">Nome da família</label>
-      </FloatLabel>
-      <div class="actions-row">
-        <Button label="Cancelar" severity="secondary" class="flex-1" @click="familiaFormOpen = false" />
-        <Button label="Salvar" class="flex-1" :loading="saving" :disabled="!familiaFormNome.trim()" @click="salvarFamilia" />
-      </div>
-    </Dialog>
   </div>
 </template>
 
@@ -145,12 +99,6 @@ onMounted(loadFamilias)
   flex-wrap: wrap;
   gap: 12px;
   margin-bottom: 20px;
-}
-
-.topbar-actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
 }
 
 .page-title {
@@ -237,15 +185,5 @@ onMounted(loadFamilias)
 .nav-chevron {
   font-size: 1.2rem;
   opacity: 0.55;
-}
-
-.actions-row {
-  display: flex;
-  gap: 8px;
-  margin-top: 8px;
-}
-
-.flex-1 {
-  flex: 1;
 }
 </style>

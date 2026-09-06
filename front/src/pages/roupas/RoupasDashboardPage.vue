@@ -9,9 +9,7 @@ import { roupasApi } from '@/api/roupas.api'
 import { pessoasApi } from '@/api/pessoas.api'
 import { parseLocalDate, formatDate } from '@/utils/date'
 import { useNotify } from '@/composables/useNotify'
-import MovimentacaoFormDialog from '@/components/MovimentacaoFormDialog.vue'
 import RelatoriosDialog from '@/components/RelatoriosDialog.vue'
-import PessoaFormDialog from '@/components/PessoaFormDialog.vue'
 import IconButton from '@/components/IconButton.vue'
 
 const { notify } = useNotify()
@@ -22,9 +20,7 @@ const movements = ref([])
 const allPessoas = ref([])
 const dateFilter = ref('all')
 
-const movFormOpen = ref(false)
 const relatorioOpen = ref(false)
-const pessoaFormOpen = ref(false)
 
 const customDateOpen = ref(false)
 const customDateStart = ref(null)
@@ -129,16 +125,6 @@ async function loadData() {
   }
 }
 
-function onMovSalva() {
-  notify('Movimentação registrada!')
-  loadData()
-}
-
-function onPessoaSalva() {
-  notify('Pessoa cadastrada com sucesso!')
-  loadData()
-}
-
 function openPessoaDetalhe(id) {
   router.push(`/roupas/pessoas/${id}`)
 }
@@ -150,15 +136,10 @@ onMounted(loadData)
   <div class="roupas-page">
     <div class="topbar">
       <div>
-        <h1 class="topbar-title">Doação de Roupas</h1>
-        <p class="topbar-sub">Registre doações e gerencie beneficiários</p>
+        <h1 class="topbar-title">Consultar Doações</h1>
+        <p class="topbar-sub">Acompanhe as movimentações registradas</p>
       </div>
-      <div class="topbar-actions">
-        <Button label="Nova Doação" icon="pi pi-plus" severity="warn" @click="movFormOpen = true" />
-        <Button label="Relatórios" icon="pi pi-chart-bar" @click="relatorioOpen = true" />
-        <Button label="Cadastrar Pessoa" icon="pi pi-user-plus" @click="pessoaFormOpen = true" />
-        <Button label="Ver Pessoas" icon="pi pi-users" @click="router.push('/roupas/pessoas')" />
-      </div>
+      <Button label="Ver Relatórios" icon="pi pi-chart-bar" @click="relatorioOpen = true" />
     </div>
 
     <div class="filter-row">
@@ -198,7 +179,7 @@ onMounted(loadData)
     <div v-else-if="filteredMovements.length === 0" class="state-center state-empty">
       <i class="pi pi-inbox" style="font-size: 3rem; opacity: 0.3" />
       <p>Nenhuma movimentação no período</p>
-      <Button label="Registrar doação" @click="movFormOpen = true" />
+      <Button label="Registrar doação" @click="router.push('/roupas/nova-doacao')" />
     </div>
 
     <div v-else class="movs-grid">
@@ -221,9 +202,7 @@ onMounted(loadData)
       </div>
     </div>
 
-    <MovimentacaoFormDialog v-model="movFormOpen" @saved="onMovSalva" />
     <RelatoriosDialog v-model="relatorioOpen" />
-    <PessoaFormDialog v-model="pessoaFormOpen" :pessoa="null" @saved="onPessoaSalva" />
 
     <Dialog v-model:visible="customDateOpen" modal :draggable="false" :style="{ width: '340px' }">
       <template #header><span class="font-bold">Período personalizado</span></template>
@@ -270,12 +249,6 @@ onMounted(loadData)
   font-size: 16px;
   color: var(--p-text-muted-color);
   margin-top: 4px;
-}
-
-.topbar-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
 }
 
 .filter-row {

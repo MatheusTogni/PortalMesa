@@ -18,7 +18,6 @@ const confirm = useConfirm()
 const pessoas = ref([])
 const loading = ref(false)
 const search = ref('')
-const formOpen = ref(false)
 const detalheOpen = ref(false)
 const editOpen = ref(false)
 const pessoaSelecionada = ref(null)
@@ -82,11 +81,6 @@ async function deletar() {
   }
 }
 
-function onSaved() {
-  notify('Pessoa cadastrada!')
-  load(search.value)
-}
-
 function onEdited() {
   notify('Pessoa atualizada!')
   editOpen.value = false
@@ -99,8 +93,7 @@ onMounted(() => load(''))
 <template>
   <div class="pessoas-acomp-page">
     <div class="topbar">
-      <h1 class="page-title">Pessoas de Acompanhamento</h1>
-      <Button label="Nova Pessoa" icon="pi pi-user-plus" @click="formOpen = true" />
+      <h1 class="page-title">Consultar Pessoas</h1>
     </div>
 
     <IconField class="mb-4">
@@ -158,7 +151,6 @@ onMounted(() => load(''))
       </template>
     </Dialog>
 
-    <PessoaAcompanhamentoFormDialog v-model="formOpen" :pessoa="null" @saved="onSaved" />
     <PessoaAcompanhamentoFormDialog v-model="editOpen" :pessoa="pessoaSelecionada" @saved="onEdited" />
   </div>
 </template>

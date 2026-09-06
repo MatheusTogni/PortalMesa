@@ -36,6 +36,16 @@ const router = createRouter({
           meta: { modulo: 'roupas' },
         },
         {
+          path: 'roupas/nova-doacao',
+          component: () => import('@/pages/roupas/NovaDoacaoPage.vue'),
+          meta: { modulo: 'roupas' },
+        },
+        {
+          path: 'roupas/cadastrar-pessoa',
+          component: () => import('@/pages/roupas/CadastrarPessoaPage.vue'),
+          meta: { modulo: 'roupas' },
+        },
+        {
           path: 'roupas/pessoas',
           component: () => import('@/pages/roupas/PessoasListPage.vue'),
           meta: { modulo: 'roupas' },
@@ -51,6 +61,11 @@ const router = createRouter({
           meta: { modulo: 'familias' },
         },
         {
+          path: 'familias/nova',
+          component: () => import('@/pages/familias/NovaFamiliaPage.vue'),
+          meta: { modulo: 'familias' },
+        },
+        {
           path: 'familias/:id',
           component: () => import('@/pages/familias/FamiliaDetalhePage.vue'),
           meta: { modulo: 'familias' },
@@ -58,6 +73,11 @@ const router = createRouter({
         {
           path: 'familias-pessoas',
           component: () => import('@/pages/familias/PessoasAcompanhamentoPage.vue'),
+          meta: { modulo: 'familias' },
+        },
+        {
+          path: 'familias-pessoas/cadastrar',
+          component: () => import('@/pages/familias/CadastrarPessoaAcompanhamentoPage.vue'),
           meta: { modulo: 'familias' },
         },
         {

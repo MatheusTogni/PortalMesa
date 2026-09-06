@@ -16,12 +16,38 @@ const router = useRouter()
 const drawerOpen = ref(false)
 
 const navItems = computed(() => [
-  auth.hasModulo('roupas') && { modulo: 'roupas', label: modulosConfig.roupas.label, icon: modulosConfig.roupas.icone, to: '/roupas' },
-  auth.hasModulo('familias') && { modulo: 'familias', label: modulosConfig.familias.label, icon: modulosConfig.familias.icone, to: '/familias' },
+  auth.hasModulo('roupas') && {
+    modulo: 'roupas',
+    label: modulosConfig.roupas.label,
+    icon: modulosConfig.roupas.icone,
+    to: '/roupas',
+    submenus: [
+      { label: 'Nova Doação', icon: 'pi pi-plus', to: '/roupas/nova-doacao' },
+      { label: 'Consultar Doações', icon: 'pi pi-chart-bar', to: '/roupas' },
+      { label: 'Cadastrar Pessoas', icon: 'pi pi-user-plus', to: '/roupas/cadastrar-pessoa' },
+      { label: 'Consultar Pessoas', icon: 'pi pi-users', to: '/roupas/pessoas' },
+    ],
+  },
+  auth.hasModulo('familias') && {
+    modulo: 'familias',
+    label: modulosConfig.familias.label,
+    icon: modulosConfig.familias.icone,
+    to: '/familias',
+    submenus: [
+      { label: 'Nova Família', icon: 'pi pi-plus', to: '/familias/nova' },
+      { label: 'Consultar Famílias', icon: 'pi pi-home', to: '/familias' },
+      { label: 'Cadastrar Pessoas', icon: 'pi pi-user-plus', to: '/familias-pessoas/cadastrar' },
+      { label: 'Consultar Pessoas', icon: 'pi pi-users', to: '/familias-pessoas' },
+    ],
+  },
   auth.hasModulo('admin') && { modulo: 'admin', label: modulosConfig.admin.label, icon: modulosConfig.admin.icone, to: '/admin' },
 ].filter(Boolean))
 
 const activeModulo = computed(() => route.meta.modulo)
+
+function isSubmenuActive(to) {
+  return route.path === to
+}
 
 function navigate(to) {
   router.push(to)
@@ -47,17 +73,29 @@ function handleLogout() {
         <span class="brand-name">Oficinas Mesa</span>
       </div>
       <nav class="nav-list">
-        <button
-          v-for="item in navItems"
-          :key="item.modulo"
-          class="nav-item"
-          :class="{ active: activeModulo === item.modulo }"
-          :style="activeModulo === item.modulo ? { '--modulo-cor': modulosConfig[item.modulo].cor } : {}"
-          @click="navigate(item.to)"
-        >
-          <i :class="item.icon" />
-          <span>{{ item.label }}</span>
-        </button>
+        <template v-for="item in navItems" :key="item.modulo">
+          <button
+            class="nav-item"
+            :class="{ active: activeModulo === item.modulo }"
+            :style="activeModulo === item.modulo ? { '--modulo-cor': modulosConfig[item.modulo].cor } : {}"
+            @click="navigate(item.to)"
+          >
+            <i :class="item.icon" />
+            <span>{{ item.label }}</span>
+          </button>
+          <div v-if="item.submenus && activeModulo === item.modulo" class="submenu-list" :style="{ '--modulo-cor': modulosConfig[item.modulo].cor }">
+            <button
+              v-for="sub in item.submenus"
+              :key="sub.to"
+              class="submenu-item"
+              :class="{ active: isSubmenuActive(sub.to) }"
+              @click="navigate(sub.to)"
+            >
+              <i :class="sub.icon" />
+              <span>{{ sub.label }}</span>
+            </button>
+          </div>
+        </template>
       </nav>
       <div class="sidebar-footer">
         <Button label="Sair" icon="pi pi-sign-out" severity="danger" fluid @click="handleLogout" />
@@ -66,17 +104,29 @@ function handleLogout() {
 
     <Drawer v-model:visible="drawerOpen" header="Oficinas Mesa">
       <nav class="nav-list">
-        <button
-          v-for="item in navItems"
-          :key="item.modulo"
-          class="nav-item"
-          :class="{ active: activeModulo === item.modulo }"
-          :style="activeModulo === item.modulo ? { '--modulo-cor': modulosConfig[item.modulo].cor } : {}"
-          @click="navigate(item.to)"
-        >
-          <i :class="item.icon" />
-          <span>{{ item.label }}</span>
-        </button>
+        <template v-for="item in navItems" :key="item.modulo">
+          <button
+            class="nav-item"
+            :class="{ active: activeModulo === item.modulo }"
+            :style="activeModulo === item.modulo ? { '--modulo-cor': modulosConfig[item.modulo].cor } : {}"
+            @click="navigate(item.to)"
+          >
+            <i :class="item.icon" />
+            <span>{{ item.label }}</span>
+          </button>
+          <div v-if="item.submenus && activeModulo === item.modulo" class="submenu-list" :style="{ '--modulo-cor': modulosConfig[item.modulo].cor }">
+            <button
+              v-for="sub in item.submenus"
+              :key="sub.to"
+              class="submenu-item"
+              :class="{ active: isSubmenuActive(sub.to) }"
+              @click="navigate(sub.to)"
+            >
+              <i :class="sub.icon" />
+              <span>{{ sub.label }}</span>
+            </button>
+          </div>
+        </template>
       </nav>
       <template #footer>
         <Button label="Sair" icon="pi pi-sign-out" severity="danger" fluid @click="handleLogout" />
@@ -165,6 +215,44 @@ function handleLogout() {
 
 .nav-item.active {
   background: color-mix(in srgb, var(--modulo-cor) 18%, transparent);
+  color: var(--modulo-cor);
+  font-weight: 700;
+}
+
+.submenu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px 0 8px 20px;
+  border-left: 2px solid var(--p-content-border-color);
+  margin-left: 20px;
+}
+
+.submenu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: none;
+  background: transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 16px;
+  color: var(--p-text-muted-color);
+  text-align: left;
+}
+
+.submenu-item i {
+  font-size: 17px;
+}
+
+.submenu-item:hover {
+  background: var(--p-content-hover-background);
+  color: var(--p-text-color);
+}
+
+.submenu-item.active {
+  background: color-mix(in srgb, var(--modulo-cor) 14%, transparent);
   color: var(--modulo-cor);
   font-weight: 700;
 }
