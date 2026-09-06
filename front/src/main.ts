@@ -41,6 +41,11 @@ app.use(PrimeVue, {
       darkModeSelector: '.app-dark',
     },
   },
+  pt: {
+    button: {
+      root: { class: 'p-button-sm' },
+    },
+  },
 })
 app.use(ToastService)
 app.use(ConfirmationService)

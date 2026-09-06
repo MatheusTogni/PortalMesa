@@ -132,7 +132,7 @@ function confirmDesvincular(membro) {
     header: 'Desvincular membro',
     icon: 'pi pi-exclamation-triangle',
     acceptProps: { label: 'Desvincular', severity: 'danger' },
-    rejectProps: { label: 'Cancelar', severity: 'secondary', outlined: true },
+    rejectProps: { label: 'Cancelar', severity: 'secondary' },
     accept: () => desvincular(membro),
   })
 }
@@ -153,7 +153,7 @@ function confirmDeleteFamilia() {
     header: 'Apagar família?',
     icon: 'pi pi-exclamation-triangle',
     acceptProps: { label: 'Apagar', severity: 'danger' },
-    rejectProps: { label: 'Cancelar', severity: 'secondary', outlined: true },
+    rejectProps: { label: 'Cancelar', severity: 'secondary' },
     accept: deletar,
   })
 }
@@ -189,9 +189,9 @@ onMounted(load)
     </div>
 
     <div class="acoes-row">
-      <Button label="Editar" icon="pi pi-pencil" outlined size="small" @click="editOpen = true" />
-      <Button label="Apagar" icon="pi pi-trash" severity="danger" outlined size="small" @click="confirmDeleteFamilia" />
-      <Button label="Vincular" icon="pi pi-user-plus" outlined size="small" @click="vincularOpen = true" />
+      <Button label="Editar" icon="pi pi-pencil" size="small" @click="editOpen = true" />
+      <Button label="Apagar" icon="pi pi-trash" severity="danger" size="small" @click="confirmDeleteFamilia" />
+      <Button label="Vincular" icon="pi pi-user-plus" size="small" @click="vincularOpen = true" />
     </div>
 
     <div class="section-header">
@@ -229,7 +229,7 @@ onMounted(load)
         <label for="editNome">Nome da família</label>
       </FloatLabel>
       <div class="actions-row">
-        <Button label="Cancelar" severity="secondary" outlined class="flex-1" @click="editOpen = false" />
+        <Button label="Cancelar" severity="secondary" class="flex-1" @click="editOpen = false" />
         <Button label="Salvar" class="flex-1" :loading="saving" :disabled="!editNome.trim()" @click="salvarEdit" />
       </div>
     </Dialog>
@@ -273,7 +273,7 @@ onMounted(load)
       </div>
       <div v-else-if="vincularSearch.length > 1" class="no-results">
         <p class="mb-2">Nenhuma pessoa encontrada</p>
-        <Button label="Cadastrar nova pessoa" icon="pi pi-user-plus" outlined size="small" @click="pessoaFormOpen = true" />
+        <Button label="Cadastrar nova pessoa" icon="pi pi-user-plus" size="small" @click="pessoaFormOpen = true" />
       </div>
     </Dialog>
   </div>

@@ -65,7 +65,7 @@ function confirmDelete() {
     header: 'Apagar pessoa?',
     icon: 'pi pi-exclamation-triangle',
     acceptProps: { label: 'Apagar', severity: 'danger' },
-    rejectProps: { label: 'Cancelar', severity: 'secondary', outlined: true },
+    rejectProps: { label: 'Cancelar', severity: 'secondary' },
     accept: deletar,
   })
 }
@@ -153,7 +153,7 @@ onMounted(() => load(''))
       <p v-if="pessoaSelecionada && !temAlgumDetalhe" class="no-detalhe">Nenhuma informação adicional</p>
 
       <template #footer>
-        <Button label="Apagar" icon="pi pi-trash" severity="danger" outlined @click="confirmDelete" />
+        <Button label="Apagar" icon="pi pi-trash" severity="danger" @click="confirmDelete" />
         <Button label="Editar" icon="pi pi-pencil" @click="detalheOpen = false; editOpen = true" />
       </template>
     </Dialog>

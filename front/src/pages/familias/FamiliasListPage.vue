@@ -79,7 +79,7 @@ onMounted(loadFamilias)
     <div class="topbar">
       <h1 class="page-title">Famílias</h1>
       <div class="topbar-actions">
-        <Button label="Pessoas de Acompanhamento" icon="pi pi-users" outlined @click="router.push('/familias-pessoas')" />
+        <Button label="Pessoas de Acompanhamento" icon="pi pi-users" @click="router.push('/familias-pessoas')" />
         <Button label="Nova Família" icon="pi pi-plus" @click="openNovaFamilia" />
       </div>
     </div>
@@ -96,7 +96,7 @@ onMounted(loadFamilias)
     <div v-else-if="familias.length === 0" class="state-card">
       <i class="pi pi-home" style="font-size: 3rem; opacity: 0.3" />
       <p class="state-title">Nenhuma família cadastrada</p>
-      <Button label="Cadastrar família" outlined @click="openNovaFamilia" />
+      <Button label="Cadastrar família" @click="openNovaFamilia" />
     </div>
 
     <div v-else class="familias-grid">
@@ -125,7 +125,7 @@ onMounted(loadFamilias)
         <label for="familiaNome">Nome da família</label>
       </FloatLabel>
       <div class="actions-row">
-        <Button label="Cancelar" severity="secondary" outlined class="flex-1" @click="familiaFormOpen = false" />
+        <Button label="Cancelar" severity="secondary" class="flex-1" @click="familiaFormOpen = false" />
         <Button label="Salvar" class="flex-1" :loading="saving" :disabled="!familiaFormNome.trim()" @click="salvarFamilia" />
       </div>
     </Dialog>

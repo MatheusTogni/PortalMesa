@@ -79,7 +79,7 @@ function handleLogout() {
         </button>
       </nav>
       <template #footer>
-        <Button label="Sair" icon="pi pi-sign-out" severity="danger" outlined fluid @click="handleLogout" />
+        <Button label="Sair" icon="pi pi-sign-out" severity="danger" fluid @click="handleLogout" />
       </template>
     </Drawer>
 

@@ -175,7 +175,7 @@ async function handleSubmit({ valid, values }) {
       </Message>
 
       <div class="actions-row">
-        <Button label="Cancelar" severity="secondary" outlined class="flex-1" @click="dialog = false" />
+        <Button label="Cancelar" severity="secondary" class="flex-1" @click="dialog = false" />
         <Button
           type="submit"
           :label="isEditing ? 'Salvar' : 'Cadastrar'"

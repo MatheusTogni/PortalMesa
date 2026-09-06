@@ -155,9 +155,9 @@ onMounted(loadData)
       </div>
       <div class="topbar-actions">
         <Button label="Nova Doação" icon="pi pi-plus" severity="warn" @click="movFormOpen = true" />
-        <Button label="Relatórios" icon="pi pi-chart-bar" outlined @click="relatorioOpen = true" />
-        <Button label="Cadastrar Pessoa" icon="pi pi-user-plus" outlined @click="pessoaFormOpen = true" />
-        <Button label="Ver Pessoas" icon="pi pi-users" outlined @click="router.push('/roupas/pessoas')" />
+        <Button label="Relatórios" icon="pi pi-chart-bar" @click="relatorioOpen = true" />
+        <Button label="Cadastrar Pessoa" icon="pi pi-user-plus" @click="pessoaFormOpen = true" />
+        <Button label="Ver Pessoas" icon="pi pi-users" @click="router.push('/roupas/pessoas')" />
       </div>
     </div>
 
@@ -198,7 +198,7 @@ onMounted(loadData)
     <div v-else-if="filteredMovements.length === 0" class="state-center state-empty">
       <i class="pi pi-inbox" style="font-size: 3rem; opacity: 0.3" />
       <p>Nenhuma movimentação no período</p>
-      <Button label="Registrar doação" outlined @click="movFormOpen = true" />
+      <Button label="Registrar doação" @click="movFormOpen = true" />
     </div>
 
     <div v-else class="movs-grid">
@@ -239,7 +239,7 @@ onMounted(loadData)
         <label for="dataFinal">Data final</label>
       </FloatLabel>
       <div class="actions-row">
-        <Button label="Fechar" severity="secondary" outlined class="flex-1" @click="cancelCustomFilter" />
+        <Button label="Fechar" severity="secondary" class="flex-1" @click="cancelCustomFilter" />
         <Button label="Buscar" class="flex-1" :disabled="!customDateStart || !customDateEnd" @click="applyCustomFilter" />
       </div>
     </Dialog>

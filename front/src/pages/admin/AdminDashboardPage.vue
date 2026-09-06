@@ -76,7 +76,7 @@ function confirmDeleteUsuario(usuario) {
     header: 'Excluir usuário',
     icon: 'pi pi-exclamation-triangle',
     acceptProps: { label: 'Excluir', severity: 'danger' },
-    rejectProps: { label: 'Cancelar', severity: 'secondary', outlined: true },
+    rejectProps: { label: 'Cancelar', severity: 'secondary' },
     accept: () => deletarUsuario(usuario),
   })
 }
