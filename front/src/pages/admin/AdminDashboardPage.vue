@@ -25,8 +25,6 @@ const MODULO_LABELS = {
   roupas: 'Doação de Roupas',
   familias: 'Famílias',
   admin: 'Administração',
-  esportes: 'Esportes',
-  artes: 'Artes',
 }
 
 const statCards = computed(() => [
