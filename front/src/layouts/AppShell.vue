@@ -171,6 +171,8 @@ function handleLogout() {
 .main-content {
   flex: 1;
   min-width: 0;
+  max-width: 100%;
+  overflow-x: hidden;
   padding: 24px;
 }
 

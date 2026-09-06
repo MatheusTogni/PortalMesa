@@ -125,26 +125,28 @@ onMounted(loadData)
       <span class="section-count">{{ usuarios.length }} usuário{{ usuarios.length !== 1 ? 's' : '' }}</span>
     </div>
 
-    <DataTable :value="usuarios" :loading="loading" class="usuarios-table">
-      <Column field="nome" header="Nome" />
-      <Column field="login" header="Login" />
-      <Column header="Módulos">
-        <template #body="{ data }">
-          <div class="modulos-tags">
-            <Tag v-for="m in data.modulos" :key="m" :value="MODULO_LABELS[m] ?? m" severity="danger" />
-          </div>
-        </template>
-      </Column>
-      <Column header="Ações" style="width: 140px">
-        <template #body="{ data }">
-          <div class="row-actions">
-            <IconButton icon="pi pi-pencil" size="small" @click="openEditarUsuario(data)" />
-            <IconButton icon="pi pi-lock" size="small" severity="secondary" @click="openSenhaUsuario(data)" />
-            <IconButton icon="pi pi-trash" size="small" severity="danger" @click="confirmDeleteUsuario(data)" />
-          </div>
-        </template>
-      </Column>
-    </DataTable>
+    <div class="table-scroll">
+      <DataTable :value="usuarios" :loading="loading" class="usuarios-table">
+        <Column field="nome" header="Nome" />
+        <Column field="login" header="Login" />
+        <Column header="Módulos">
+          <template #body="{ data }">
+            <div class="modulos-tags">
+              <Tag v-for="m in data.modulos" :key="m" :value="MODULO_LABELS[m] ?? m" severity="danger" />
+            </div>
+          </template>
+        </Column>
+        <Column header="Ações" style="width: 140px">
+          <template #body="{ data }">
+            <div class="row-actions">
+              <IconButton icon="pi pi-pencil" size="small" @click="openEditarUsuario(data)" />
+              <IconButton icon="pi pi-lock" size="small" severity="secondary" @click="openSenhaUsuario(data)" />
+              <IconButton icon="pi pi-trash" size="small" severity="danger" @click="confirmDeleteUsuario(data)" />
+            </div>
+          </template>
+        </Column>
+      </DataTable>
+    </div>
 
     <UsuarioFormDialog
       v-model="usuarioFormOpen"
@@ -159,6 +161,11 @@ onMounted(loadData)
 .admin-page {
   display: flex;
   flex-direction: column;
+  min-width: 0;
+}
+
+.table-scroll {
+  overflow-x: auto;
 }
 
 .topbar {
