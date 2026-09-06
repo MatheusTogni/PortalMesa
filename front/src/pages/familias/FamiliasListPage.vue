@@ -111,7 +111,7 @@ onMounted(loadFamilias)
           <span class="familia-nome">{{ f.nome }}</span>
           <span class="familia-data">Desde {{ formatDate(f.created_at) }}</span>
         </div>
-        <i class="pi pi-chevron-right" style="opacity: 0.3" />
+        <i class="pi pi-chevron-right nav-chevron" />
       </div>
     </div>
 
@@ -154,7 +154,7 @@ onMounted(loadFamilias)
 }
 
 .page-title {
-  font-size: 22px;
+  font-size: 26px;
   font-weight: 800;
 }
 
@@ -177,21 +177,21 @@ onMounted(loadFamilias)
 }
 
 .state-title {
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 600;
 }
 
 .familias-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 12px;
+  gap: 14px;
 }
 
 .familia-card {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 16px 20px;
+  padding: 18px 22px;
   background: var(--p-content-background);
   border: 1px solid var(--p-content-border-color);
   border-radius: 14px;
@@ -224,14 +224,19 @@ onMounted(loadFamilias)
 }
 
 .familia-nome {
-  font-size: 14px;
+  font-size: 19px;
   font-weight: 600;
 }
 
 .familia-data {
-  font-size: 11px;
+  font-size: 16px;
   color: var(--p-text-muted-color);
   margin-top: 3px;
+}
+
+.nav-chevron {
+  font-size: 1.2rem;
+  opacity: 0.55;
 }
 
 .actions-row {

@@ -130,7 +130,7 @@ async function handleSubmit({ valid, values }) {
           <InputText id="nome" name="nome" fluid autofocus />
           <label for="nome">Nome</label>
         </FloatLabel>
-        <Message v-if="$form.nome?.invalid" severity="error" size="small" variant="simple" class="mb-3">
+        <Message v-if="$form.nome?.invalid" severity="error" variant="simple" class="mb-3">
           {{ $form.nome.error?.message }}
         </Message>
 
@@ -138,7 +138,7 @@ async function handleSubmit({ valid, values }) {
           <InputText id="login" name="login" fluid />
           <label for="login">Login</label>
         </FloatLabel>
-        <Message v-if="$form.login?.invalid" severity="error" size="small" variant="simple" class="mb-3">
+        <Message v-if="$form.login?.invalid" severity="error" variant="simple" class="mb-3">
           {{ $form.login.error?.message }}
         </Message>
 
@@ -161,7 +161,7 @@ async function handleSubmit({ valid, values }) {
           <Password id="senha" name="senha" fluid toggleMask :feedback="false" />
           <label for="senha">Senha</label>
         </FloatLabel>
-        <Message v-if="$form.senha?.invalid" severity="error" size="small" variant="simple" class="mb-3">
+        <Message v-if="$form.senha?.invalid" severity="error" variant="simple" class="mb-3">
           {{ $form.senha.error?.message }}
         </Message>
       </template>

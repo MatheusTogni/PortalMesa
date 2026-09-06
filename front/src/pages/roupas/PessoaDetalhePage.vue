@@ -8,7 +8,6 @@ import { roupasApi } from '@/api/roupas.api'
 import { useNotify } from '@/composables/useNotify'
 import PessoaFormDialog from '@/components/PessoaFormDialog.vue'
 import MovimentacaoFormDialog from '@/components/MovimentacaoFormDialog.vue'
-import IconButton from '@/components/IconButton.vue'
 
 const props = defineProps({ pessoaId: String })
 const emit = defineEmits(['deleted'])
@@ -129,8 +128,8 @@ onMounted(loadData)
         <div class="header-detail"><i class="pi pi-user" /> {{ pessoa.qtd_filhos ?? 0 }} {{ (pessoa.qtd_filhos ?? 0) === 1 ? 'filho' : 'filhos' }} em casa</div>
       </div>
       <div class="header-actions">
-        <IconButton icon="pi pi-pencil" @click="pessoaFormOpen = true" />
-        <IconButton icon="pi pi-trash" severity="danger" @click="confirmDeletePessoa" />
+        <Button label="Editar" icon="pi pi-pencil" severity="secondary" @click="pessoaFormOpen = true" />
+        <Button label="Excluir" icon="pi pi-trash" severity="danger" @click="confirmDeletePessoa" />
       </div>
     </div>
 
@@ -173,9 +172,10 @@ onMounted(loadData)
           <span v-if="mov.qtd_roupas > 0" class="breakdown-chip"><i class="pi pi-shopping-bag" /> {{ mov.qtd_roupas }} Roupas</span>
           <span v-if="mov.qtd_calcados > 0" class="breakdown-chip"><i class="pi pi-box" /> {{ mov.qtd_calcados }} Calçados (Pares)</span>
           <span v-if="mov.qtd_acessorios > 0" class="breakdown-chip"><i class="pi pi-star" /> {{ mov.qtd_acessorios }} Acessórios</span>
-          <span class="flex-spacer" />
-          <IconButton icon="pi pi-pencil" size="small" @click.stop="openEditMov(mov)" />
-          <IconButton icon="pi pi-trash" size="small" severity="danger" @click.stop="confirmDeleteMov(mov.id)" />
+        </div>
+        <div class="mov-row-actions">
+          <Button label="Editar" icon="pi pi-pencil" severity="secondary" @click.stop="openEditMov(mov)" />
+          <Button label="Excluir" icon="pi pi-trash" severity="danger" @click.stop="confirmDeleteMov(mov.id)" />
         </div>
         <div v-if="mov.observacoes" class="mov-obs">"{{ mov.observacoes }}"</div>
       </div>
@@ -219,13 +219,13 @@ onMounted(loadData)
 }
 
 .pessoa-nome {
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 700;
   margin-bottom: 8px;
 }
 
 .header-detail {
-  font-size: 12.5px;
+  font-size: 16px;
   color: var(--p-text-muted-color);
   display: flex;
   align-items: center;
@@ -235,14 +235,15 @@ onMounted(loadData)
 
 .header-actions {
   display: flex;
-  gap: 8px;
+  gap: 10px;
   flex-shrink: 0;
+  flex-wrap: wrap;
 }
 
 .section-title {
-  font-size: 11px;
+  font-size: 16px;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--p-text-muted-color);
   text-align: center;
@@ -271,13 +272,13 @@ onMounted(loadData)
 }
 
 .total-value {
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 800;
   color: #FF5252;
 }
 
 .total-label {
-  font-size: 12px;
+  font-size: 16px;
   color: var(--p-text-muted-color);
 }
 
@@ -306,11 +307,11 @@ onMounted(loadData)
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 12px 12px 8px;
+  padding: 14px 16px 10px;
 }
 
 .mov-tag {
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 700;
   color: #FF5252;
 }
@@ -320,35 +321,43 @@ onMounted(loadData)
 }
 
 .mov-date {
-  font-size: 11px;
+  font-size: 16px;
   color: var(--p-text-muted-color);
 }
 
 .mov-row-footer {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   flex-wrap: wrap;
-  padding: 8px 12px;
+  padding: 8px 16px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .breakdown-chip {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  font-size: 11px;
+  gap: 4px;
+  font-size: 16px;
   font-weight: 600;
   color: var(--p-text-muted-color);
   background: var(--p-content-hover-background);
   border-radius: 8px;
-  padding: 3px 10px;
+  padding: 4px 12px;
+}
+
+.mov-row-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 10px 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .mov-obs {
-  font-size: 12px;
+  font-size: 16px;
   font-style: italic;
   color: var(--p-text-muted-color);
-  padding: 0 12px 12px;
+  padding: 0 16px 14px;
 }
 </style>

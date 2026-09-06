@@ -188,7 +188,7 @@ async function handleSubmit({ valid, values }) {
         <InputText id="nome" name="nome" fluid autofocus />
         <label for="nome">Nome completo</label>
       </FloatLabel>
-      <Message v-if="$form.nome?.invalid" severity="error" size="small" variant="simple" class="mb-3">
+      <Message v-if="$form.nome?.invalid" severity="error" variant="simple" class="mb-3">
         {{ $form.nome.error?.message }}
       </Message>
 

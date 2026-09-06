@@ -56,7 +56,7 @@ async function handleSubmit({ valid, values }) {
           <InputText id="login" name="login" fluid autofocus />
           <label for="login">Login</label>
         </FloatLabel>
-        <Message v-if="$form.login?.invalid" severity="error" size="small" variant="simple" class="mb-3">
+        <Message v-if="$form.login?.invalid" severity="error" variant="simple" class="mb-3">
           {{ $form.login.error?.message }}
         </Message>
 
@@ -64,7 +64,7 @@ async function handleSubmit({ valid, values }) {
           <Password id="senha" name="senha" fluid toggleMask :feedback="false" />
           <label for="senha">Senha</label>
         </FloatLabel>
-        <Message v-if="$form.senha?.invalid" severity="error" size="small" variant="simple" class="mb-3">
+        <Message v-if="$form.senha?.invalid" severity="error" variant="simple" class="mb-3">
           {{ $form.senha.error?.message }}
         </Message>
 

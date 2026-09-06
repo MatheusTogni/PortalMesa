@@ -189,9 +189,9 @@ onMounted(load)
     </div>
 
     <div class="acoes-row">
-      <Button label="Editar" icon="pi pi-pencil" size="small" @click="editOpen = true" />
-      <Button label="Apagar" icon="pi pi-trash" severity="danger" size="small" @click="confirmDeleteFamilia" />
-      <Button label="Vincular" icon="pi pi-user-plus" size="small" @click="vincularOpen = true" />
+      <Button label="Editar" icon="pi pi-pencil" severity="secondary" @click="editOpen = true" />
+      <Button label="Apagar" icon="pi pi-trash" severity="danger" @click="confirmDeleteFamilia" />
+      <Button label="Vincular" icon="pi pi-user-plus" @click="vincularOpen = true" />
     </div>
 
     <div class="section-header">
@@ -215,7 +215,7 @@ onMounted(load)
           <span class="membro-nome">{{ m.nome }}</span>
           <span v-if="m.telefone" class="membro-tel">{{ m.telefone }}</span>
         </div>
-        <IconButton icon="pi pi-link" size="small" severity="secondary" @click="confirmDesvincular(m)" />
+        <Button label="Desvincular" icon="pi pi-link" severity="secondary" @click="confirmDesvincular(m)" />
       </div>
     </div>
 
@@ -273,7 +273,7 @@ onMounted(load)
       </div>
       <div v-else-if="vincularSearch.length > 1" class="no-results">
         <p class="mb-2">Nenhuma pessoa encontrada</p>
-        <Button label="Cadastrar nova pessoa" icon="pi pi-user-plus" size="small" @click="pessoaFormOpen = true" />
+        <Button label="Cadastrar nova pessoa" icon="pi pi-user-plus" @click="pessoaFormOpen = true" />
       </div>
     </Dialog>
   </div>
@@ -317,13 +317,13 @@ onMounted(load)
 }
 
 .familia-nome {
-  font-size: 18px;
+  font-size: 22px;
   font-weight: 700;
   margin: 0;
 }
 
 .familia-data {
-  font-size: 12px;
+  font-size: 16px;
   color: var(--p-text-muted-color);
 }
 
@@ -342,19 +342,19 @@ onMounted(load)
 }
 
 .section-title {
-  font-size: 13px;
+  font-size: 18px;
   font-weight: 700;
   color: var(--p-text-muted-color);
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
 }
 
 .section-count {
-  font-size: 11px;
+  font-size: 16px;
   color: var(--p-text-muted-color);
   background: var(--p-content-hover-background);
   border-radius: 20px;
-  padding: 2px 8px;
+  padding: 4px 12px;
 }
 
 .state-card {
@@ -375,33 +375,34 @@ onMounted(load)
   background: var(--p-content-background);
   border: 1px solid var(--p-content-border-color);
   border-radius: 12px;
-  padding: 12px 14px;
+  padding: 16px 18px;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
+  flex-wrap: wrap;
 }
 
 .membro-info {
   flex: 1;
-  min-width: 0;
+  min-width: 160px;
 }
 
 .membro-nome {
   display: block;
-  font-size: 14px;
+  font-size: 18px;
   font-weight: 600;
 }
 
 .membro-tel {
   display: block;
-  font-size: 11px;
+  font-size: 16px;
   color: var(--p-text-muted-color);
   margin-top: 2px;
 }
 
 .avatar-gradient {
-  width: 40px;
-  height: 40px;
+  width: 46px;
+  height: 46px;
   border-radius: 10px;
   flex-shrink: 0;
   display: flex;
@@ -410,7 +411,7 @@ onMounted(load)
   background: linear-gradient(135deg, #3E7DCA, #576470);
   color: white;
   font-weight: 700;
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .actions-row {
@@ -457,7 +458,7 @@ onMounted(load)
 
 .vincular-nome {
   display: block;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -466,12 +467,12 @@ onMounted(load)
 
 .vincular-tel {
   display: block;
-  font-size: 11px;
+  font-size: 16px;
   color: var(--p-text-muted-color);
 }
 
 .ja-vinculado-tag {
-  font-size: 10px;
+  font-size: 16px;
   color: var(--p-text-muted-color);
   white-space: nowrap;
 }

@@ -125,7 +125,7 @@ onMounted(() => load(''))
           <span v-if="p.telefone" class="pessoa-detalhe">{{ p.telefone }}</span>
           <span v-if="p.bairro" class="pessoa-detalhe">{{ p.bairro }}</span>
         </div>
-        <i class="pi pi-chevron-right" style="opacity: 0.3" />
+        <i class="pi pi-chevron-right nav-chevron" />
       </div>
     </div>
 
@@ -177,7 +177,7 @@ onMounted(() => load(''))
 }
 
 .page-title {
-  font-size: 22px;
+  font-size: 26px;
   font-weight: 800;
 }
 
@@ -198,14 +198,14 @@ onMounted(() => load(''))
 .pessoas-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 10px;
+  gap: 12px;
 }
 
 .pessoa-card {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 14px 16px;
+  gap: 14px;
+  padding: 18px 20px;
   background: var(--p-content-background);
   border: 1px solid var(--p-content-border-color);
   border-radius: 14px;
@@ -218,8 +218,8 @@ onMounted(() => load(''))
 }
 
 .avatar-gradient {
-  width: 42px;
-  height: 42px;
+  width: 46px;
+  height: 46px;
   border-radius: 10px;
   flex-shrink: 0;
   display: flex;
@@ -228,7 +228,7 @@ onMounted(() => load(''))
   background: linear-gradient(135deg, #3E7DCA, #576470);
   color: white;
   font-weight: 700;
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .pessoa-info {
@@ -240,7 +240,7 @@ onMounted(() => load(''))
 }
 
 .pessoa-nome {
-  font-size: 14px;
+  font-size: 19px;
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -248,11 +248,16 @@ onMounted(() => load(''))
 }
 
 .pessoa-detalhe {
-  font-size: 12px;
+  font-size: 16px;
   color: var(--p-text-muted-color);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.nav-chevron {
+  font-size: 1.2rem;
+  opacity: 0.55;
 }
 
 .header-row {
@@ -271,7 +276,7 @@ onMounted(() => load(''))
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .detalhe-item.full {
@@ -281,7 +286,7 @@ onMounted(() => load(''))
 .no-detalhe {
   text-align: center;
   color: var(--p-text-muted-color);
-  font-size: 13px;
+  font-size: 16px;
   padding: 8px 0;
 }
 </style>

@@ -136,7 +136,7 @@ async function handleSubmit({ valid, values }) {
         <InputText id="nome" name="nome" fluid autofocus />
         <label for="nome">Nome completo</label>
       </FloatLabel>
-      <Message v-if="$form.nome?.invalid" severity="error" size="small" variant="simple" class="mb-3">
+      <Message v-if="$form.nome?.invalid" severity="error" variant="simple" class="mb-3">
         {{ $form.nome.error?.message }}
       </Message>
 
@@ -170,7 +170,7 @@ async function handleSubmit({ valid, values }) {
         <InputNumber id="qtd_filhos" name="qtd_filhos" fluid :min="0" showButtons />
         <label for="qtd_filhos">Quantos filhos (crianças) em casa?</label>
       </FloatLabel>
-      <Message v-if="$form.qtd_filhos?.invalid" severity="error" size="small" variant="simple" class="mb-3">
+      <Message v-if="$form.qtd_filhos?.invalid" severity="error" variant="simple" class="mb-3">
         {{ $form.qtd_filhos.error?.message }}
       </Message>
 

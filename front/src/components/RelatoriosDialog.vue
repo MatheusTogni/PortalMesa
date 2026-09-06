@@ -184,14 +184,14 @@ const pecasBreakdown = computed(() => {
 }
 
 .report-title {
-  font-size: 11px;
+  font-size: 16px;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--p-text-muted-color);
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
 }
 
 .section-divider {
@@ -203,23 +203,23 @@ const pecasBreakdown = computed(() => {
 .ranking-row {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   background: var(--p-content-hover-background);
   border: 1px solid var(--p-content-border-color);
   border-radius: 10px;
-  padding: 10px 14px;
+  padding: 12px 16px;
 }
 
 .rank-num {
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 700;
-  width: 24px;
+  width: 28px;
   flex-shrink: 0;
 }
 
 .rank-name {
   flex: 1;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 500;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -227,14 +227,14 @@ const pecasBreakdown = computed(() => {
 }
 
 .rank-value {
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 600;
   color: var(--p-text-muted-color);
   flex-shrink: 0;
 }
 
 .empty-report {
-  font-size: 13px;
+  font-size: 16px;
   color: var(--p-text-muted-color);
   text-align: center;
   padding: 12px;
@@ -244,18 +244,18 @@ const pecasBreakdown = computed(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 5px;
+  margin-bottom: 6px;
 }
 
 .breakdown-label {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .breakdown-value {
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 600;
 }
 

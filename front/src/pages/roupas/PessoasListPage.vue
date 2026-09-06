@@ -81,7 +81,7 @@ function onSearchInput() {
           <div v-if="pessoa.telefone" class="pessoa-detail"><i class="pi pi-phone" /> {{ pessoa.telefone }}</div>
           <div v-if="pessoa.bairro" class="pessoa-detail"><i class="pi pi-map-marker" /> {{ pessoa.bairro }}</div>
         </div>
-        <i class="pi pi-chevron-right" />
+        <i class="pi pi-chevron-right nav-chevron" />
       </div>
     </div>
   </div>
@@ -94,7 +94,7 @@ function onSearchInput() {
 }
 
 .page-title {
-  font-size: 22px;
+  font-size: 26px;
   font-weight: 800;
   margin-bottom: 16px;
 }
@@ -114,27 +114,27 @@ function onSearchInput() {
 }
 
 .state-title {
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 600;
   margin-top: 8px;
 }
 
 .state-sub {
-  font-size: 13px;
+  font-size: 16px;
   color: var(--p-text-muted-color);
 }
 
 .pessoas-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 12px;
+  gap: 14px;
 }
 
 .pessoa-card {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 16px;
+  gap: 14px;
+  padding: 20px;
   background: var(--p-content-background);
   border: 1px solid var(--p-content-border-color);
   border-radius: 16px;
@@ -168,17 +168,22 @@ function onSearchInput() {
 
 .pessoa-nome {
   font-weight: 600;
-  font-size: 15px;
+  font-size: 19px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .pessoa-detail {
-  font-size: 12px;
+  font-size: 16px;
   color: var(--p-text-muted-color);
   display: flex;
   align-items: center;
   gap: 4px;
+}
+
+.nav-chevron {
+  font-size: 1.2rem;
+  opacity: 0.55;
 }
 </style>

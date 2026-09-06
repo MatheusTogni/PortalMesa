@@ -234,7 +234,6 @@ async function save() {
                 <Button
                   label="Cadastrar nova pessoa"
                   icon="pi pi-user-plus"
-                  size="small"
                   @click="pessoaFormOpen = true"
                 />
               </div>
@@ -334,12 +333,12 @@ async function save() {
 }
 
 .section-label {
-  font-size: 13px;
+  font-size: 16px;
   color: var(--p-text-muted-color);
 }
 
 .hint-text {
-  font-size: 12px;
+  font-size: 16px;
   color: var(--p-text-muted-color);
 }
 
@@ -386,14 +385,14 @@ async function save() {
 }
 
 .confirm-label {
-  font-size: 12px;
+  font-size: 16px;
   color: var(--p-text-muted-color);
   font-weight: 600;
   text-transform: uppercase;
 }
 
 .confirm-value {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 500;
 }
 

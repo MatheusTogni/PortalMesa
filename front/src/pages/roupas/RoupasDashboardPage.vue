@@ -262,12 +262,12 @@ onMounted(loadData)
 }
 
 .topbar-title {
-  font-size: 22px;
+  font-size: 26px;
   font-weight: 800;
 }
 
 .topbar-sub {
-  font-size: 13px;
+  font-size: 16px;
   color: var(--p-text-muted-color);
   margin-top: 4px;
 }
@@ -289,12 +289,12 @@ onMounted(loadData)
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 14px;
+  padding: 10px 16px;
   border-radius: 20px;
   border: 1px solid var(--p-content-border-color);
   background: transparent;
   color: var(--p-text-muted-color);
-  font-size: 12.5px;
+  font-size: 16px;
   cursor: pointer;
 }
 
@@ -315,21 +315,21 @@ onMounted(loadData)
   background: var(--p-content-background);
   border: 1px solid var(--p-content-border-color);
   border-radius: 16px;
-  padding: 18px;
+  padding: 20px;
   display: flex;
   align-items: center;
   gap: 16px;
 }
 
 .stat-card-icon {
-  width: 46px;
-  height: 46px;
+  width: 52px;
+  height: 52px;
   border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  font-size: 1.3rem;
+  font-size: 1.5rem;
 }
 
 .stat-card-body {
@@ -338,12 +338,12 @@ onMounted(loadData)
 }
 
 .stat-value {
-  font-size: 24px;
+  font-size: 26px;
   font-weight: 800;
 }
 
 .stat-label {
-  font-size: 12px;
+  font-size: 16px;
   color: var(--p-text-muted-color);
   margin-top: 2px;
 }
@@ -356,16 +356,16 @@ onMounted(loadData)
 }
 
 .section-title {
-  font-size: 15px;
+  font-size: 19px;
   font-weight: 700;
 }
 
 .section-count {
-  font-size: 12px;
+  font-size: 16px;
   color: var(--p-text-muted-color);
   background: var(--p-content-hover-background);
   border-radius: 20px;
-  padding: 2px 10px;
+  padding: 4px 12px;
 }
 
 .state-center {
@@ -378,7 +378,7 @@ onMounted(loadData)
 }
 
 .state-empty p {
-  font-size: 14px;
+  font-size: 16px;
   color: var(--p-text-muted-color);
 }
 
@@ -406,21 +406,22 @@ onMounted(loadData)
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 14px 16px 10px;
+  padding: 16px 18px 12px;
+  flex-wrap: wrap;
 }
 
 .mov-tipo-tag {
-  font-size: 11px;
+  font-size: 16px;
   font-weight: 700;
   border-radius: 6px;
-  padding: 3px 8px;
+  padding: 3px 10px;
   flex-shrink: 0;
   color: #7EB8FF;
   background: rgba(126, 184, 255, 0.12);
 }
 
 .mov-nome {
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 600;
   flex: 1;
   min-width: 0;
@@ -430,16 +431,16 @@ onMounted(loadData)
 }
 
 .mov-date {
-  font-size: 11px;
+  font-size: 16px;
   color: var(--p-text-muted-color);
   flex-shrink: 0;
 }
 
 .mov-card-footer {
-  padding: 10px 16px 14px;
+  padding: 12px 18px 16px;
   border-top: 1px solid var(--p-content-border-color);
   display: flex;
-  gap: 6px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
@@ -447,12 +448,12 @@ onMounted(loadData)
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 11px;
+  font-size: 16px;
   font-weight: 600;
   color: #4CAF7D;
   background: rgba(76, 175, 125, 0.12);
   border-radius: 6px;
-  padding: 3px 9px;
+  padding: 4px 10px;
 }
 
 .actions-row {
