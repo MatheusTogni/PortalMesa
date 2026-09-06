@@ -83,18 +83,19 @@ function handleLogout() {
             <i :class="item.icon" />
             <span>{{ item.label }}</span>
           </button>
-          <div v-if="item.submenus && activeModulo === item.modulo" class="submenu-list" :style="{ '--modulo-cor': modulosConfig[item.modulo].cor }">
-            <button
-              v-for="sub in item.submenus"
-              :key="sub.to"
-              class="submenu-item"
-              :class="{ active: isSubmenuActive(sub.to) }"
-              @click="navigate(sub.to)"
-            >
-              <i :class="sub.icon" />
-              <span>{{ sub.label }}</span>
-            </button>
-          </div>
+          <Transition name="submenu">
+            <div v-if="item.submenus && activeModulo === item.modulo" class="submenu-list" :style="{ '--modulo-cor': modulosConfig[item.modulo].cor }">
+              <button
+                v-for="sub in item.submenus"
+                :key="sub.to"
+                class="submenu-item"
+                :class="{ active: isSubmenuActive(sub.to) }"
+                @click="navigate(sub.to)"
+              >
+                <span>{{ sub.label }}</span>
+              </button>
+            </div>
+          </Transition>
         </template>
       </nav>
       <div class="sidebar-footer">
@@ -114,18 +115,19 @@ function handleLogout() {
             <i :class="item.icon" />
             <span>{{ item.label }}</span>
           </button>
-          <div v-if="item.submenus && activeModulo === item.modulo" class="submenu-list" :style="{ '--modulo-cor': modulosConfig[item.modulo].cor }">
-            <button
-              v-for="sub in item.submenus"
-              :key="sub.to"
-              class="submenu-item"
-              :class="{ active: isSubmenuActive(sub.to) }"
-              @click="navigate(sub.to)"
-            >
-              <i :class="sub.icon" />
-              <span>{{ sub.label }}</span>
-            </button>
-          </div>
+          <Transition name="submenu">
+            <div v-if="item.submenus && activeModulo === item.modulo" class="submenu-list" :style="{ '--modulo-cor': modulosConfig[item.modulo].cor }">
+              <button
+                v-for="sub in item.submenus"
+                :key="sub.to"
+                class="submenu-item"
+                :class="{ active: isSubmenuActive(sub.to) }"
+                @click="navigate(sub.to)"
+              >
+                <span>{{ sub.label }}</span>
+              </button>
+            </div>
+          </Transition>
         </template>
       </nav>
       <template #footer>
@@ -194,19 +196,19 @@ function handleLogout() {
 .nav-item {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 16px;
+  gap: 12px;
+  padding: 13px 14px;
   border: none;
   background: transparent;
   border-radius: 12px;
   cursor: pointer;
-  font-size: 18px;
+  font-size: 15px;
   color: var(--p-text-color);
   text-align: left;
 }
 
 .nav-item i {
-  font-size: 20px;
+  font-size: 17px;
 }
 
 .nav-item:hover {
@@ -222,28 +224,24 @@ function handleLogout() {
 .submenu-list {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 4px 0 8px 20px;
+  gap: 2px;
+  padding: 4px 0 8px 18px;
   border-left: 2px solid var(--p-content-border-color);
   margin-left: 20px;
+  overflow: hidden;
 }
 
 .submenu-item {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
+  padding: 9px 12px;
   border: none;
   background: transparent;
-  border-radius: 10px;
+  border-radius: 8px;
   cursor: pointer;
-  font-size: 16px;
+  font-size: 13px;
   color: var(--p-text-muted-color);
   text-align: left;
-}
-
-.submenu-item i {
-  font-size: 17px;
 }
 
 .submenu-item:hover {
@@ -255,6 +253,23 @@ function handleLogout() {
   background: color-mix(in srgb, var(--modulo-cor) 14%, transparent);
   color: var(--modulo-cor);
   font-weight: 700;
+}
+
+.submenu-enter-active,
+.submenu-leave-active {
+  transition: max-height 0.22s ease, opacity 0.18s ease;
+}
+
+.submenu-enter-from,
+.submenu-leave-to {
+  max-height: 0;
+  opacity: 0;
+}
+
+.submenu-enter-to,
+.submenu-leave-from {
+  max-height: 240px;
+  opacity: 1;
 }
 
 .sidebar-footer {
