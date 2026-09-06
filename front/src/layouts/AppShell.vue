@@ -8,10 +8,12 @@ import Button from 'primevue/button'
 import IconButton from '@/components/IconButton.vue'
 import { useAuthStore } from '@/stores/auth.store'
 import { modulosConfig } from '@/config/modulos.js'
+import { useFavoritos } from '@/composables/useFavoritos'
 
 const auth = useAuthStore()
 const route = useRoute()
 const router = useRouter()
+const { isFavorito, toggleFavorito } = useFavoritos()
 
 const drawerOpen = ref(false)
 
@@ -42,6 +44,10 @@ const navItems = computed(() => [
   },
   auth.hasModulo('admin') && { modulo: 'admin', label: modulosConfig.admin.label, icon: modulosConfig.admin.icone, to: '/admin' },
 ].filter(Boolean))
+
+function toggleFavoritoSub(item, sub) {
+  toggleFavorito({ to: sub.to, label: sub.label, icon: sub.icon, modulo: item.modulo })
+}
 
 const activeModulo = computed(() => route.meta.modulo)
 const modulosRecolhidos = ref(new Set())
@@ -105,15 +111,24 @@ function handleLogout() {
           </button>
           <Transition name="submenu">
             <div v-if="isSubmenuOpen(item)" class="submenu-list" :style="{ '--modulo-cor': modulosConfig[item.modulo].cor }">
-              <button
+              <div
                 v-for="sub in item.submenus"
                 :key="sub.to"
                 class="submenu-item"
                 :class="{ active: isSubmenuActive(sub.to) }"
-                @click="navigate(sub.to)"
               >
-                <span>{{ sub.label }}</span>
-              </button>
+                <button class="submenu-item-btn" @click="navigate(sub.to)">
+                  <span>{{ sub.label }}</span>
+                </button>
+                <button
+                  class="favorito-btn"
+                  :class="{ active: isFavorito(sub.to) }"
+                  :aria-label="isFavorito(sub.to) ? 'Remover dos favoritos' : 'Adicionar aos favoritos'"
+                  @click.stop="toggleFavoritoSub(item, sub)"
+                >
+                  <i :class="isFavorito(sub.to) ? 'pi pi-star-fill' : 'pi pi-star'" />
+                </button>
+              </div>
             </div>
           </Transition>
         </template>
@@ -138,15 +153,24 @@ function handleLogout() {
           </button>
           <Transition name="submenu">
             <div v-if="isSubmenuOpen(item)" class="submenu-list" :style="{ '--modulo-cor': modulosConfig[item.modulo].cor }">
-              <button
+              <div
                 v-for="sub in item.submenus"
                 :key="sub.to"
                 class="submenu-item"
                 :class="{ active: isSubmenuActive(sub.to) }"
-                @click="navigate(sub.to)"
               >
-                <span>{{ sub.label }}</span>
-              </button>
+                <button class="submenu-item-btn" @click="navigate(sub.to)">
+                  <span>{{ sub.label }}</span>
+                </button>
+                <button
+                  class="favorito-btn"
+                  :class="{ active: isFavorito(sub.to) }"
+                  :aria-label="isFavorito(sub.to) ? 'Remover dos favoritos' : 'Adicionar aos favoritos'"
+                  @click.stop="toggleFavoritoSub(item, sub)"
+                >
+                  <i :class="isFavorito(sub.to) ? 'pi pi-star-fill' : 'pi pi-star'" />
+                </button>
+              </div>
             </div>
           </Transition>
         </template>
@@ -269,14 +293,9 @@ function handleLogout() {
 .submenu-item {
   display: flex;
   align-items: center;
-  padding: 9px 12px;
-  border: none;
-  background: transparent;
+  gap: 2px;
   border-radius: 8px;
-  cursor: pointer;
-  font-size: 13px;
   color: var(--p-text-muted-color);
-  text-align: left;
 }
 
 .submenu-item:hover {
@@ -288,6 +307,44 @@ function handleLogout() {
   background: color-mix(in srgb, var(--modulo-cor) 14%, transparent);
   color: var(--modulo-cor);
   font-weight: 700;
+}
+
+.submenu-item-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 9px 4px 9px 12px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 13px;
+  color: inherit;
+  text-align: left;
+}
+
+.favorito-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 12px 9px 4px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: var(--p-text-muted-color);
+  opacity: 0.5;
+}
+
+.favorito-btn:hover {
+  opacity: 1;
+}
+
+.favorito-btn i {
+  font-size: 13px;
+}
+
+.favorito-btn.active {
+  opacity: 1;
+  color: #FFC107;
 }
 
 .submenu-enter-active,

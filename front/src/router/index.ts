@@ -8,15 +8,6 @@ declare module 'vue-router' {
   }
 }
 
-const MODULE_PRIORITY = ['roupas', 'familias', 'admin']
-
-function firstAllowedModulePath() {
-  const auth = useAuthStore()
-  const modulos = auth.user?.modulos ?? []
-  const primeiro = MODULE_PRIORITY.find((m) => modulos.includes(m))
-  return primeiro ? `/${primeiro}` : '/login'
-}
-
 const router = createRouter({
   history: createWebHistory(),
   routes: [
@@ -29,7 +20,7 @@ const router = createRouter({
       path: '/',
       component: () => import('@/layouts/AppShell.vue'),
       children: [
-        { path: '', redirect: () => firstAllowedModulePath() },
+        { path: '', component: () => import('@/pages/FavoritosPage.vue') },
         {
           path: 'roupas',
           component: () => import('@/pages/roupas/RoupasDashboardPage.vue'),
@@ -95,8 +86,8 @@ router.beforeEach((to) => {
   const auth = useAuthStore()
 
   if (!to.meta.public && !auth.isAuthenticated) return '/login'
-  if (to.path === '/login' && auth.isAuthenticated) return firstAllowedModulePath()
-  if (to.meta.modulo && !auth.hasModulo(to.meta.modulo)) return firstAllowedModulePath()
+  if (to.path === '/login' && auth.isAuthenticated) return '/'
+  if (to.meta.modulo && !auth.hasModulo(to.meta.modulo)) return '/'
 })
 
 export default router
