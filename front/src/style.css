@@ -21,6 +21,10 @@ body {
   margin: 0;
 }
 
+.p-dialog-content {
+  padding-top: 8px;
+}
+
 h1,
 h2 {
   font-weight: 500;
