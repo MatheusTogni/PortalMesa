@@ -1,7 +1,7 @@
 import axios from 'axios'
 
 export const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL ?? 'https://oficina.mesaumlugarparatodos.com',
+  baseURL: `${import.meta.env.VITE_API_URL ?? 'https://oficina.mesaumlugarparatodos.com'}/api`,
   timeout: 10000,
 })
 
