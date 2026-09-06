@@ -44,9 +44,28 @@ const navItems = computed(() => [
 ].filter(Boolean))
 
 const activeModulo = computed(() => route.meta.modulo)
+const modulosRecolhidos = ref(new Set())
+
+function isSubmenuOpen(item) {
+  return !!item.submenus && activeModulo.value === item.modulo && !modulosRecolhidos.value.has(item.modulo)
+}
 
 function isSubmenuActive(to) {
   return route.path === to
+}
+
+function toggleModulo(item) {
+  if (activeModulo.value !== item.modulo) {
+    navigate(item.to)
+    return
+  }
+  const next = new Set(modulosRecolhidos.value)
+  if (next.has(item.modulo)) {
+    next.delete(item.modulo)
+  } else {
+    next.add(item.modulo)
+  }
+  modulosRecolhidos.value = next
 }
 
 function navigate(to) {
@@ -78,13 +97,14 @@ function handleLogout() {
             class="nav-item"
             :class="{ active: activeModulo === item.modulo }"
             :style="activeModulo === item.modulo ? { '--modulo-cor': modulosConfig[item.modulo].cor } : {}"
-            @click="navigate(item.to)"
+            @click="toggleModulo(item)"
           >
             <i :class="item.icon" />
             <span>{{ item.label }}</span>
+            <i v-if="item.submenus" class="pi pi-chevron-down submenu-caret" :class="{ open: isSubmenuOpen(item) }" />
           </button>
           <Transition name="submenu">
-            <div v-if="item.submenus && activeModulo === item.modulo" class="submenu-list" :style="{ '--modulo-cor': modulosConfig[item.modulo].cor }">
+            <div v-if="isSubmenuOpen(item)" class="submenu-list" :style="{ '--modulo-cor': modulosConfig[item.modulo].cor }">
               <button
                 v-for="sub in item.submenus"
                 :key="sub.to"
@@ -110,13 +130,14 @@ function handleLogout() {
             class="nav-item"
             :class="{ active: activeModulo === item.modulo }"
             :style="activeModulo === item.modulo ? { '--modulo-cor': modulosConfig[item.modulo].cor } : {}"
-            @click="navigate(item.to)"
+            @click="toggleModulo(item)"
           >
             <i :class="item.icon" />
             <span>{{ item.label }}</span>
+            <i v-if="item.submenus" class="pi pi-chevron-down submenu-caret" :class="{ open: isSubmenuOpen(item) }" />
           </button>
           <Transition name="submenu">
-            <div v-if="item.submenus && activeModulo === item.modulo" class="submenu-list" :style="{ '--modulo-cor': modulosConfig[item.modulo].cor }">
+            <div v-if="isSubmenuOpen(item)" class="submenu-list" :style="{ '--modulo-cor': modulosConfig[item.modulo].cor }">
               <button
                 v-for="sub in item.submenus"
                 :key="sub.to"
@@ -207,8 +228,22 @@ function handleLogout() {
   text-align: left;
 }
 
+.nav-item span {
+  flex: 1;
+}
+
 .nav-item i {
   font-size: 17px;
+}
+
+.submenu-caret {
+  font-size: 12px !important;
+  opacity: 0.6;
+  transition: transform 0.2s ease;
+}
+
+.submenu-caret.open {
+  transform: rotate(180deg);
 }
 
 .nav-item:hover {
