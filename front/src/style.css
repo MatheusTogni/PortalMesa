@@ -53,6 +53,17 @@ body {
   color: #ffffff;
 }
 
+.btn-brand-outline {
+  color: #7EB8FF;
+  border-color: #7EB8FF;
+}
+
+.btn-brand-outline:hover {
+  background: rgba(126, 184, 255, 0.12);
+  color: #7EB8FF;
+  border-color: #7EB8FF;
+}
+
 h1,
 h2 {
   font-weight: 500;

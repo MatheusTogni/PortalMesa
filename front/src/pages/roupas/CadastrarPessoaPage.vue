@@ -137,8 +137,8 @@ async function handleSubmit({ valid, values }) {
         </Message>
 
         <div class="actions-row">
-          <Button label="Cancelar" icon="pi pi-times" severity="secondary" class="flex-1" @click="cancelar" />
-          <Button type="submit" label="Cadastrar" icon="pi pi-check" :loading="loading" class="flex-1" />
+          <Button label="Cancelar" icon="pi pi-times" severity="danger" class="flex-1" @click="cancelar" />
+          <Button type="submit" label="Cadastrar" icon="pi pi-check" :loading="loading" class="flex-1 btn-confirm-dialog" />
         </div>
       </Form>
     </div>

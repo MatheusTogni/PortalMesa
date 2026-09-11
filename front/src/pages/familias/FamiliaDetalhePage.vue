@@ -229,8 +229,8 @@ onMounted(load)
         <label for="editNome">Nome da família</label>
       </FloatLabel>
       <div class="actions-row">
-        <Button label="Cancelar" severity="secondary" class="flex-1" @click="editOpen = false" />
-        <Button label="Salvar" class="flex-1" :loading="saving" :disabled="!editNome.trim()" @click="salvarEdit" />
+        <Button label="Cancelar" severity="danger" class="flex-1" @click="editOpen = false" />
+        <Button label="Salvar" class="flex-1 btn-confirm-dialog" :loading="saving" :disabled="!editNome.trim()" @click="salvarEdit" />
       </div>
     </Dialog>
 

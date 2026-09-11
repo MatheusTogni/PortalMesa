@@ -82,7 +82,7 @@ function handleLogout() {
 <template>
   <div class="shell">
     <header class="topbar">
-      <IconButton icon="pi pi-bars" aria-label="Abrir menu" @click="drawerOpen = true" />
+      <IconButton icon="pi pi-bars" aria-label="Abrir menu" class="btn-brand-outline" @click="drawerOpen = true" />
       <span class="topbar-title">Oficinas Mesa</span>
     </header>
 
@@ -394,6 +394,7 @@ function handleLogout() {
   .topbar-title {
     font-size: 19px;
     font-weight: 700;
+    color: #7EB8FF;
   }
 
   .main-content {
