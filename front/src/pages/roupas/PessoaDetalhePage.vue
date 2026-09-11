@@ -297,8 +297,8 @@ onMounted(loadData)
 }
 
 .mov-row {
-  border: 1.5px solid rgba(126, 184, 255, 0.4);
-  background: rgba(126, 184, 255, 0.08);
+  border: 1px solid var(--p-content-border-color);
+  background: var(--p-content-background);
   border-radius: 14px;
   overflow: hidden;
 }
@@ -313,7 +313,7 @@ onMounted(loadData)
 .mov-tag {
   font-size: 16px;
   font-weight: 700;
-  color: #7EB8FF;
+  color: var(--p-text-color);
 }
 
 .flex-spacer {
