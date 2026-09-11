@@ -130,7 +130,7 @@ onMounted(loadData)
           </div>
         </div>
         <div class="usuario-acoes">
-          <Button label="Editar" icon="pi pi-pencil" severity="secondary" @click="openEditarUsuario(usuario)" />
+          <Button label="Editar" icon="pi pi-pencil" @click="openEditarUsuario(usuario)" />
           <Button label="Trocar senha" icon="pi pi-lock" severity="secondary" @click="openSenhaUsuario(usuario)" />
           <Button label="Excluir" icon="pi pi-trash" severity="danger" @click="confirmDeleteUsuario(usuario)" />
         </div>

@@ -167,8 +167,8 @@ async function handleSubmit({ valid, values }) {
       </template>
 
       <div class="actions-row">
-        <Button label="Cancelar" severity="danger" outlined class="flex-1" @click="dialog = false" />
-        <Button type="submit" label="Salvar" severity="danger" :loading="loading" class="flex-1" />
+        <Button label="Cancelar" severity="danger" class="flex-1" @click="dialog = false" />
+        <Button type="submit" label="Salvar" :loading="loading" class="flex-1 btn-confirm-dialog" />
       </div>
     </Form>
   </Dialog>

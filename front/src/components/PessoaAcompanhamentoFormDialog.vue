@@ -254,12 +254,12 @@ async function handleSubmit({ valid, values }) {
       </FloatLabel>
 
       <div class="actions-row">
-        <Button label="Cancelar" severity="danger" outlined class="flex-1" @click="dialog = false" />
+        <Button label="Cancelar" severity="danger" class="flex-1" @click="dialog = false" />
         <Button
           type="submit"
           :label="isEditing ? 'Salvar' : 'Cadastrar'"
           :loading="loading"
-          class="flex-1"
+          class="flex-1 btn-confirm-dialog"
         />
       </div>
     </Form>

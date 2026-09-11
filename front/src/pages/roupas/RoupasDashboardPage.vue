@@ -226,8 +226,8 @@ onMounted(loadData)
           <label for="dataFinal">Data final</label>
         </FloatLabel>
         <div class="actions-row">
-          <Button label="Fechar" severity="danger" outlined class="flex-1" @click="filtrosOpen = false" />
-          <Button label="Buscar" class="flex-1" :disabled="!customDateStart || !customDateEnd" @click="applyCustomFilter" />
+          <Button label="Fechar" severity="danger" class="flex-1" @click="filtrosOpen = false" />
+          <Button label="Buscar" class="flex-1 btn-confirm-dialog" :disabled="!customDateStart || !customDateEnd" @click="applyCustomFilter" />
         </div>
       </template>
     </Dialog>

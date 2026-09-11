@@ -189,7 +189,7 @@ onMounted(load)
     </div>
 
     <div class="acoes-row">
-      <Button label="Editar" icon="pi pi-pencil" severity="secondary" @click="editOpen = true" />
+      <Button label="Editar" icon="pi pi-pencil" @click="editOpen = true" />
       <Button label="Apagar" icon="pi pi-trash" severity="danger" @click="confirmDeleteFamilia" />
       <Button label="Vincular" icon="pi pi-user-plus" @click="vincularOpen = true" />
     </div>

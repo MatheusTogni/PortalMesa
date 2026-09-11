@@ -25,6 +25,18 @@ body {
   padding-top: 20px;
 }
 
+.btn-confirm-dialog {
+  --p-button-primary-background: #66BB6A;
+  --p-button-primary-hover-background: #57A85B;
+  --p-button-primary-active-background: #4C934F;
+  --p-button-primary-border-color: #66BB6A;
+  --p-button-primary-hover-border-color: #57A85B;
+  --p-button-primary-active-border-color: #4C934F;
+  --p-button-primary-color: #ffffff;
+  --p-button-primary-hover-color: #ffffff;
+  --p-button-primary-active-color: #ffffff;
+}
+
 h1,
 h2 {
   font-weight: 500;
