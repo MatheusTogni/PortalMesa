@@ -22,7 +22,7 @@ const dateFilter = ref('all')
 
 const relatorioOpen = ref(false)
 
-const customDateOpen = ref(false)
+const filtrosOpen = ref(false)
 const customDateStart = ref(null)
 const customDateEnd = ref(null)
 
@@ -34,25 +34,27 @@ const filters = [
   { label: 'Personalizado', value: 'custom', icon: 'pi pi-sliders-h' },
 ]
 
+const filtroAtualLabel = computed(() => filters.find((f) => f.value === dateFilter.value)?.label ?? 'Filtros')
+const filtroSelecionado = ref('all')
+
 function selectFilter(value) {
-  if (value === 'custom') {
-    customDateOpen.value = true
-  } else {
+  filtroSelecionado.value = value
+  if (value !== 'custom') {
     dateFilter.value = value
+    filtrosOpen.value = false
   }
 }
 
 function applyCustomFilter() {
   if (!customDateStart.value || !customDateEnd.value) return
   dateFilter.value = 'custom'
-  customDateOpen.value = false
+  filtroSelecionado.value = 'custom'
+  filtrosOpen.value = false
 }
 
-function cancelCustomFilter() {
-  customDateOpen.value = false
-  if (dateFilter.value === 'custom' && (!customDateStart.value || !customDateEnd.value)) {
-    dateFilter.value = 'all'
-  }
+function abrirFiltros() {
+  filtroSelecionado.value = dateFilter.value
+  filtrosOpen.value = true
 }
 
 function startOf(unit) {
@@ -139,20 +141,10 @@ onMounted(loadData)
         <h1 class="topbar-title">Consultar Doações</h1>
         <p class="topbar-sub">Acompanhe as movimentações registradas</p>
       </div>
-      <Button label="Ver Relatórios" icon="pi pi-chart-bar" @click="relatorioOpen = true" />
-    </div>
-
-    <div class="filter-row">
-      <button
-        v-for="f in filters"
-        :key="f.value"
-        class="filter-chip"
-        :class="{ active: dateFilter === f.value }"
-        @click="selectFilter(f.value)"
-      >
-        <i :class="f.icon" />
-        {{ f.label }}
-      </button>
+      <div class="topbar-actions">
+        <Button label="Ver Relatórios" icon="pi pi-chart-bar" severity="secondary" outlined @click="relatorioOpen = true" />
+        <Button :label="filtroAtualLabel" icon="pi pi-filter" @click="abrirFiltros" />
+      </div>
     </div>
 
     <div class="stats-row">
@@ -204,23 +196,40 @@ onMounted(loadData)
 
     <RelatoriosDialog v-model="relatorioOpen" />
 
-    <Dialog v-model:visible="customDateOpen" modal :draggable="false" :style="{ width: '340px' }">
-      <template #header><span class="font-bold">Período personalizado</span></template>
+    <Dialog v-model:visible="filtrosOpen" modal :draggable="false" :style="{ width: '340px' }">
+      <template #header><span class="font-bold">Filtrar por período</span></template>
       <template #closebutton>
-        <IconButton icon="pi pi-times" @click="cancelCustomFilter" />
+        <IconButton icon="pi pi-times" @click="filtrosOpen = false" />
       </template>
-      <FloatLabel variant="on" class="mb-4">
-        <DatePicker id="dataInicial" v-model="customDateStart" fluid dateFormat="dd/mm/yy" />
-        <label for="dataInicial">Data inicial</label>
-      </FloatLabel>
-      <FloatLabel variant="on" class="mb-1">
-        <DatePicker id="dataFinal" v-model="customDateEnd" fluid dateFormat="dd/mm/yy" />
-        <label for="dataFinal">Data final</label>
-      </FloatLabel>
-      <div class="actions-row">
-        <Button label="Fechar" severity="secondary" class="flex-1" @click="cancelCustomFilter" />
-        <Button label="Buscar" class="flex-1" :disabled="!customDateStart || !customDateEnd" @click="applyCustomFilter" />
+
+      <div class="filter-options">
+        <button
+          v-for="f in filters"
+          :key="f.value"
+          class="filter-option"
+          :class="{ active: filtroSelecionado === f.value }"
+          @click="selectFilter(f.value)"
+        >
+          <i :class="f.icon" />
+          {{ f.label }}
+        </button>
       </div>
+
+      <template v-if="filtroSelecionado === 'custom'">
+        <div class="section-divider" />
+        <FloatLabel variant="on" class="mb-4">
+          <DatePicker id="dataInicial" v-model="customDateStart" fluid dateFormat="dd/mm/yy" />
+          <label for="dataInicial">Data inicial</label>
+        </FloatLabel>
+        <FloatLabel variant="on" class="mb-1">
+          <DatePicker id="dataFinal" v-model="customDateEnd" fluid dateFormat="dd/mm/yy" />
+          <label for="dataFinal">Data final</label>
+        </FloatLabel>
+        <div class="actions-row">
+          <Button label="Fechar" severity="danger" outlined class="flex-1" @click="filtrosOpen = false" />
+          <Button label="Buscar" class="flex-1" :disabled="!customDateStart || !customDateEnd" @click="applyCustomFilter" />
+        </div>
+      </template>
     </Dialog>
   </div>
 </template>
@@ -251,30 +260,43 @@ onMounted(loadData)
   margin-top: 4px;
 }
 
-.filter-row {
+.topbar-actions {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
-  margin-bottom: 24px;
 }
 
-.filter-chip {
+.filter-options {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.filter-option {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 10px 16px;
-  border-radius: 20px;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
   border: 1px solid var(--p-content-border-color);
   background: transparent;
-  color: var(--p-text-muted-color);
+  color: var(--p-text-color);
   font-size: 16px;
   cursor: pointer;
+  text-align: left;
 }
 
-.filter-chip.active {
+.filter-option.active {
   background: color-mix(in srgb, #7EB8FF 15%, transparent);
   border-color: #7EB8FF;
   color: #7EB8FF;
+  font-weight: 600;
+}
+
+.section-divider {
+  height: 1px;
+  background: var(--p-content-border-color);
+  margin: 16px 0;
 }
 
 .stats-row {

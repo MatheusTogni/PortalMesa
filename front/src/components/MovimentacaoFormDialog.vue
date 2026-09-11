@@ -279,7 +279,7 @@ async function save() {
       </FloatLabel>
 
       <div class="actions-row">
-        <Button label="Cancelar" severity="secondary" class="flex-1" @click="dialog = false" />
+        <Button label="Cancelar" severity="danger" outlined class="flex-1" @click="dialog = false" />
         <Button type="submit" label="Revisar" class="flex-1" />
       </div>
     </Form>
@@ -313,7 +313,7 @@ async function save() {
       </template>
 
       <div class="actions-row">
-        <Button label="Cancelar" severity="secondary" class="flex-1" @click="dialog = false" />
+        <Button label="Cancelar" severity="danger" outlined class="flex-1" @click="dialog = false" />
         <Button label="Confirmar" :loading="loading" class="flex-1" @click="save" />
       </div>
     </div>
