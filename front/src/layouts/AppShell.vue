@@ -50,10 +50,10 @@ function toggleFavoritoSub(item, sub) {
 }
 
 const activeModulo = computed(() => route.meta.modulo)
-const modulosRecolhidos = ref(new Set())
+const moduloExpandido = ref(route.meta.modulo ?? null)
 
 function isSubmenuOpen(item) {
-  return !!item.submenus && activeModulo.value === item.modulo && !modulosRecolhidos.value.has(item.modulo)
+  return !!item.submenus && moduloExpandido.value === item.modulo
 }
 
 function isSubmenuActive(to) {
@@ -61,17 +61,11 @@ function isSubmenuActive(to) {
 }
 
 function toggleModulo(item) {
-  if (activeModulo.value !== item.modulo) {
+  if (!item.submenus) {
     navigate(item.to)
     return
   }
-  const next = new Set(modulosRecolhidos.value)
-  if (next.has(item.modulo)) {
-    next.delete(item.modulo)
-  } else {
-    next.add(item.modulo)
-  }
-  modulosRecolhidos.value = next
+  moduloExpandido.value = moduloExpandido.value === item.modulo ? null : item.modulo
 }
 
 function navigate(to) {
