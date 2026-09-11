@@ -25,6 +25,10 @@ body {
   padding-top: 20px;
 }
 
+.p-button:not(.p-button-outlined):not(.p-button-text) {
+  color: #ffffff;
+}
+
 .btn-confirm-dialog {
   --p-button-primary-background: #66BB6A;
   --p-button-primary-hover-background: #57A85B;
@@ -35,6 +39,18 @@ body {
   --p-button-primary-color: #ffffff;
   --p-button-primary-hover-color: #ffffff;
   --p-button-primary-active-color: #ffffff;
+}
+
+.btn-purple {
+  background: #9575CD;
+  border-color: #9575CD;
+  color: #ffffff;
+}
+
+.btn-purple:hover {
+  background: #8565C0;
+  border-color: #8565C0;
+  color: #ffffff;
 }
 
 h1,

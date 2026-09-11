@@ -142,7 +142,7 @@ onMounted(loadData)
         <p class="topbar-sub">Acompanhe as movimentações registradas</p>
       </div>
       <div class="topbar-actions">
-        <Button label="Ver Relatórios" icon="pi pi-chart-bar" severity="secondary" outlined @click="relatorioOpen = true" />
+        <Button label="Ver Relatórios" icon="pi pi-chart-bar" class="btn-purple" @click="relatorioOpen = true" />
         <Button :label="filtroAtualLabel" icon="pi pi-filter" @click="abrirFiltros" />
       </div>
     </div>

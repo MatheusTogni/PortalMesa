@@ -274,7 +274,7 @@ onMounted(loadData)
 .total-value {
   font-size: 24px;
   font-weight: 800;
-  color: #FF5252;
+  color: #7EB8FF;
 }
 
 .total-label {
@@ -297,8 +297,8 @@ onMounted(loadData)
 }
 
 .mov-row {
-  border: 1.5px solid rgba(255, 82, 82, 0.4);
-  background: rgba(120, 20, 20, 0.08);
+  border: 1.5px solid rgba(126, 184, 255, 0.4);
+  background: rgba(126, 184, 255, 0.08);
   border-radius: 14px;
   overflow: hidden;
 }
@@ -313,7 +313,7 @@ onMounted(loadData)
 .mov-tag {
   font-size: 16px;
   font-weight: 700;
-  color: #FF5252;
+  color: #7EB8FF;
 }
 
 .flex-spacer {
