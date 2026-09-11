@@ -377,6 +377,10 @@ function handleLogout() {
 }
 
 @media (max-width: 1024px) {
+  .shell {
+    flex-direction: column;
+  }
+
   .sidebar {
     display: none;
   }
