@@ -217,7 +217,7 @@ async function save() {
 
     <Form v-if="step === 1" v-slot="$form" :resolver="resolver" :initialValues="initialValues" @submit="goToConfirm" class="mov-form">
       <template v-if="!pessoaId && !isEditing">
-        <FloatLabel variant="on" class="mb-1">
+        <FloatLabel variant="on" class="mb-2">
           <AutoComplete
             id="pessoa"
             v-model="selectedPessoa"
