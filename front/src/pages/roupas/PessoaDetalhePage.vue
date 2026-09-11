@@ -72,7 +72,7 @@ function confirmDeletePessoa() {
     header: 'Excluir Pessoa',
     icon: 'pi pi-exclamation-triangle',
     acceptProps: { label: 'Excluir', severity: 'danger' },
-    rejectProps: { label: 'Cancelar', severity: 'secondary' },
+    rejectProps: { label: 'Cancelar', severity: 'secondary', class: 'btn-gray-light' },
     accept: deletePessoa,
   })
 }
@@ -89,7 +89,7 @@ function confirmDeleteMov(id) {
     header: 'Excluir Movimentação',
     icon: 'pi pi-exclamation-triangle',
     acceptProps: { label: 'Excluir', severity: 'danger' },
-    rejectProps: { label: 'Cancelar', severity: 'secondary' },
+    rejectProps: { label: 'Cancelar', severity: 'secondary', class: 'btn-gray-light' },
     accept: () => deleteMovimentacao(id),
   })
 }

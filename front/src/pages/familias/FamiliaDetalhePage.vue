@@ -132,7 +132,7 @@ function confirmDesvincular(membro) {
     header: 'Desvincular membro',
     icon: 'pi pi-exclamation-triangle',
     acceptProps: { label: 'Desvincular', severity: 'danger' },
-    rejectProps: { label: 'Cancelar', severity: 'secondary' },
+    rejectProps: { label: 'Cancelar', severity: 'secondary', class: 'btn-gray-light' },
     accept: () => desvincular(membro),
   })
 }
@@ -153,7 +153,7 @@ function confirmDeleteFamilia() {
     header: 'Apagar família?',
     icon: 'pi pi-exclamation-triangle',
     acceptProps: { label: 'Apagar', severity: 'danger' },
-    rejectProps: { label: 'Cancelar', severity: 'secondary' },
+    rejectProps: { label: 'Cancelar', severity: 'secondary', class: 'btn-gray-light' },
     accept: deletar,
   })
 }

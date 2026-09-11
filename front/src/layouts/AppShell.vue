@@ -179,7 +179,7 @@ function handleLogout() {
     </main>
 
     <Toast />
-    <ConfirmDialog :draggable="false" />
+    <ConfirmDialog :draggable="false" :style="{ width: '420px' }" />
   </div>
 </template>
 

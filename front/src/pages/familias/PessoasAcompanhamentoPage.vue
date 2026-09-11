@@ -64,7 +64,7 @@ function confirmDelete() {
     header: 'Apagar pessoa?',
     icon: 'pi pi-exclamation-triangle',
     acceptProps: { label: 'Apagar', severity: 'danger' },
-    rejectProps: { label: 'Cancelar', severity: 'secondary' },
+    rejectProps: { label: 'Cancelar', severity: 'secondary', class: 'btn-gray-light' },
     accept: deletar,
   })
 }

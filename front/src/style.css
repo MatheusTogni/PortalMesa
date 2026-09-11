@@ -80,6 +80,26 @@ body {
   border-color: #7EB8FF !important;
 }
 
+.btn-gray-light {
+  --p-button-secondary-background: #6B7280;
+  --p-button-secondary-hover-background: #7C8794;
+  --p-button-secondary-active-background: #8A94A0;
+  --p-button-secondary-border-color: #6B7280;
+  --p-button-secondary-hover-border-color: #7C8794;
+  --p-button-secondary-active-border-color: #8A94A0;
+  --p-button-secondary-color: #ffffff;
+  --p-button-secondary-hover-color: #ffffff;
+  --p-button-secondary-active-color: #ffffff;
+  background: #6B7280 !important;
+  border-color: #6B7280 !important;
+  color: #ffffff !important;
+}
+
+.btn-gray-light:hover {
+  background: #7C8794 !important;
+  border-color: #7C8794 !important;
+}
+
 h1,
 h2 {
   font-weight: 500;
