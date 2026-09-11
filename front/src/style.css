@@ -25,10 +25,6 @@ body {
   margin-top: 12px;
 }
 
-.p-dialog .p-dialog-content form:first-child .p-floatlabel:first-child {
-  margin-top: 12px;
-}
-
 .p-button:not(.p-button-outlined):not(.p-button-text) {
   color: #ffffff;
 }

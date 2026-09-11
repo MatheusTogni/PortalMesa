@@ -184,7 +184,7 @@ async function handleSubmit({ valid, values }) {
     </template>
 
     <Form v-slot="$form" :resolver="resolver" :initialValues="initialValues" @submit="handleSubmit" class="pessoa-acomp-form">
-      <FloatLabel variant="on" class="mb-2">
+      <FloatLabel variant="on" class="mb-1">
         <InputText id="nome" name="nome" fluid autofocus />
         <label for="nome">Nome completo</label>
       </FloatLabel>
