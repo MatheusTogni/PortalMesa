@@ -42,26 +42,21 @@ body {
 }
 
 .btn-purple {
-  background: #9575CD;
-  border-color: #9575CD;
-  color: #ffffff;
-}
-
-.btn-purple:hover {
-  background: #8565C0;
-  border-color: #8565C0;
-  color: #ffffff;
+  --p-button-primary-background: #9575CD;
+  --p-button-primary-hover-background: #8565C0;
+  --p-button-primary-active-background: #7555B0;
+  --p-button-primary-border-color: #9575CD;
+  --p-button-primary-hover-border-color: #8565C0;
+  --p-button-primary-active-border-color: #7555B0;
+  --p-button-primary-color: #ffffff;
+  --p-button-primary-hover-color: #ffffff;
+  --p-button-primary-active-color: #ffffff;
 }
 
 .btn-brand-outline {
-  color: #7EB8FF;
-  border-color: #7EB8FF;
-}
-
-.btn-brand-outline:hover {
-  background: rgba(126, 184, 255, 0.12);
-  color: #7EB8FF;
-  border-color: #7EB8FF;
+  --p-button-outlined-secondary-color: #7EB8FF;
+  --p-button-outlined-secondary-border-color: #7EB8FF;
+  --p-button-outlined-secondary-hover-background: rgba(126, 184, 255, 0.12);
 }
 
 h1,
