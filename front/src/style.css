@@ -51,12 +51,28 @@ body {
   --p-button-primary-color: #ffffff;
   --p-button-primary-hover-color: #ffffff;
   --p-button-primary-active-color: #ffffff;
+  background: #9575CD !important;
+  border-color: #9575CD !important;
+  color: #ffffff !important;
+}
+
+.btn-purple:hover {
+  background: #8565C0 !important;
+  border-color: #8565C0 !important;
 }
 
 .btn-brand-outline {
   --p-button-outlined-secondary-color: #7EB8FF;
   --p-button-outlined-secondary-border-color: #7EB8FF;
   --p-button-outlined-secondary-hover-background: rgba(126, 184, 255, 0.12);
+  color: #7EB8FF !important;
+  border-color: #7EB8FF !important;
+}
+
+.btn-brand-outline:hover {
+  background: rgba(126, 184, 255, 0.12) !important;
+  color: #7EB8FF !important;
+  border-color: #7EB8FF !important;
 }
 
 h1,
