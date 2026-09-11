@@ -252,7 +252,7 @@ onMounted(loadPessoas)
         </template>
 
         <div class="actions-row">
-          <Button label="Voltar" icon="pi pi-arrow-left" severity="secondary" class="flex-1" @click="step = 1" />
+          <Button label="Voltar" icon="pi pi-arrow-left" severity="danger" class="flex-1" @click="step = 1" />
           <Button label="Confirmar" icon="pi pi-check" :loading="loading" class="flex-1 btn-confirm-dialog" @click="save" />
         </div>
       </div>
