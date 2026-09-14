@@ -6,7 +6,7 @@ export NVM_DIR="$HOME/.nvm"
 source "$NVM_DIR/nvm.sh"
 nvm use 22
 
-BACKUP_DIR="$HOME/OficinasMesa-backup"
+BACKUP_DIR="$HOME/backups/deploy/OficinasMesa"
 REPO_DIR="$HOME/OficinasMesa"
 FRONT_WWW="/var/www/front"
 PREV_COMMIT=""
