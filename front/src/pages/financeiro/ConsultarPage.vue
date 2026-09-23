@@ -145,10 +145,7 @@ onMounted(loadData)
 <template>
   <div class="financeiro-page">
     <div class="topbar">
-      <div>
-        <h1 class="topbar-title">Consultar Lançamentos</h1>
-        <p class="topbar-sub">Acompanhe as entradas e saídas registradas</p>
-      </div>
+      <h1 class="topbar-title">Consultar Lançamentos</h1>
       <div class="topbar-actions">
         <Button label="Novo Lançamento" icon="pi pi-plus" @click="router.push('/financeiro/lancar')" />
         <Button :label="filtroAtualLabel" icon="pi pi-filter" @click="abrirFiltros" />
@@ -243,9 +240,8 @@ onMounted(loadData)
 
 .topbar {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: center;
   gap: 16px;
   margin-bottom: 20px;
 }
@@ -253,12 +249,7 @@ onMounted(loadData)
 .topbar-title {
   font-size: 26px;
   font-weight: 800;
-}
-
-.topbar-sub {
-  font-size: 16px;
-  color: var(--p-text-muted-color);
-  margin-top: 4px;
+  text-align: center;
 }
 
 .topbar-actions {

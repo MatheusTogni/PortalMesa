@@ -10,7 +10,6 @@ const { favoritos } = useFavoritos()
 <template>
   <div class="favoritos-page">
     <h1 class="page-title">Meus Favoritos</h1>
-    <p class="page-sub">Telas marcadas com estrela no menu aparecem aqui para acesso rápido</p>
 
     <div v-if="favoritos.length === 0" class="state-card">
       <i class="pi pi-star" style="font-size: 3rem; opacity: 0.3" />
@@ -43,12 +42,7 @@ const { favoritos } = useFavoritos()
 .page-title {
   font-size: 28px;
   font-weight: 800;
-}
-
-.page-sub {
-  font-size: 16px;
-  color: var(--p-text-muted-color);
-  margin-top: 4px;
+  text-align: center;
   margin-bottom: 28px;
 }
 

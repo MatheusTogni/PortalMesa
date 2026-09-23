@@ -97,6 +97,7 @@ function onSearchInput() {
   font-size: 26px;
   font-weight: 800;
   margin-bottom: 16px;
+  text-align: center;
 }
 
 .state-center {

@@ -164,13 +164,14 @@ onMounted(() => load(''))
 .topbar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   margin-bottom: 20px;
 }
 
 .page-title {
   font-size: 26px;
   font-weight: 800;
+  text-align: center;
 }
 
 .state-center {

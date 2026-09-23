@@ -95,7 +95,7 @@ onMounted(loadFamilias)
 .topbar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   flex-wrap: wrap;
   gap: 12px;
   margin-bottom: 20px;
@@ -104,6 +104,7 @@ onMounted(loadFamilias)
 .page-title {
   font-size: 26px;
   font-weight: 800;
+  text-align: center;
 }
 
 .state-center {

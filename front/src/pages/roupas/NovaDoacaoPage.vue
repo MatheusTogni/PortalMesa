@@ -264,11 +264,13 @@ onMounted(loadPessoas)
 .nova-doacao-page {
   display: flex;
   flex-direction: column;
+  align-items: center;
 }
 
 .page-title {
   font-size: 28px;
   font-weight: 800;
+  text-align: center;
 }
 
 .page-sub {
@@ -276,6 +278,7 @@ onMounted(loadPessoas)
   color: var(--p-text-muted-color);
   margin-top: 4px;
   margin-bottom: 24px;
+  text-align: center;
 }
 
 .form-wrap {

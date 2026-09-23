@@ -96,10 +96,7 @@ onMounted(loadData)
 <template>
   <div class="admin-page">
     <div class="topbar">
-      <div>
-        <h1 class="page-title">Painel Administrativo</h1>
-        <p class="page-sub">Relatórios consolidados e gestão de usuários</p>
-      </div>
+      <h1 class="page-title">Painel Administrativo</h1>
       <Button label="Novo Usuário" icon="pi pi-user-plus" severity="danger" @click="openNovoUsuario" />
     </div>
 
@@ -155,9 +152,8 @@ onMounted(loadData)
 
 .topbar {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: center;
   gap: 16px;
   margin-bottom: 28px;
 }
@@ -165,12 +161,7 @@ onMounted(loadData)
 .page-title {
   font-size: 28px;
   font-weight: 800;
-}
-
-.page-sub {
-  font-size: 16px;
-  color: var(--p-text-muted-color);
-  margin-top: 4px;
+  text-align: center;
 }
 
 .stats-row {
