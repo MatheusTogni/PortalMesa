@@ -14,7 +14,7 @@ Após cada melhoria ou atualização no projeto, revisar este arquivo e verifica
 ### Convenções de UI (PrimeVue) — `front`
 
 - **Todo `Dialog` precisa de `:draggable="false"`** — PrimeVue Dialog é arrastável por padrão, isso deve ser sempre desabilitado explicitamente.
-- **Nunca usar a prop `text` do `Button`** (botão sem borda/preenchimento). Botões de ação usam `severity` + opcionalmente `outlined`. Botões só-ícone (fechar, voltar, editar/excluir em linha) usam o componente `components/IconButton.vue`, que já força `:text="false"` e usa `outlined` por padrão.
+- **Nunca usar a prop `text` do `Button`** para botões de ação com label (botão sem borda/preenchimento pareceria um link). Esses usam `severity` + opcionalmente `outlined`. Exceção: botões só-ícone (fechar, voltar, editar/excluir em linha, hambúrguer) usam o componente `components/IconButton.vue`, que força `:text="true"` internamente — ícone solto, sem fundo/borda/círculo ao redor.
 - **Campos de formulário sempre com floating label**, nunca label separado acima do campo. Padrão: `<FloatLabel variant="on"><InputText id="x" name="x" fluid /><label for="x">Label</label></FloatLabel>`.
 - **Validação de formulário via `@primevue/forms` + `zod`** — `<Form :resolver="zodResolver(schema)" @submit="...">`, erros exibidos com `<Message v-if="$form.campo?.invalid">`.
 - **Confirmação de exclusão via `useConfirm()`** (PrimeVue `ConfirmationService`), nunca dialog customizado — `confirm.require({ message, header, icon, acceptProps, rejectProps, accept })`.
@@ -31,11 +31,12 @@ Backend (`back/`) é consumido pelo `front`.
 
 ### Módulos
 
-`front` tem 3 módulos:
+`front` tem 4 módulos:
 
 - `roupas` — doação de roupas para beneficiários (tabela `pessoas_roupas`, `movimentacoes_roupas`)
 - `familias` — cadastro de famílias e vínculo de pessoas de acompanhamento (tabela `pessoas_acompanhamento`, própria desse módulo — não usa `pessoas_roupas`)
 - `admin` — painel administrativo com relatórios consolidados (roupas + famílias) e gestão de usuários/permissões
+- `financeiro` — lançamentos de entrada/saída com categorias cadastráveis (tabelas `financeiro_categorias`, `financeiro_lancamentos`), sem vínculo com pessoas/famílias
 
 Os módulos `esportes`/`artes` (chamadas de frequência) existiam no frontend legado (removido) e **não foram portados** para o `front`. O backend (`atividades/`, tabelas relacionadas) continua intacto, apenas não é mais consumido pelo `front`.
 
@@ -53,14 +54,15 @@ O usuário faz login e vê no menu lateral apenas os módulos aos quais tem aces
 
 ```
 front/src/
-  config/modulos.js          ← cores, ícones e labels por módulo (roupas/familias/admin)
+  config/modulos.js          ← cores, ícones e labels por módulo (roupas/familias/admin/financeiro)
   config/icon-map.js         ← referência mdi → pi (PrimeIcons)
   layouts/AppShell.vue        ← layout único responsivo: sidebar fixa (desktop) / Drawer overlay (mobile), Toast + ConfirmDialog globais
   pages/roupas/               ← módulo de roupas
   pages/familias/             ← módulo de famílias
   pages/admin/                ← módulo admin (gestão de usuários e permissões)
+  pages/financeiro/           ← módulo financeiro (lançar + consultar, categorias cadastráveis inline)
   components/                 ← dialogs reutilizáveis + IconButton.vue
-  api/                        ← um arquivo .ts por domínio (pessoas, roupas, familias, pessoasAcompanhamento, admin) + index.ts (axios + interceptors)
+  api/                        ← um arquivo .ts por domínio (pessoas, roupas, familias, pessoasAcompanhamento, admin, financeiro) + index.ts (axios + interceptors)
   router/index.ts             ← guard via auth.store + rotas aninhadas sob AppShell
   stores/auth.store.ts        ← token JWT + user (modulos: string[], nome, id, login)
   composables/useNotify.ts    ← wrapper de useToast()
@@ -73,9 +75,10 @@ back/src/
   familias/                      ← famílias e vínculo de membros
   pessoas-acompanhamento/        ← CRUD de pessoas_acompanhamento (@RequireModulo('familias'))
   admin/                         ← relatórios consolidados (roupas+familias) e CRUD de usuários/permissões
+  financeiro/                    ← CRUD de categorias e lançamentos (@RequireModulo('financeiro'))
   auth/                          ← login JWT com modulos: string[]
 
-back/sql/                        ← scripts SQL numerados, sem framework de migration
+back/sql/                        ← scripts SQL numerados, sem framework de migration (001_financeiro.sql é o primeiro; schema anterior a essa convenção não tem script correspondente)
 ```
 
 ## Backend

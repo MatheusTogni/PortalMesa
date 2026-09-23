@@ -4,7 +4,7 @@ import Button from 'primevue/button'
 defineProps({
   icon: { type: String, required: true },
   severity: { type: String, default: 'secondary' },
-  outlined: { type: Boolean, default: true },
+  outlined: { type: Boolean, default: false },
   size: { type: String, default: 'large' },
   ariaLabel: { type: String, default: undefined },
 })
@@ -18,8 +18,7 @@ defineEmits(['click'])
     :outlined="outlined"
     :size="size"
     :aria-label="ariaLabel"
-    rounded
-    :text="false"
+    :text="true"
     @click="$emit('click')"
   />
 </template>
