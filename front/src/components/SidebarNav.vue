@@ -5,6 +5,7 @@ import InputText from 'primevue/inputtext'
 import IconField from 'primevue/iconfield'
 import InputIcon from 'primevue/inputicon'
 import Button from 'primevue/button'
+import IconButton from '@/components/IconButton.vue'
 import { useAuthStore } from '@/stores/auth.store'
 import { modulosConfig } from '@/config/modulos.js'
 import { useFavoritos } from '@/composables/useFavoritos'
@@ -13,7 +14,7 @@ const props = defineProps({
   navItems: { type: Array, required: true },
 })
 
-const emit = defineEmits(['navigate'])
+const emit = defineEmits(['navigate', 'close'])
 
 const auth = useAuthStore()
 const route = useRoute()
@@ -79,6 +80,7 @@ function handleLogout() {
         <span class="profile-nome">{{ auth.user?.nome }}</span>
         <span class="profile-login">{{ auth.user?.login }}</span>
       </div>
+      <IconButton icon="pi pi-times" aria-label="Fechar menu" size="small" class="close-btn" @click="emit('close')" />
     </div>
     <div class="profile-bar" />
 
@@ -137,20 +139,20 @@ function handleLogout() {
 .sidebar-nav {
   display: flex;
   flex-direction: column;
-  flex: 1;
+  height: 100%;
 }
 
 .profile-card {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 4px 4px 16px;
+  gap: 10px;
+  padding: 4px 4px 12px;
 }
 
 .profile-avatar {
-  width: 46px;
-  height: 46px;
-  border-radius: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
   object-fit: cover;
   flex-shrink: 0;
   background: var(--p-content-hover-background);
@@ -159,11 +161,16 @@ function handleLogout() {
 .profile-info {
   display: flex;
   flex-direction: column;
+  flex: 1;
   min-width: 0;
 }
 
+.close-btn {
+  flex-shrink: 0;
+}
+
 .profile-nome {
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 700;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -171,7 +178,7 @@ function handleLogout() {
 }
 
 .profile-login {
-  font-size: 13px;
+  font-size: 12px;
   color: var(--p-text-muted-color);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -182,17 +189,17 @@ function handleLogout() {
   height: 3px;
   border-radius: 3px;
   background: linear-gradient(90deg, #7EB8FF, color-mix(in srgb, #7EB8FF 30%, transparent));
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
 .search-field {
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
 .nav-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 6px;
   flex: 1;
   padding-bottom: 8px;
 }
@@ -207,13 +214,13 @@ function handleLogout() {
 .nav-item {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 12px 14px;
+  gap: 8px;
+  padding: 8px 10px;
   border: 1px solid var(--p-content-border-color);
   background: var(--p-content-hover-background);
-  border-radius: 12px;
+  border-radius: 10px;
   cursor: pointer;
-  font-size: 15px;
+  font-size: 13px;
   color: var(--p-text-color);
   text-align: left;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
@@ -221,8 +228,8 @@ function handleLogout() {
 }
 
 .nav-item-icon {
-  width: 22px;
-  height: 22px;
+  width: 18px;
+  height: 18px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -231,7 +238,7 @@ function handleLogout() {
 }
 
 .nav-item-icon i {
-  font-size: 15px;
+  font-size: 13px;
 }
 
 .nav-item-label {
@@ -240,7 +247,7 @@ function handleLogout() {
 }
 
 .submenu-caret {
-  font-size: 12px !important;
+  font-size: 11px !important;
   opacity: 0.6;
   transition: transform 0.2s ease;
 }
@@ -270,8 +277,8 @@ function handleLogout() {
 .submenu-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 2px 0 2px 10px;
+  gap: 5px;
+  padding: 2px 0 2px 8px;
   overflow: hidden;
 }
 
@@ -279,7 +286,7 @@ function handleLogout() {
   display: flex;
   align-items: center;
   gap: 2px;
-  border-radius: 12px;
+  border-radius: 10px;
   border: 1px solid var(--p-content-border-color);
   background: var(--p-content-background);
   color: var(--p-text-color);
@@ -300,11 +307,11 @@ function handleLogout() {
   flex: 1;
   display: flex;
   align-items: center;
-  padding: 12px 4px 12px 16px;
+  padding: 8px 4px 8px 12px;
   border: none;
   background: transparent;
   cursor: pointer;
-  font-size: 14px;
+  font-size: 12px;
   color: inherit;
   text-align: left;
 }
@@ -313,7 +320,7 @@ function handleLogout() {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 12px 14px 12px 4px;
+  padding: 8px 10px 8px 4px;
   border: none;
   background: transparent;
   cursor: pointer;

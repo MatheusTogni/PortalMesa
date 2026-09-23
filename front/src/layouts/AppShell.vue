@@ -58,8 +58,8 @@ const navItems = computed(() => [
       <span class="topbar-title">Oficinas Mesa</span>
     </header>
 
-    <Drawer v-model:visible="drawerOpen">
-      <SidebarNav :nav-items="navItems" @navigate="drawerOpen = false" />
+    <Drawer v-model:visible="drawerOpen" :show-close-icon="false" class="app-drawer">
+      <SidebarNav :nav-items="navItems" @navigate="drawerOpen = false" @close="drawerOpen = false" />
     </Drawer>
 
     <main class="main-content">
@@ -112,5 +112,11 @@ const navItems = computed(() => [
   .main-content {
     padding: 16px;
   }
+}
+</style>
+
+<style>
+.app-drawer .p-drawer-header {
+  display: none;
 }
 </style>
