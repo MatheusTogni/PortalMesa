@@ -8,6 +8,7 @@ import { AtividadesModule } from './atividades/atividades.module';
 import { FamiliasModule } from './familias/familias.module';
 import { PessoasAcompanhamentoModule } from './pessoas-acompanhamento/pessoas-acompanhamento.module';
 import { AdminModule } from './admin/admin.module';
+import { FinanceiroModule } from './financeiro/financeiro.module';
 import { AuthModule } from './auth/auth.module';
 import { JwtAuthGuard } from './auth/jwt.guard';
 
@@ -22,6 +23,7 @@ import { JwtAuthGuard } from './auth/jwt.guard';
     FamiliasModule,
     PessoasAcompanhamentoModule,
     AdminModule,
+    FinanceiroModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: JwtAuthGuard },

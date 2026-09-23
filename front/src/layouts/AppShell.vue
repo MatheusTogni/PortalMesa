@@ -43,6 +43,16 @@ const navItems = computed(() => [
     ],
   },
   auth.hasModulo('admin') && { modulo: 'admin', label: modulosConfig.admin.label, icon: modulosConfig.admin.icone, to: '/admin' },
+  auth.hasModulo('financeiro') && {
+    modulo: 'financeiro',
+    label: modulosConfig.financeiro.label,
+    icon: modulosConfig.financeiro.icone,
+    to: '/financeiro',
+    submenus: [
+      { label: 'Lançar', icon: 'pi pi-plus', to: '/financeiro/lancar' },
+      { label: 'Consultar', icon: 'pi pi-wallet', to: '/financeiro' },
+    ],
+  },
 ].filter(Boolean))
 
 function toggleFavoritoSub(item, sub) {

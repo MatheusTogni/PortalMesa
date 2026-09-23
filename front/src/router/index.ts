@@ -76,6 +76,16 @@ const router = createRouter({
           component: () => import('@/pages/admin/AdminDashboardPage.vue'),
           meta: { modulo: 'admin' },
         },
+        {
+          path: 'financeiro',
+          component: () => import('@/pages/financeiro/ConsultarPage.vue'),
+          meta: { modulo: 'financeiro' },
+        },
+        {
+          path: 'financeiro/lancar',
+          component: () => import('@/pages/financeiro/LancarPage.vue'),
+          meta: { modulo: 'financeiro' },
+        },
       ],
     },
     { path: '/:pathMatch(.*)*', redirect: '/' },

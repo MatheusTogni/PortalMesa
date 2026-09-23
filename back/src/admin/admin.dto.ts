@@ -1,6 +1,6 @@
 import { IsString, IsNotEmpty, IsOptional, IsIn, IsArray, ArrayNotEmpty, MinLength, MaxLength } from 'class-validator';
 
-const MODULOS = ['roupas', 'esportes', 'artes', 'familias', 'admin'];
+const MODULOS = ['roupas', 'familias', 'admin', 'financeiro'];
 
 export class CreateUsuarioDto {
   @IsString()

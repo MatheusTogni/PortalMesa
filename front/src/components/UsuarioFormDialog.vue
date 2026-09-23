@@ -29,6 +29,7 @@ const modulosOptions = [
   { label: 'Doação de Roupas', value: 'roupas' },
   { label: 'Famílias', value: 'familias' },
   { label: 'Administração', value: 'admin' },
+  { label: 'Financeiro', value: 'financeiro' },
 ]
 
 const dialog = computed({
