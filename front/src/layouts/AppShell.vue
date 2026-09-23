@@ -54,11 +54,11 @@ const navItems = computed(() => [
 <template>
   <div class="shell">
     <header class="topbar">
-      <IconButton icon="pi pi-bars" aria-label="Abrir menu" @click="drawerOpen = true" />
+      <IconButton icon="pi pi-bars" aria-label="Abrir menu" class="btn-brand-text" @click="drawerOpen = true" />
       <span class="topbar-title">Oficinas Mesa</span>
     </header>
 
-    <Drawer v-model:visible="drawerOpen" header="Oficinas Mesa">
+    <Drawer v-model:visible="drawerOpen">
       <SidebarNav :nav-items="navItems" @navigate="drawerOpen = false" />
     </Drawer>
 
@@ -94,6 +94,10 @@ const navItems = computed(() => [
   font-size: 19px;
   font-weight: 700;
   color: #7EB8FF;
+}
+
+.topbar :deep(.btn-brand-text) {
+  --p-button-text-secondary-color: #7EB8FF;
 }
 
 .main-content {

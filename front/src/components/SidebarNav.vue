@@ -207,11 +207,11 @@ function handleLogout() {
 .nav-item {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   padding: 12px 14px;
   border: 1px solid var(--p-content-border-color);
   background: var(--p-content-hover-background);
-  border-radius: 14px;
+  border-radius: 12px;
   cursor: pointer;
   font-size: 15px;
   color: var(--p-text-color);
@@ -221,14 +221,12 @@ function handleLogout() {
 }
 
 .nav-item-icon {
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
+  width: 22px;
+  height: 22px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  background: color-mix(in srgb, var(--modulo-cor) 16%, transparent);
   color: var(--modulo-cor);
 }
 
@@ -258,16 +256,15 @@ function handleLogout() {
 
 .nav-item.active,
 .nav-item.expanded {
-  background: var(--modulo-cor);
-  border-color: var(--modulo-cor);
-  color: #ffffff;
-  box-shadow: 0 6px 16px color-mix(in srgb, var(--modulo-cor) 35%, transparent);
+  background: color-mix(in srgb, var(--modulo-cor) 16%, transparent);
+  border-color: color-mix(in srgb, var(--modulo-cor) 45%, transparent);
+  color: var(--modulo-cor);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
 .nav-item.active .nav-item-icon,
 .nav-item.expanded .nav-item-icon {
-  background: rgba(255, 255, 255, 0.22);
-  color: #ffffff;
+  color: var(--modulo-cor);
 }
 
 .submenu-list {
