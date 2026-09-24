@@ -15,7 +15,8 @@ api.interceptors.request.use(async (config) => {
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
-    if (error.response?.status === 401) {
+    const isLoginRequest = error.config?.url?.includes('/auth/login')
+    if (error.response?.status === 401 && !isLoginRequest) {
       const { useAuthStore } = await import('@/stores/auth.store')
       useAuthStore().logout()
       window.location.href = '/login'
