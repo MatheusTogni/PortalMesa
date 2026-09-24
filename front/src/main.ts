@@ -27,6 +27,18 @@ const MesaPreset = definePreset(Aura, {
       900: '#1e3a76',
       950: '#172554',
     },
+    formField: {
+      paddingX: '0.875rem',
+      paddingY: '0.75rem',
+      sm: {
+        paddingX: '0.75rem',
+        paddingY: '0.5rem',
+      },
+      lg: {
+        paddingX: '1rem',
+        paddingY: '0.875rem',
+      },
+    },
   },
 })
 
@@ -37,6 +49,9 @@ app.use(router)
 app.use(PrimeVue, {
   theme: {
     preset: MesaPreset,
+    options: {
+      darkModeSelector: '.app-dark-disabled',
+    },
   },
 })
 app.use(ToastService)
