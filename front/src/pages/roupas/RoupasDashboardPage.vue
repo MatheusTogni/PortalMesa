@@ -11,6 +11,10 @@ import { parseLocalDate, formatDate } from '@/utils/date'
 import { useNotify } from '@/composables/useNotify'
 import RelatoriosDialog from '@/components/RelatoriosDialog.vue'
 import IconButton from '@/components/IconButton.vue'
+import StatDisplay from '@/components/StatDisplay.vue'
+import ListItemCard from '@/components/ListItemCard.vue'
+import EmptyState from '@/components/EmptyState.vue'
+import { modulosConfig } from '@/config/modulos.js'
 
 const { notify } = useNotify()
 const router = useRouter()
@@ -109,9 +113,9 @@ const filteredPessoas = computed(() => {
 })
 
 const statCards = computed(() => [
-  { label: 'Pessoas cadastradas', value: filteredPessoas.value.length, icon: 'pi pi-users', color: '#7EB8FF', bg: 'rgba(126,184,255,0.12)' },
-  { label: 'Peças doadas', value: filteredMovements.value.reduce((s, m) => s + m.qtd_roupas + m.qtd_calcados + m.qtd_acessorios, 0), icon: 'pi pi-shopping-bag', color: '#FF9800', bg: 'rgba(255,152,0,0.12)' },
-  { label: 'Movimentações', value: filteredMovements.value.length, icon: 'pi pi-sync', color: '#4CAF7D', bg: 'rgba(76,175,125,0.12)' },
+  { label: 'Pessoas cadastradas', value: filteredPessoas.value.length, icon: 'pi pi-users' },
+  { label: 'Peças doadas', value: filteredMovements.value.reduce((s, m) => s + m.qtd_roupas + m.qtd_calcados + m.qtd_acessorios, 0), icon: 'pi pi-shopping-bag' },
+  { label: 'Movimentações', value: filteredMovements.value.length, icon: 'pi pi-sync' },
 ])
 
 async function loadData() {
@@ -139,21 +143,20 @@ onMounted(loadData)
     <div class="topbar">
       <h1 class="topbar-title">Consultar Doações</h1>
       <div class="topbar-actions">
-        <Button label="Ver Relatórios" icon="pi pi-chart-bar" class="btn-purple" @click="relatorioOpen = true" />
+        <Button label="Ver Relatórios" icon="pi pi-chart-bar" severity="secondary" outlined @click="relatorioOpen = true" />
         <Button :label="filtroAtualLabel" icon="pi pi-filter" @click="abrirFiltros" />
       </div>
     </div>
 
     <div class="stats-row">
-      <div v-for="card in statCards" :key="card.label" class="stat-card">
-        <div class="stat-card-icon" :style="{ background: card.bg }">
-          <i :class="card.icon" :style="{ color: card.color }" />
-        </div>
-        <div class="stat-card-body">
-          <span class="stat-value">{{ loading ? '–' : card.value }}</span>
-          <span class="stat-label">{{ card.label }}</span>
-        </div>
-      </div>
+      <StatDisplay
+        v-for="card in statCards"
+        :key="card.label"
+        :label="card.label"
+        :value="loading ? '–' : card.value"
+        :icon="card.icon"
+        :color="modulosConfig.roupas.cor"
+      />
     </div>
 
     <div class="section-header">
@@ -161,34 +164,34 @@ onMounted(loadData)
       <span class="section-count">{{ filteredMovements.length }} registro{{ filteredMovements.length !== 1 ? 's' : '' }}</span>
     </div>
 
-    <div v-if="loading" class="state-center">
-      <i class="pi pi-spin pi-spinner" style="font-size: 2.5rem" />
-    </div>
+    <EmptyState v-if="loading" loading />
 
-    <div v-else-if="filteredMovements.length === 0" class="state-center state-empty">
-      <i class="pi pi-inbox" style="font-size: 3rem; opacity: 0.3" />
-      <p>Nenhuma movimentação no período</p>
-      <Button label="Registrar doação" @click="router.push('/roupas/nova-doacao')" />
-    </div>
+    <EmptyState v-else-if="filteredMovements.length === 0" message="Nenhuma movimentação no período">
+      <template #action>
+        <Button label="Registrar doação" @click="router.push('/roupas/nova-doacao')" />
+      </template>
+    </EmptyState>
 
     <div v-else class="movs-grid">
-      <div
+      <ListItemCard
         v-for="mov in filteredMovements"
         :key="mov.id"
-        class="mov-card"
+        clickable
+        icon="pi pi-heart"
+        :accent-color="modulosConfig.roupas.cor"
         @click="openPessoaDetalhe(mov.pessoa_id)"
       >
-        <div class="mov-card-header">
+        <template #title>{{ mov.pessoa_nome }}</template>
+        <template #subtitle>
           <span class="mov-tipo-tag">{{ mov.tipo === 'entrada' ? 'Entrada' : 'Doação' }}</span>
-          <span class="mov-nome">{{ mov.pessoa_nome }}</span>
-          <span class="mov-date">{{ formatDate(mov.data_movimentacao) }}</span>
-        </div>
-        <div class="mov-card-footer">
+          · {{ formatDate(mov.data_movimentacao) }}
+        </template>
+        <template #footer>
           <span v-if="mov.qtd_roupas > 0" class="item-pill"><i class="pi pi-shopping-bag" /> {{ mov.qtd_roupas }} Roupas</span>
           <span v-if="mov.qtd_calcados > 0" class="item-pill"><i class="pi pi-box" /> {{ mov.qtd_calcados }} Calçados</span>
           <span v-if="mov.qtd_acessorios > 0" class="item-pill"><i class="pi pi-star" /> {{ mov.qtd_acessorios }} Acessórios</span>
-        </div>
-      </div>
+        </template>
+      </ListItemCard>
     </div>
 
     <RelatoriosDialog v-model="relatorioOpen" />
@@ -223,8 +226,8 @@ onMounted(loadData)
           <label for="dataFinal">Data final</label>
         </FloatLabel>
         <div class="actions-row">
-          <Button label="Fechar" severity="danger" class="flex-1" @click="filtrosOpen = false" />
-          <Button label="Buscar" class="flex-1 btn-confirm-dialog" :disabled="!customDateStart || !customDateEnd" @click="applyCustomFilter" />
+          <Button label="Fechar" severity="secondary" class="flex-1" @click="filtrosOpen = false" />
+          <Button label="Buscar" class="flex-1" :disabled="!customDateStart || !customDateEnd" @click="applyCustomFilter" />
         </div>
       </template>
     </Dialog>
@@ -246,8 +249,10 @@ onMounted(loadData)
 }
 
 .topbar-title {
-  font-size: 26px;
+  font-family: var(--font-heading);
+  font-size: 24px;
   font-weight: 800;
+  color: var(--text-h);
   text-align: center;
 }
 
@@ -278,9 +283,9 @@ onMounted(loadData)
 }
 
 .filter-option.active {
-  background: color-mix(in srgb, #7EB8FF 15%, transparent);
-  border-color: #7EB8FF;
-  color: #7EB8FF;
+  background: color-mix(in srgb, var(--brand) 10%, transparent);
+  border-color: var(--brand);
+  color: var(--brand-dark);
   font-weight: 600;
 }
 
@@ -293,45 +298,8 @@ onMounted(loadData)
 .stats-row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 14px;
+  gap: 20px;
   margin-bottom: 32px;
-}
-
-.stat-card {
-  background: var(--p-content-background);
-  border: 1px solid var(--p-content-border-color);
-  border-radius: 16px;
-  padding: 20px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.stat-card-icon {
-  width: 52px;
-  height: 52px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  font-size: 1.5rem;
-}
-
-.stat-card-body {
-  display: flex;
-  flex-direction: column;
-}
-
-.stat-value {
-  font-size: 26px;
-  font-weight: 800;
-}
-
-.stat-label {
-  font-size: 16px;
-  color: var(--p-text-muted-color);
-  margin-top: 2px;
 }
 
 .section-header {
@@ -354,92 +322,28 @@ onMounted(loadData)
   padding: 4px 12px;
 }
 
-.state-center {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  padding: 60px 0;
-}
-
-.state-empty p {
-  font-size: 16px;
-  color: var(--p-text-muted-color);
-}
-
 .movs-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 12px;
-}
-
-.mov-card {
-  background: var(--p-content-background);
-  border: 1px solid var(--p-content-border-color);
-  border-radius: 14px;
-  overflow: hidden;
-  cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
-
-.mov-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
-}
-
-.mov-card-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 16px 18px 12px;
-  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .mov-tipo-tag {
-  font-size: 16px;
   font-weight: 700;
-  border-radius: 6px;
-  padding: 3px 10px;
-  flex-shrink: 0;
-  color: #7EB8FF;
-  background: rgba(126, 184, 255, 0.12);
-}
-
-.mov-nome {
-  font-size: 16px;
-  font-weight: 600;
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.mov-date {
-  font-size: 16px;
-  color: var(--p-text-muted-color);
-  flex-shrink: 0;
-}
-
-.mov-card-footer {
-  padding: 12px 18px 16px;
-  border-top: 1px solid var(--p-content-border-color);
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
+  color: var(--brand-dark);
 }
 
 .item-pill {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 16px;
+  font-size: 13px;
   font-weight: 600;
-  color: #4CAF7D;
-  background: rgba(76, 175, 125, 0.12);
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
   border-radius: 6px;
-  padding: 4px 10px;
+  padding: 3px 9px;
 }
 
 .actions-row {

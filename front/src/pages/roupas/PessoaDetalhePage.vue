@@ -72,7 +72,7 @@ function confirmDeletePessoa() {
     header: 'Excluir Pessoa',
     icon: 'pi pi-exclamation-triangle',
     acceptProps: { label: 'Excluir', severity: 'danger' },
-    rejectProps: { label: 'Cancelar', severity: 'secondary', class: 'btn-gray-light' },
+    rejectProps: { label: 'Cancelar', severity: 'secondary' },
     accept: deletePessoa,
   })
 }
@@ -89,7 +89,7 @@ function confirmDeleteMov(id) {
     header: 'Excluir Movimentação',
     icon: 'pi pi-exclamation-triangle',
     acceptProps: { label: 'Excluir', severity: 'danger' },
-    rejectProps: { label: 'Cancelar', severity: 'secondary', class: 'btn-gray-light' },
+    rejectProps: { label: 'Cancelar', severity: 'secondary' },
     accept: () => deleteMovimentacao(id),
   })
 }
@@ -219,8 +219,10 @@ onMounted(loadData)
 }
 
 .pessoa-nome {
+  font-family: var(--font-heading);
   font-size: 22px;
-  font-weight: 700;
+  font-weight: 800;
+  color: var(--text-h);
   margin-bottom: 8px;
 }
 
@@ -274,7 +276,7 @@ onMounted(loadData)
 .total-value {
   font-size: 24px;
   font-weight: 800;
-  color: #7EB8FF;
+  color: var(--brand-dark);
 }
 
 .total-label {
@@ -331,7 +333,7 @@ onMounted(loadData)
   gap: 8px;
   flex-wrap: wrap;
   padding: 8px 16px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid var(--border);
 }
 
 .breakdown-chip {
@@ -351,7 +353,7 @@ onMounted(loadData)
   gap: 8px;
   flex-wrap: wrap;
   padding: 10px 16px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid var(--border);
 }
 
 .mov-obs {

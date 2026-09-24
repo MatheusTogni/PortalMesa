@@ -10,6 +10,10 @@ import { financeiroApi } from '@/api/financeiro.api'
 import { parseLocalDate, formatDate } from '@/utils/date'
 import { useNotify } from '@/composables/useNotify'
 import IconButton from '@/components/IconButton.vue'
+import StatDisplay from '@/components/StatDisplay.vue'
+import ListItemCard from '@/components/ListItemCard.vue'
+import EmptyState from '@/components/EmptyState.vue'
+import { modulosConfig } from '@/config/modulos.js'
 
 const router = useRouter()
 const { notify } = useNotify()
@@ -99,9 +103,9 @@ const totais = computed(() => {
 })
 
 const statCards = computed(() => [
-  { label: 'Total Entradas', value: formatCurrency(totais.value.entradas), icon: 'pi pi-arrow-up', color: '#4CAF7D', bg: 'rgba(76,175,125,0.12)' },
-  { label: 'Total Saídas', value: formatCurrency(totais.value.saidas), icon: 'pi pi-arrow-down', color: '#F44336', bg: 'rgba(244,67,54,0.12)' },
-  { label: 'Saldo', value: formatCurrency(totais.value.saldo), icon: 'pi pi-wallet', color: totais.value.saldo >= 0 ? '#4CAF7D' : '#F44336', bg: totais.value.saldo >= 0 ? 'rgba(76,175,125,0.12)' : 'rgba(244,67,54,0.12)' },
+  { label: 'Total Entradas', value: formatCurrency(totais.value.entradas), icon: 'pi pi-arrow-up' },
+  { label: 'Total Saídas', value: formatCurrency(totais.value.saidas), icon: 'pi pi-arrow-down' },
+  { label: 'Saldo', value: formatCurrency(totais.value.saldo), icon: 'pi pi-wallet' },
 ])
 
 const confirm = useConfirm()
@@ -124,7 +128,7 @@ function confirmDelete(lancamento) {
     header: 'Apagar lançamento?',
     icon: 'pi pi-exclamation-triangle',
     acceptProps: { label: 'Apagar', severity: 'danger' },
-    rejectProps: { label: 'Cancelar', severity: 'secondary', class: 'btn-gray-light' },
+    rejectProps: { label: 'Cancelar', severity: 'secondary' },
     accept: () => deletar(lancamento),
   })
 }
@@ -153,15 +157,14 @@ onMounted(loadData)
     </div>
 
     <div class="stats-row">
-      <div v-for="card in statCards" :key="card.label" class="stat-card">
-        <div class="stat-card-icon" :style="{ background: card.bg }">
-          <i :class="card.icon" :style="{ color: card.color }" />
-        </div>
-        <div class="stat-card-body">
-          <span class="stat-value">{{ loading ? '–' : card.value }}</span>
-          <span class="stat-label">{{ card.label }}</span>
-        </div>
-      </div>
+      <StatDisplay
+        v-for="card in statCards"
+        :key="card.label"
+        :label="card.label"
+        :value="loading ? '–' : card.value"
+        :icon="card.icon"
+        :color="modulosConfig.financeiro.cor"
+      />
     </div>
 
     <div class="section-header">
@@ -169,29 +172,33 @@ onMounted(loadData)
       <span class="section-count">{{ filteredLancamentos.length }} registro{{ filteredLancamentos.length !== 1 ? 's' : '' }}</span>
     </div>
 
-    <div v-if="loading" class="state-center">
-      <i class="pi pi-spin pi-spinner" style="font-size: 2.5rem" />
-    </div>
+    <EmptyState v-if="loading" loading />
 
-    <div v-else-if="filteredLancamentos.length === 0" class="state-center state-empty">
-      <i class="pi pi-inbox" style="font-size: 3rem; opacity: 0.3" />
-      <p>Nenhum lançamento no período</p>
-      <Button label="Novo lançamento" @click="router.push('/financeiro/lancar')" />
-    </div>
+    <EmptyState v-else-if="filteredLancamentos.length === 0" message="Nenhum lançamento no período">
+      <template #action>
+        <Button label="Novo lançamento" @click="router.push('/financeiro/lancar')" />
+      </template>
+    </EmptyState>
 
     <div v-else class="lancamentos-grid">
-      <div v-for="l in filteredLancamentos" :key="l.id" class="lanc-card">
-        <div class="lanc-card-header">
+      <ListItemCard
+        v-for="l in filteredLancamentos"
+        :key="l.id"
+        :accent-color="modulosConfig.financeiro.cor"
+      >
+        <template #title>
           <span class="lanc-tipo-tag" :class="l.tipo">{{ l.tipo === 'entrada' ? 'Entrada' : 'Saída' }}</span>
-          <span class="lanc-descricao">{{ l.descricao }}</span>
-          <IconButton icon="pi pi-trash" size="small" aria-label="Apagar" @click="confirmDelete(l)" />
-        </div>
-        <div class="lanc-card-footer">
+          {{ l.descricao }}
+        </template>
+        <template #footer>
           <span class="item-pill categoria-pill"><i class="pi pi-tag" /> {{ l.categoria_nome }}</span>
           <span class="item-pill data-pill"><i class="pi pi-calendar" /> {{ formatDate(l.data) }}</span>
           <span class="lanc-valor" :class="l.tipo">{{ formatCurrency(l.valor) }}</span>
-        </div>
-      </div>
+        </template>
+        <template #actions>
+          <IconButton icon="pi pi-trash" size="small" aria-label="Apagar" @click="confirmDelete(l)" />
+        </template>
+      </ListItemCard>
     </div>
 
     <Dialog v-model:visible="filtrosOpen" modal :draggable="false" :style="{ width: '340px' }">
@@ -224,8 +231,8 @@ onMounted(loadData)
           <label for="dataFinal">Data final</label>
         </FloatLabel>
         <div class="actions-row">
-          <Button label="Fechar" severity="danger" class="flex-1" @click="filtrosOpen = false" />
-          <Button label="Buscar" class="flex-1 btn-confirm-dialog" :disabled="!customDateStart || !customDateEnd" @click="applyCustomFilter" />
+          <Button label="Fechar" severity="secondary" class="flex-1" @click="filtrosOpen = false" />
+          <Button label="Buscar" class="flex-1" :disabled="!customDateStart || !customDateEnd" @click="applyCustomFilter" />
         </div>
       </template>
     </Dialog>
@@ -247,8 +254,10 @@ onMounted(loadData)
 }
 
 .topbar-title {
-  font-size: 26px;
+  font-family: var(--font-heading);
+  font-size: 24px;
   font-weight: 800;
+  color: var(--text-h);
   text-align: center;
 }
 
@@ -279,9 +288,9 @@ onMounted(loadData)
 }
 
 .filter-option.active {
-  background: color-mix(in srgb, #2E7D5B 15%, transparent);
-  border-color: #2E7D5B;
-  color: #2E7D5B;
+  background: color-mix(in srgb, var(--brand) 10%, transparent);
+  border-color: var(--brand);
+  color: var(--brand-dark);
   font-weight: 600;
 }
 
@@ -294,45 +303,8 @@ onMounted(loadData)
 .stats-row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 14px;
+  gap: 20px;
   margin-bottom: 32px;
-}
-
-.stat-card {
-  background: var(--p-content-background);
-  border: 1px solid var(--p-content-border-color);
-  border-radius: 16px;
-  padding: 20px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.stat-card-icon {
-  width: 52px;
-  height: 52px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  font-size: 1.5rem;
-}
-
-.stat-card-body {
-  display: flex;
-  flex-direction: column;
-}
-
-.stat-value {
-  font-size: 22px;
-  font-weight: 800;
-}
-
-.stat-label {
-  font-size: 16px;
-  color: var(--p-text-muted-color);
-  margin-top: 2px;
 }
 
 .section-header {
@@ -355,110 +327,55 @@ onMounted(loadData)
   padding: 4px 12px;
 }
 
-.state-center {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  padding: 60px 0;
-}
-
-.state-empty p {
-  font-size: 16px;
-  color: var(--p-text-muted-color);
-}
-
 .lancamentos-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 12px;
-}
-
-.lanc-card {
-  background: var(--p-content-background);
-  border: 1px solid var(--p-content-border-color);
-  border-radius: 14px;
-  overflow: hidden;
-}
-
-.lanc-card-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 16px 14px 12px 18px;
-  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .lanc-tipo-tag {
-  font-size: 16px;
+  font-size: 12px;
   font-weight: 700;
   border-radius: 6px;
-  padding: 3px 10px;
-  flex-shrink: 0;
+  padding: 2px 8px;
+  margin-right: 6px;
 }
 
 .lanc-tipo-tag.entrada {
-  color: #4CAF7D;
-  background: rgba(76, 175, 125, 0.12);
+  color: #15803D;
+  background: rgba(21, 128, 61, 0.12);
 }
 
 .lanc-tipo-tag.saida {
-  color: #F44336;
-  background: rgba(244, 67, 54, 0.12);
-}
-
-.lanc-descricao {
-  font-size: 16px;
-  font-weight: 600;
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.lanc-card-footer {
-  padding: 12px 18px 16px;
-  border-top: 1px solid var(--p-content-border-color);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
+  color: #B91C1C;
+  background: rgba(185, 28, 28, 0.12);
 }
 
 .item-pill {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 16px;
+  font-size: 13px;
   font-weight: 600;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
   border-radius: 6px;
-  padding: 4px 10px;
-}
-
-.categoria-pill {
-  color: #7EB8FF;
-  background: rgba(126, 184, 255, 0.12);
-}
-
-.data-pill {
-  color: var(--p-text-muted-color);
-  background: var(--p-content-hover-background);
+  padding: 3px 9px;
 }
 
 .lanc-valor {
-  font-size: 17px;
+  font-size: 15px;
   font-weight: 800;
   margin-left: auto;
 }
 
 .lanc-valor.entrada {
-  color: #4CAF7D;
+  color: #15803D;
 }
 
 .lanc-valor.saida {
-  color: #F44336;
+  color: #B91C1C;
 }
 
 .actions-row {

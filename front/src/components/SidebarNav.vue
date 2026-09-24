@@ -188,7 +188,7 @@ function handleLogout() {
 .profile-bar {
   height: 3px;
   border-radius: 3px;
-  background: linear-gradient(90deg, #7EB8FF, color-mix(in srgb, #7EB8FF 30%, transparent));
+  background: linear-gradient(90deg, var(--brand), color-mix(in srgb, var(--brand) 30%, transparent));
   margin-bottom: 16px;
 }
 
@@ -215,17 +215,17 @@ function handleLogout() {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 0.75rem 1.125rem;
-  border: 1px solid var(--p-content-border-color);
-  background: var(--p-content-hover-background);
-  border-radius: 12px;
+  padding: 0.6875rem 1.125rem 0.6875rem 0.875rem;
+  border: 1px solid transparent;
+  border-left: 3px solid transparent;
+  background: transparent;
+  border-radius: 8px;
   cursor: pointer;
   font-size: 1rem;
   line-height: 1.5;
-  color: var(--p-text-color);
+  color: var(--text);
   text-align: left;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .nav-item-icon {
@@ -258,16 +258,15 @@ function handleLogout() {
 }
 
 .nav-item:hover {
-  border-color: color-mix(in srgb, var(--modulo-cor) 40%, var(--p-content-border-color));
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  background: var(--p-content-hover-background);
 }
 
 .nav-item.active,
 .nav-item.expanded {
-  background: color-mix(in srgb, var(--modulo-cor) 16%, transparent);
-  border-color: color-mix(in srgb, var(--modulo-cor) 45%, transparent);
-  color: var(--modulo-cor);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  background: color-mix(in srgb, var(--brand) 7%, transparent);
+  border-left-color: var(--brand);
+  color: var(--text-h);
+  font-weight: 700;
 }
 
 .nav-item.active .nav-item-icon,
@@ -287,20 +286,19 @@ function handleLogout() {
   display: flex;
   align-items: center;
   gap: 2px;
-  border-radius: 12px;
-  border: 1px solid var(--p-content-border-color);
-  background: var(--p-content-background);
-  color: var(--p-text-color);
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text);
 }
 
 .submenu-item:hover {
-  border-color: color-mix(in srgb, var(--modulo-cor) 40%, var(--p-content-border-color));
+  background: var(--p-content-hover-background);
 }
 
 .submenu-item.active {
-  background: color-mix(in srgb, var(--modulo-cor) 14%, transparent);
-  border-color: var(--modulo-cor);
-  color: var(--modulo-cor);
+  background: color-mix(in srgb, var(--brand) 7%, transparent);
+  color: var(--brand-dark);
   font-weight: 700;
 }
 

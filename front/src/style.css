@@ -1,14 +1,18 @@
 :root {
-  --text: #9ca3af;
-  --text-h: #f3f4f6;
-  --bg: #16171d;
-  --border: #2e303a;
+  --text: #4b5563;
+  --text-h: #111827;
+  --bg: #f7f9fc;
+  --border: #e2e7f0;
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --brand: #2563eb;
+  --brand-dark: #1d4ed8;
+
+  --sans: 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: 'Manrope', var(--sans);
 
   font: 16px/145% var(--sans);
   letter-spacing: 0.18px;
-  color-scheme: dark;
+  color-scheme: light;
   color: var(--text);
   background: var(--bg);
   font-synthesis: none;
@@ -29,61 +33,10 @@ body {
   color: #ffffff;
 }
 
-
-.btn-confirm-dialog {
-  --p-button-primary-background: #66BB6A;
-  --p-button-primary-hover-background: #57A85B;
-  --p-button-primary-active-background: #4C934F;
-  --p-button-primary-border-color: #66BB6A;
-  --p-button-primary-hover-border-color: #57A85B;
-  --p-button-primary-active-border-color: #4C934F;
-  --p-button-primary-color: #ffffff;
-  --p-button-primary-hover-color: #ffffff;
-  --p-button-primary-active-color: #ffffff;
-}
-
-.btn-purple {
-  --p-button-primary-background: #9575CD;
-  --p-button-primary-hover-background: #8565C0;
-  --p-button-primary-active-background: #7555B0;
-  --p-button-primary-border-color: #9575CD;
-  --p-button-primary-hover-border-color: #8565C0;
-  --p-button-primary-active-border-color: #7555B0;
-  --p-button-primary-color: #ffffff;
-  --p-button-primary-hover-color: #ffffff;
-  --p-button-primary-active-color: #ffffff;
-  background: #9575CD !important;
-  border-color: #9575CD !important;
-  color: #ffffff !important;
-}
-
-.btn-purple:hover {
-  background: #8565C0 !important;
-  border-color: #8565C0 !important;
-}
-
-.btn-gray-light {
-  --p-button-secondary-background: #6B7280;
-  --p-button-secondary-hover-background: #7C8794;
-  --p-button-secondary-active-background: #8A94A0;
-  --p-button-secondary-border-color: #6B7280;
-  --p-button-secondary-hover-border-color: #7C8794;
-  --p-button-secondary-active-border-color: #8A94A0;
-  --p-button-secondary-color: #ffffff;
-  --p-button-secondary-hover-color: #ffffff;
-  --p-button-secondary-active-color: #ffffff;
-  background: #6B7280 !important;
-  border-color: #6B7280 !important;
-  color: #ffffff !important;
-}
-
-.btn-gray-light:hover {
-  background: #7C8794 !important;
-  border-color: #7C8794 !important;
-}
-
 h1,
 h2 {
-  font-weight: 500;
+  font-family: var(--font-heading);
+  font-weight: 700;
   color: var(--text-h);
+  letter-spacing: -0.3px;
 }

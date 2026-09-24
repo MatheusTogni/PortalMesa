@@ -6,6 +6,7 @@ import IconButton from '@/components/IconButton.vue'
 import { roupasApi } from '@/api/roupas.api'
 import { pessoasApi } from '@/api/pessoas.api'
 import { useNotify } from '@/composables/useNotify'
+import { modulosConfig } from '@/config/modulos.js'
 
 const { notify } = useNotify()
 
@@ -97,7 +98,7 @@ const pecasBreakdown = computed(() => {
   const acessorios = movements.value.reduce((s, m) => s + m.qtd_acessorios, 0)
   const total = totalPecas.value || 1
   return [
-    { label: 'Roupas', value: roupas, pct: Math.round((roupas / total) * 100), icon: 'pi pi-shopping-bag', color: '#7EB8FF' },
+    { label: 'Roupas', value: roupas, pct: Math.round((roupas / total) * 100), icon: 'pi pi-shopping-bag', color: modulosConfig.roupas.cor },
     { label: 'Calçados', value: calcados, pct: Math.round((calcados / total) * 100), icon: 'pi pi-box', color: '#FF9800' },
     { label: 'Acessórios', value: acessorios, pct: Math.round((acessorios / total) * 100), icon: 'pi pi-star', color: '#4CAF7D' },
   ]
@@ -108,7 +109,7 @@ const pecasBreakdown = computed(() => {
   <Dialog v-model:visible="dialog" modal :draggable="false" :style="{ width: '520px' }">
     <template #header>
       <div class="header-row">
-        <i class="pi pi-chart-bar" style="color: #7EB8FF" />
+        <i class="pi pi-chart-bar" :style="{ color: modulosConfig.roupas.cor }" />
         <span class="font-bold">Relatórios Personalizados</span>
       </div>
     </template>
@@ -121,7 +122,7 @@ const pecasBreakdown = computed(() => {
     </div>
 
     <template v-else>
-      <p class="report-title mb-3"><i class="pi pi-map-marker" style="color: #7EB8FF" /> Bairros com mais doações</p>
+      <p class="report-title mb-3"><i class="pi pi-map-marker" :style="{ color: modulosConfig.roupas.cor }" /> Bairros com mais doações</p>
       <div v-if="bairroRanking.length === 0" class="empty-report">Sem dados registrados</div>
       <div v-for="(item, i) in bairroRanking" :key="item.bairro" class="ranking-row mb-2">
         <span class="rank-num" :style="{ color: rankColor(i) }">{{ i + 1 }}º</span>
@@ -131,7 +132,7 @@ const pecasBreakdown = computed(() => {
 
       <div class="section-divider" />
 
-      <p class="report-title mb-3"><i class="pi pi-users" style="color: #7EB8FF" /> Pessoas que mais buscaram</p>
+      <p class="report-title mb-3"><i class="pi pi-users" :style="{ color: modulosConfig.roupas.cor }" /> Pessoas que mais buscaram</p>
       <div v-if="pessoaRanking.length === 0" class="empty-report">Sem dados registrados</div>
       <div v-for="(item, i) in pessoaRanking" :key="item.nome + i" class="ranking-row mb-2">
         <span class="rank-num" :style="{ color: rankColor(i) }">{{ i + 1 }}º</span>
@@ -141,7 +142,7 @@ const pecasBreakdown = computed(() => {
 
       <div class="section-divider" />
 
-      <p class="report-title mb-3"><i class="pi pi-shopping-bag" style="color: #7EB8FF" /> Distribuição de peças</p>
+      <p class="report-title mb-3"><i class="pi pi-shopping-bag" :style="{ color: modulosConfig.roupas.cor }" /> Distribuição de peças</p>
       <div v-if="totalPecas === 0" class="empty-report">Sem dados registrados</div>
       <template v-else>
         <div v-for="item in pecasBreakdown" :key="item.label" class="mb-3">
@@ -158,7 +159,7 @@ const pecasBreakdown = computed(() => {
 
       <div class="section-divider" />
 
-      <p class="report-title mb-3"><i class="pi pi-calendar" style="color: #7EB8FF" /> Frequência de visitas</p>
+      <p class="report-title mb-3"><i class="pi pi-calendar" :style="{ color: modulosConfig.roupas.cor }" /> Frequência de visitas</p>
       <div v-if="visitasRanking.length === 0" class="empty-report">Sem dados registrados</div>
       <div v-for="(item, i) in visitasRanking" :key="item.nome + 'v' + i" class="ranking-row mb-2">
         <span class="rank-num" :style="{ color: rankColor(i) }">{{ i + 1 }}º</span>

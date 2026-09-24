@@ -91,13 +91,14 @@ const navItems = computed(() => [
 }
 
 .topbar-title {
+  font-family: var(--font-heading);
   font-size: 19px;
   font-weight: 700;
-  color: #7EB8FF;
+  color: var(--text-h);
 }
 
 .topbar :deep(.btn-brand-text) {
-  --p-button-text-secondary-color: #7EB8FF;
+  --p-button-text-secondary-color: var(--text-h);
 }
 
 .main-content {

@@ -6,6 +6,9 @@ import IconField from 'primevue/iconfield'
 import InputIcon from 'primevue/inputicon'
 import { pessoasApi } from '@/api/pessoas.api'
 import { useDebounce } from '@/composables/useDebounce'
+import ListItemCard from '@/components/ListItemCard.vue'
+import EmptyState from '@/components/EmptyState.vue'
+import { modulosConfig } from '@/config/modulos.js'
 
 const router = useRouter()
 
@@ -53,36 +56,28 @@ function onSearchInput() {
       <InputText v-model="search" placeholder="Buscar por nome..." fluid @input="onSearchInput" />
     </IconField>
 
-    <div v-if="loading" class="state-center">
-      <i class="pi pi-spin pi-spinner" style="font-size: 2.5rem" />
-    </div>
+    <EmptyState v-if="loading" loading />
 
-    <div v-else-if="!buscou" class="state-card">
-      <i class="pi pi-search" style="font-size: 3rem; opacity: 0.3" />
-      <p class="state-title">Buscar pessoas</p>
-      <p class="state-sub">Digite um nome para pesquisar</p>
-    </div>
+    <EmptyState v-else-if="!buscou" icon="pi pi-search" message="Digite um nome para pesquisar" />
 
-    <div v-else-if="pessoas.length === 0" class="state-card">
-      <i class="pi pi-user" style="font-size: 3rem; opacity: 0.3" />
-      <p class="state-title">Nenhuma pessoa encontrada</p>
-    </div>
+    <EmptyState v-else-if="pessoas.length === 0" icon="pi pi-user" message="Nenhuma pessoa encontrada" />
 
     <div v-else class="pessoas-grid">
-      <div
+      <ListItemCard
         v-for="pessoa in pessoas"
         :key="pessoa.id"
-        class="pessoa-card"
+        clickable
+        :initials="initials(pessoa.nome)"
+        :accent-color="modulosConfig.roupas.cor"
         @click="router.push(`/roupas/pessoas/${pessoa.id}`)"
       >
-        <div class="avatar-gradient">{{ initials(pessoa.nome) }}</div>
-        <div class="pessoa-info">
-          <div class="pessoa-nome">{{ pessoa.nome }}</div>
-          <div v-if="pessoa.telefone" class="pessoa-detail"><i class="pi pi-phone" /> {{ pessoa.telefone }}</div>
-          <div v-if="pessoa.bairro" class="pessoa-detail"><i class="pi pi-map-marker" /> {{ pessoa.bairro }}</div>
-        </div>
-        <i class="pi pi-chevron-right nav-chevron" />
-      </div>
+        <template #title>{{ pessoa.nome }}</template>
+        <template v-if="pessoa.telefone || pessoa.bairro" #subtitle>
+          <span v-if="pessoa.telefone"><i class="pi pi-phone" /> {{ pessoa.telefone }}</span>
+          <span v-if="pessoa.telefone && pessoa.bairro"> · </span>
+          <span v-if="pessoa.bairro"><i class="pi pi-map-marker" /> {{ pessoa.bairro }}</span>
+        </template>
+      </ListItemCard>
     </div>
   </div>
 </template>
@@ -94,97 +89,16 @@ function onSearchInput() {
 }
 
 .page-title {
-  font-size: 26px;
+  font-family: var(--font-heading);
+  font-size: 24px;
   font-weight: 800;
   margin-bottom: 16px;
-  text-align: center;
-}
-
-.state-center {
-  display: flex;
-  justify-content: center;
-  padding: 60px 0;
-}
-
-.state-card {
-  background: var(--p-content-background);
-  border: 1px solid var(--p-content-border-color);
-  border-radius: 16px;
-  padding: 48px 24px;
-  text-align: center;
-}
-
-.state-title {
-  font-size: 18px;
-  font-weight: 600;
-  margin-top: 8px;
-}
-
-.state-sub {
-  font-size: 16px;
-  color: var(--p-text-muted-color);
+  color: var(--text-h);
 }
 
 .pessoas-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 14px;
-}
-
-.pessoa-card {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 20px;
-  background: var(--p-content-background);
-  border: 1px solid var(--p-content-border-color);
-  border-radius: 16px;
-  cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
-
-.pessoa-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
-}
-
-.avatar-gradient {
-  width: 50px;
-  height: 50px;
-  border-radius: 12px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg, #3E7DCA, #576470);
-  color: white;
-  font-weight: 700;
-}
-
-.pessoa-info {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-}
-
-.pessoa-nome {
-  font-weight: 600;
-  font-size: 19px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.pessoa-detail {
-  font-size: 16px;
-  color: var(--p-text-muted-color);
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.nav-chevron {
-  font-size: 1.2rem;
-  opacity: 0.55;
+  gap: 12px;
 }
 </style>

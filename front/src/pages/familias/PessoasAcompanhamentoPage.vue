@@ -11,6 +11,9 @@ import { useDebounce } from '@/composables/useDebounce'
 import { useNotify } from '@/composables/useNotify'
 import PessoaAcompanhamentoFormDialog from '@/components/PessoaAcompanhamentoFormDialog.vue'
 import IconButton from '@/components/IconButton.vue'
+import ListItemCard from '@/components/ListItemCard.vue'
+import EmptyState from '@/components/EmptyState.vue'
+import { modulosConfig } from '@/config/modulos.js'
 
 const { notify } = useNotify()
 const confirm = useConfirm()
@@ -64,7 +67,7 @@ function confirmDelete() {
     header: 'Apagar pessoa?',
     icon: 'pi pi-exclamation-triangle',
     acceptProps: { label: 'Apagar', severity: 'danger' },
-    rejectProps: { label: 'Cancelar', severity: 'secondary', class: 'btn-gray-light' },
+    rejectProps: { label: 'Cancelar', severity: 'secondary' },
     accept: deletar,
   })
 }
@@ -101,25 +104,26 @@ onMounted(() => load(''))
       <InputText v-model="search" placeholder="Buscar pessoa..." fluid @input="onSearchInput" />
     </IconField>
 
-    <div v-if="loading" class="state-center">
-      <i class="pi pi-spin pi-spinner" style="font-size: 2.5rem" />
-    </div>
+    <EmptyState v-if="loading" loading />
 
-    <div v-else-if="pessoas.length === 0" class="state-card">
-      <i class="pi pi-user" style="font-size: 3rem; opacity: 0.3" />
-      <p>Nenhuma pessoa encontrada</p>
-    </div>
+    <EmptyState v-else-if="pessoas.length === 0" icon="pi pi-user" message="Nenhuma pessoa encontrada" />
 
     <div v-else class="pessoas-grid">
-      <div v-for="p in pessoas" :key="p.id" class="pessoa-card" @click="openDetalhe(p)">
-        <div class="avatar-gradient">{{ initials(p.nome) }}</div>
-        <div class="pessoa-info">
-          <span class="pessoa-nome">{{ p.nome }}</span>
-          <span v-if="p.telefone" class="pessoa-detalhe">{{ p.telefone }}</span>
-          <span v-if="p.bairro" class="pessoa-detalhe">{{ p.bairro }}</span>
-        </div>
-        <i class="pi pi-chevron-right nav-chevron" />
-      </div>
+      <ListItemCard
+        v-for="p in pessoas"
+        :key="p.id"
+        clickable
+        :initials="initials(p.nome)"
+        :accent-color="modulosConfig.familias.cor"
+        @click="openDetalhe(p)"
+      >
+        <template #title>{{ p.nome }}</template>
+        <template v-if="p.telefone || p.bairro" #subtitle>
+          <span v-if="p.telefone">{{ p.telefone }}</span>
+          <span v-if="p.telefone && p.bairro"> · </span>
+          <span v-if="p.bairro">{{ p.bairro }}</span>
+        </template>
+      </ListItemCard>
     </div>
 
     <Dialog v-model:visible="detalheOpen" modal :draggable="false" :style="{ width: '480px' }">
@@ -174,40 +178,10 @@ onMounted(() => load(''))
   text-align: center;
 }
 
-.state-center {
-  display: flex;
-  justify-content: center;
-  padding: 60px 0;
-}
-
-.state-card {
-  background: var(--p-content-background);
-  border: 1px solid var(--p-content-border-color);
-  border-radius: 16px;
-  padding: 48px 24px;
-  text-align: center;
-}
-
 .pessoas-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 12px;
-}
-
-.pessoa-card {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 18px 20px;
-  background: var(--p-content-background);
-  border: 1px solid var(--p-content-border-color);
-  border-radius: 14px;
-  cursor: pointer;
-  transition: transform 0.15s ease;
-}
-
-.pessoa-card:hover {
-  transform: translateY(-2px);
 }
 
 .avatar-gradient {
@@ -218,39 +192,10 @@ onMounted(() => load(''))
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #3E7DCA, #576470);
+  background: v-bind('modulosConfig.familias.avatarGradient');
   color: white;
   font-weight: 700;
   font-size: 16px;
-}
-
-.pessoa-info {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.pessoa-nome {
-  font-size: 19px;
-  font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.pessoa-detalhe {
-  font-size: 16px;
-  color: var(--p-text-muted-color);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.nav-chevron {
-  font-size: 1.2rem;
-  opacity: 0.55;
 }
 
 .header-row {

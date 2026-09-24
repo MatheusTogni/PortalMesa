@@ -11,6 +11,9 @@ import { useDebounce } from '@/composables/useDebounce'
 import { useNotify } from '@/composables/useNotify'
 import PessoaAcompanhamentoFormDialog from '@/components/PessoaAcompanhamentoFormDialog.vue'
 import IconButton from '@/components/IconButton.vue'
+import ListItemCard from '@/components/ListItemCard.vue'
+import EmptyState from '@/components/EmptyState.vue'
+import { modulosConfig } from '@/config/modulos.js'
 
 const route = useRoute()
 const router = useRouter()
@@ -132,7 +135,7 @@ function confirmDesvincular(membro) {
     header: 'Desvincular membro',
     icon: 'pi pi-exclamation-triangle',
     acceptProps: { label: 'Desvincular', severity: 'danger' },
-    rejectProps: { label: 'Cancelar', severity: 'secondary', class: 'btn-gray-light' },
+    rejectProps: { label: 'Cancelar', severity: 'secondary' },
     accept: () => desvincular(membro),
   })
 }
@@ -153,7 +156,7 @@ function confirmDeleteFamilia() {
     header: 'Apagar família?',
     icon: 'pi pi-exclamation-triangle',
     acceptProps: { label: 'Apagar', severity: 'danger' },
-    rejectProps: { label: 'Cancelar', severity: 'secondary', class: 'btn-gray-light' },
+    rejectProps: { label: 'Cancelar', severity: 'secondary' },
     accept: deletar,
   })
 }
@@ -175,9 +178,7 @@ onMounted(load)
 </script>
 
 <template>
-  <div v-if="loading" class="state-center">
-    <i class="pi pi-spin pi-spinner" style="font-size: 2.5rem" />
-  </div>
+  <EmptyState v-if="loading" loading />
 
   <div v-else-if="familia" class="familia-detalhe-page">
     <div class="familia-header">
@@ -199,24 +200,23 @@ onMounted(load)
       <span class="section-count">{{ membros.length }}</span>
     </div>
 
-    <div v-if="loadingMembros" class="state-center">
-      <i class="pi pi-spin pi-spinner" style="font-size: 2rem" />
-    </div>
+    <EmptyState v-if="loadingMembros" loading />
 
-    <div v-else-if="membros.length === 0" class="state-card">
-      <i class="pi pi-users" style="font-size: 2.5rem; opacity: 0.3" />
-      <p>Nenhum membro vinculado</p>
-    </div>
+    <EmptyState v-else-if="membros.length === 0" icon="pi pi-users" message="Nenhum membro vinculado" />
 
     <div v-else class="membros-grid">
-      <div v-for="m in membros" :key="m.id" class="membro-card">
-        <div class="avatar-gradient">{{ initials(m.nome) }}</div>
-        <div class="membro-info">
-          <span class="membro-nome">{{ m.nome }}</span>
-          <span v-if="m.telefone" class="membro-tel">{{ m.telefone }}</span>
-        </div>
-        <Button label="Desvincular" icon="pi pi-link" severity="secondary" @click="confirmDesvincular(m)" />
-      </div>
+      <ListItemCard
+        v-for="m in membros"
+        :key="m.id"
+        :initials="initials(m.nome)"
+        :accent-color="modulosConfig.familias.cor"
+      >
+        <template #title>{{ m.nome }}</template>
+        <template v-if="m.telefone" #subtitle>{{ m.telefone }}</template>
+        <template #actions>
+          <Button label="Desvincular" icon="pi pi-link" severity="secondary" @click="confirmDesvincular(m)" />
+        </template>
+      </ListItemCard>
     </div>
 
     <Dialog v-model:visible="editOpen" modal :draggable="false" :style="{ width: '400px' }">
@@ -229,8 +229,8 @@ onMounted(load)
         <label for="editNome">Nome da família</label>
       </FloatLabel>
       <div class="actions-row">
-        <Button label="Cancelar" severity="danger" class="flex-1" @click="editOpen = false" />
-        <Button label="Salvar" class="flex-1 btn-confirm-dialog" :loading="saving" :disabled="!editNome.trim()" @click="salvarEdit" />
+        <Button label="Cancelar" severity="secondary" class="flex-1" @click="editOpen = false" />
+        <Button label="Salvar" class="flex-1" :loading="saving" :disabled="!editNome.trim()" @click="salvarEdit" />
       </div>
     </Dialog>
 
@@ -252,9 +252,7 @@ onMounted(load)
         <label for="vincularSearch">Buscar por nome</label>
       </FloatLabel>
 
-      <div v-if="loadingVincular" class="state-center">
-        <i class="pi pi-spin pi-spinner" style="font-size: 1.8rem" />
-      </div>
+      <EmptyState v-if="loadingVincular" loading />
       <div v-else-if="vincularResultados.length > 0" class="vincular-list">
         <div
           v-for="r in vincularResultados"
@@ -280,15 +278,6 @@ onMounted(load)
 </template>
 
 <style scoped>
-.state-center {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  padding: 60px 0;
-}
-
 .familia-detalhe-page {
   display: flex;
   flex-direction: column;
@@ -307,8 +296,8 @@ onMounted(load)
   width: 60px;
   height: 60px;
   border-radius: 16px;
-  background: rgba(77, 182, 172, 0.15);
-  color: #4DB6AC;
+  background: color-mix(in srgb, v-bind('modulosConfig.familias.cor') 15%, transparent);
+  color: v-bind('modulosConfig.familias.cor');
   display: flex;
   align-items: center;
   justify-content: center;
@@ -357,47 +346,10 @@ onMounted(load)
   padding: 4px 12px;
 }
 
-.state-card {
-  background: var(--p-content-background);
-  border: 1px solid var(--p-content-border-color);
-  border-radius: 16px;
-  padding: 32px 24px;
-  text-align: center;
-}
-
 .membros-grid {
   display: flex;
   flex-direction: column;
   gap: 8px;
-}
-
-.membro-card {
-  background: var(--p-content-background);
-  border: 1px solid var(--p-content-border-color);
-  border-radius: 12px;
-  padding: 16px 18px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  flex-wrap: wrap;
-}
-
-.membro-info {
-  flex: 1;
-  min-width: 160px;
-}
-
-.membro-nome {
-  display: block;
-  font-size: 18px;
-  font-weight: 600;
-}
-
-.membro-tel {
-  display: block;
-  font-size: 16px;
-  color: var(--p-text-muted-color);
-  margin-top: 2px;
 }
 
 .avatar-gradient {
@@ -408,7 +360,7 @@ onMounted(load)
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #3E7DCA, #576470);
+  background: v-bind('modulosConfig.familias.avatarGradient');
   color: white;
   font-weight: 700;
   font-size: 16px;
@@ -443,7 +395,7 @@ onMounted(load)
 }
 
 .vincular-item:hover:not(.ja-vinculado) {
-  border-color: #4DB6AC;
+  border-color: v-bind('modulosConfig.familias.cor');
 }
 
 .vincular-item.ja-vinculado {

@@ -91,7 +91,7 @@ async function handleSubmit({ valid, values }) {
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #141E2B;
+  background-color: var(--bg);
   padding: 40px 24px;
   overflow-y: auto;
 }
@@ -106,7 +106,7 @@ async function handleSubmit({ valid, values }) {
   height: 160px;
   border-radius: 24px;
   overflow: hidden;
-  box-shadow: 0 12px 32px rgba(62, 125, 202, 0.45);
+  box-shadow: 0 12px 32px rgba(37, 99, 235, 0.15);
 }
 
 .logo-img {

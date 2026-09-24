@@ -15,17 +15,17 @@ import router from './router'
 const MesaPreset = definePreset(Aura, {
   semantic: {
     primary: {
-      50: '#f3f7fc',
-      100: '#e3ecf7',
-      200: '#c3d7ef',
-      300: '#97b9e2',
-      400: '#6b9bd6',
-      500: '#3f7eca',
-      600: '#316cb4',
-      700: '#2b5e9c',
-      800: '#244f84',
-      900: '#1e416c',
-      950: '#142b48',
+      50: '#eff6ff',
+      100: '#dbeafe',
+      200: '#bfdbfe',
+      300: '#93c5fd',
+      400: '#60a5fa',
+      500: '#2563eb',
+      600: '#1d4ed8',
+      700: '#1e40af',
+      800: '#1e3a8a',
+      900: '#1e3a76',
+      950: '#172554',
     },
   },
 })
@@ -37,9 +37,6 @@ app.use(router)
 app.use(PrimeVue, {
   theme: {
     preset: MesaPreset,
-    options: {
-      darkModeSelector: '.app-dark',
-    },
   },
 })
 app.use(ToastService)

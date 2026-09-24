@@ -6,6 +6,8 @@ import Tag from 'primevue/tag'
 import { adminApi } from '@/api/admin.api'
 import { useNotify } from '@/composables/useNotify'
 import UsuarioFormDialog from '@/components/UsuarioFormDialog.vue'
+import StatDisplay from '@/components/StatDisplay.vue'
+import { modulosConfig } from '@/config/modulos.js'
 
 const { notify } = useNotify()
 const confirm = useConfirm()
@@ -18,17 +20,11 @@ const usuarioFormOpen = ref(false)
 const usuarioFormModo = ref('criar')
 const usuarioSelecionado = ref(null)
 
-const MODULO_LABELS = {
-  roupas: 'Doação de Roupas',
-  familias: 'Famílias',
-  admin: 'Administração',
-}
-
 const statCards = computed(() => [
-  { label: 'Pessoas (Roupas)', value: resumo.value?.roupas?.total_pessoas ?? '–', icon: 'pi pi-shopping-bag', color: '#7EB8FF', bg: 'rgba(126,184,255,0.12)' },
-  { label: 'Peças doadas', value: resumo.value?.roupas?.total_pecas_doadas ?? '–', icon: 'pi pi-heart', color: '#FF9800', bg: 'rgba(255,152,0,0.12)' },
-  { label: 'Famílias cadastradas', value: resumo.value?.familias?.total_familias ?? '–', icon: 'pi pi-home', color: '#4DB6AC', bg: 'rgba(77,182,172,0.12)' },
-  { label: 'Membros vinculados', value: resumo.value?.familias?.membros_vinculados ?? '–', icon: 'pi pi-users', color: '#9C27B0', bg: 'rgba(156,39,176,0.12)' },
+  { label: 'Pessoas (Roupas)', value: resumo.value?.roupas?.total_pessoas ?? '–', icon: 'pi pi-shopping-bag' },
+  { label: 'Peças doadas', value: resumo.value?.roupas?.total_pecas_doadas ?? '–', icon: 'pi pi-heart' },
+  { label: 'Famílias cadastradas', value: resumo.value?.familias?.total_familias ?? '–', icon: 'pi pi-home' },
+  { label: 'Membros vinculados', value: resumo.value?.familias?.membros_vinculados ?? '–', icon: 'pi pi-users' },
 ])
 
 async function loadData() {
@@ -71,7 +67,7 @@ function confirmDeleteUsuario(usuario) {
     header: 'Excluir usuário',
     icon: 'pi pi-exclamation-triangle',
     acceptProps: { label: 'Excluir', severity: 'danger' },
-    rejectProps: { label: 'Cancelar', severity: 'secondary', class: 'btn-gray-light' },
+    rejectProps: { label: 'Cancelar', severity: 'secondary' },
     accept: () => deletarUsuario(usuario),
   })
 }
@@ -97,19 +93,18 @@ onMounted(loadData)
   <div class="admin-page">
     <div class="topbar">
       <h1 class="page-title">Painel Administrativo</h1>
-      <Button label="Novo Usuário" icon="pi pi-user-plus" severity="danger" @click="openNovoUsuario" />
+      <Button label="Novo Usuário" icon="pi pi-user-plus" @click="openNovoUsuario" />
     </div>
 
     <div class="stats-row">
-      <div v-for="card in statCards" :key="card.label" class="stat-card">
-        <div class="stat-card-icon" :style="{ background: card.bg }">
-          <i :class="card.icon" :style="{ color: card.color }" />
-        </div>
-        <div class="stat-card-body">
-          <span class="stat-value">{{ loading ? '–' : card.value }}</span>
-          <span class="stat-label">{{ card.label }}</span>
-        </div>
-      </div>
+      <StatDisplay
+        v-for="card in statCards"
+        :key="card.label"
+        :label="card.label"
+        :value="loading ? '–' : card.value"
+        :icon="card.icon"
+        :color="modulosConfig.admin.cor"
+      />
     </div>
 
     <div class="section-header">
@@ -123,7 +118,12 @@ onMounted(loadData)
           <span class="usuario-nome">{{ usuario.nome }}</span>
           <span class="usuario-login">Login: {{ usuario.login }}</span>
           <div class="modulos-tags">
-            <Tag v-for="m in usuario.modulos" :key="m" :value="MODULO_LABELS[m] ?? m" severity="danger" />
+            <Tag
+              v-for="m in usuario.modulos"
+              :key="m"
+              :value="modulosConfig[m]?.label ?? m"
+              :style="{ background: `color-mix(in srgb, ${modulosConfig[m]?.cor ?? '#666'} 15%, transparent)`, color: modulosConfig[m]?.cor ?? '#666' }"
+            />
           </div>
         </div>
         <div class="usuario-acoes">
@@ -162,50 +162,15 @@ onMounted(loadData)
   font-size: 28px;
   font-weight: 800;
   text-align: center;
+  font-family: var(--font-heading);
+  color: var(--text-h);
 }
 
 .stats-row {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
   margin-bottom: 36px;
-}
-
-.stat-card {
-  background: var(--p-content-background);
-  border: 1px solid var(--p-content-border-color);
-  border-radius: 16px;
-  padding: 20px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.stat-card-icon {
-  width: 52px;
-  height: 52px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  font-size: 1.5rem;
-}
-
-.stat-card-body {
-  display: flex;
-  flex-direction: column;
-}
-
-.stat-value {
-  font-size: 26px;
-  font-weight: 800;
-}
-
-.stat-label {
-  font-size: 15px;
-  color: var(--p-text-muted-color);
-  margin-top: 2px;
 }
 
 .section-header {
