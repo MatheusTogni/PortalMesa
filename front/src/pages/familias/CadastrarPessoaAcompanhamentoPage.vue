@@ -136,7 +136,7 @@ onMounted(buscarResponsaveis)
 
     <div class="form-wrap">
       <Form v-slot="$form" :resolver="resolver" :initialValues="initialValues" @submit="handleSubmit" class="pessoa-acomp-form">
-        <FloatLabel variant="on" class="mb-1">
+        <FloatLabel variant="on" class="mb-3">
           <InputText id="nome" name="nome" fluid autofocus />
           <label for="nome">Nome completo</label>
         </FloatLabel>

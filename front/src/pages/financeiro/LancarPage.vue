@@ -109,7 +109,7 @@ onMounted(loadCategorias)
       <SelectButton v-model="tipoSelecionado" :options="tipos" optionLabel="label" optionValue="value" :allowEmpty="false" class="mb-4 tipo-select" />
 
       <Form v-slot="$form" :resolver="resolver" :initialValues="initialValues" @submit="handleSubmit" class="lancamento-form">
-        <FloatLabel variant="on" class="mb-1">
+        <FloatLabel variant="on" class="mb-3">
           <InputText id="descricao" name="descricao" fluid autofocus />
           <label for="descricao">Descrição</label>
         </FloatLabel>
@@ -117,7 +117,7 @@ onMounted(loadCategorias)
           {{ $form.descricao.error?.message }}
         </Message>
 
-        <FloatLabel variant="on" class="mb-1">
+        <FloatLabel variant="on" class="mb-3">
           <InputNumber id="valor" name="valor" fluid mode="currency" currency="BRL" locale="pt-BR" />
           <label for="valor">Valor</label>
         </FloatLabel>
@@ -125,7 +125,7 @@ onMounted(loadCategorias)
           {{ $form.valor.error?.message }}
         </Message>
 
-        <FloatLabel variant="on" class="mb-1">
+        <FloatLabel variant="on" class="mb-3">
           <DatePicker id="data" name="data" fluid dateFormat="dd/mm/yy" />
           <label for="data">Data</label>
         </FloatLabel>
@@ -133,7 +133,7 @@ onMounted(loadCategorias)
           {{ $form.data.error?.message }}
         </Message>
 
-        <div class="categoria-row mb-1">
+        <div class="categoria-row mb-3">
           <FloatLabel variant="on" class="categoria-select">
             <Select
               id="categoria"

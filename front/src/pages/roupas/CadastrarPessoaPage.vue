@@ -93,7 +93,7 @@ async function handleSubmit({ valid, values }) {
       <Message v-if="duplicateError" severity="error" class="mb-4">{{ duplicateError }}</Message>
 
       <Form v-slot="$form" :resolver="resolver" :initialValues="initialValues" @submit="handleSubmit" class="pessoa-form">
-        <FloatLabel variant="on" class="mb-1">
+        <FloatLabel variant="on" class="mb-3">
           <InputText id="nome" name="nome" fluid autofocus />
           <label for="nome">Nome completo</label>
         </FloatLabel>

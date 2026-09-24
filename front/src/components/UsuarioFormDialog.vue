@@ -127,7 +127,7 @@ async function handleSubmit({ valid, values }) {
 
     <Form v-slot="$form" :resolver="resolver" :initialValues="initialValues" @submit="handleSubmit" class="usuario-form">
       <template v-if="modo !== 'senha'">
-        <FloatLabel variant="on" class="mb-1">
+        <FloatLabel variant="on" class="mb-3">
           <InputText id="nome" name="nome" fluid autofocus />
           <label for="nome">Nome</label>
         </FloatLabel>
@@ -135,7 +135,7 @@ async function handleSubmit({ valid, values }) {
           {{ $form.nome.error?.message }}
         </Message>
 
-        <FloatLabel variant="on" class="mb-1">
+        <FloatLabel variant="on" class="mb-3">
           <InputText id="login" name="login" fluid />
           <label for="login">Login</label>
         </FloatLabel>

@@ -217,7 +217,7 @@ async function save() {
 
     <Form v-if="step === 1" v-slot="$form" :resolver="resolver" :initialValues="initialValues" @submit="goToConfirm" class="mov-form">
       <template v-if="!pessoaId && !isEditing">
-        <FloatLabel variant="on" class="mb-1">
+        <FloatLabel variant="on" class="mb-3">
           <AutoComplete
             id="pessoa"
             v-model="selectedPessoa"
@@ -253,8 +253,6 @@ async function save() {
       <div v-else-if="selectedPessoa && !loadingUltimaMov" class="mb-3 hint-text">
         Sem movimentações anteriores
       </div>
-
-      <p class="section-label mb-2">Quantidades</p>
       <FloatLabel variant="on" class="mb-3">
         <InputNumber id="qtd_roupas" name="qtd_roupas" fluid :min="0" showButtons />
         <label for="qtd_roupas">Roupas</label>
