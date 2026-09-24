@@ -45,7 +45,7 @@ const { favoritos } = useFavoritos()
   font-size: 28px;
   font-weight: 800;
   text-align: center;
-  color: var(--text-h);
+  color: var(--brand);
   margin-bottom: 28px;
 }
 

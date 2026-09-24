@@ -217,7 +217,7 @@ onMounted(loadPessoas)
         </FloatLabel>
 
         <div class="actions-row">
-          <Button label="Cancelar" icon="pi pi-times" severity="secondary" class="flex-1" @click="cancelar" />
+          <Button label="Cancelar" icon="pi pi-times" severity="danger" class="flex-1" @click="cancelar" />
           <Button type="submit" label="Revisar" icon="pi pi-arrow-right" class="flex-1" />
         </div>
       </Form>
@@ -251,7 +251,7 @@ onMounted(loadPessoas)
         </template>
 
         <div class="actions-row">
-          <Button label="Voltar" icon="pi pi-arrow-left" severity="secondary" class="flex-1" @click="step = 1" />
+          <Button label="Voltar" icon="pi pi-arrow-left" severity="danger" class="flex-1" @click="step = 1" />
           <Button label="Confirmar" icon="pi pi-check" :loading="loading" class="flex-1" @click="save" />
         </div>
       </div>

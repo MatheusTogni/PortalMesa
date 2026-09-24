@@ -163,7 +163,7 @@ onMounted(loadData)
   font-weight: 800;
   text-align: center;
   font-family: var(--font-heading);
-  color: var(--text-h);
+  color: var(--brand);
 }
 
 .stats-row {

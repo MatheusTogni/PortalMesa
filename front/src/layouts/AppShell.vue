@@ -94,11 +94,11 @@ const navItems = computed(() => [
   font-family: var(--font-heading);
   font-size: 19px;
   font-weight: 700;
-  color: var(--text-h);
+  color: var(--brand);
 }
 
 .topbar :deep(.btn-brand-text) {
-  --p-button-text-secondary-color: var(--text-h);
+  --p-button-text-secondary-color: var(--brand);
 }
 
 .main-content {

@@ -93,7 +93,7 @@ function onSearchInput() {
   font-size: 24px;
   font-weight: 800;
   margin-bottom: 16px;
-  color: var(--text-h);
+  color: var(--brand);
 }
 
 .pessoas-grid {

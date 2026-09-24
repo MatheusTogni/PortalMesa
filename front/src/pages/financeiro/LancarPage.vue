@@ -159,7 +159,7 @@ onMounted(loadCategorias)
         </FloatLabel>
 
         <div class="actions-row">
-          <Button label="Cancelar" icon="pi pi-times" severity="secondary" class="flex-1" @click="cancelar" />
+          <Button label="Cancelar" icon="pi pi-times" severity="danger" class="flex-1" @click="cancelar" />
           <Button type="submit" label="Registrar" icon="pi pi-check" :loading="loading" :disabled="!categoriaSelecionada" class="flex-1" />
         </div>
       </Form>
@@ -180,7 +180,7 @@ onMounted(loadCategorias)
   font-family: var(--font-heading);
   font-size: 24px;
   font-weight: 800;
-  color: var(--text-h);
+  color: var(--brand);
   text-align: center;
   margin-bottom: 24px;
 }

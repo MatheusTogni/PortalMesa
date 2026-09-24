@@ -43,7 +43,7 @@ async function salvar() {
       </FloatLabel>
 
       <div class="actions-row">
-        <Button label="Cancelar" icon="pi pi-times" severity="secondary" class="flex-1" @click="cancelar" />
+        <Button label="Cancelar" icon="pi pi-times" severity="danger" class="flex-1" @click="cancelar" />
         <Button label="Salvar" icon="pi pi-check" class="flex-1" :loading="saving" :disabled="!nome.trim()" @click="salvar" />
       </div>
     </div>
