@@ -35,7 +35,6 @@ async function salvar() {
 <template>
   <div class="nova-familia-page">
     <h1 class="page-title">Nova Família</h1>
-    <p class="page-sub">Cadastre uma nova família no módulo de acompanhamento.</p>
 
     <div class="form-wrap">
       <FloatLabel variant="on" class="mb-1">
@@ -62,14 +61,7 @@ async function salvar() {
   font-size: 28px;
   font-weight: 800;
   text-align: center;
-}
-
-.page-sub {
-  font-size: 16px;
-  color: var(--p-text-muted-color);
-  margin-top: 4px;
   margin-bottom: 24px;
-  text-align: center;
 }
 
 .form-wrap {

@@ -88,7 +88,6 @@ async function handleSubmit({ valid, values }) {
 <template>
   <div class="cadastrar-pessoa-page">
     <h1 class="page-title">Cadastrar Pessoa</h1>
-    <p class="page-sub">Cadastre uma nova pessoa beneficiária do módulo de doação de roupas.</p>
 
     <div class="form-wrap">
       <Message v-if="duplicateError" severity="error" class="mb-4">{{ duplicateError }}</Message>
@@ -156,14 +155,7 @@ async function handleSubmit({ valid, values }) {
   font-size: 28px;
   font-weight: 800;
   text-align: center;
-}
-
-.page-sub {
-  font-size: 16px;
-  color: var(--p-text-muted-color);
-  margin-top: 4px;
   margin-bottom: 24px;
-  text-align: center;
 }
 
 .form-wrap {

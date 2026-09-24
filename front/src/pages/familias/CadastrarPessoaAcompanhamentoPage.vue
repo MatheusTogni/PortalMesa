@@ -133,7 +133,6 @@ onMounted(buscarResponsaveis)
 <template>
   <div class="cadastrar-pessoa-acomp-page">
     <h1 class="page-title">Cadastrar Pessoa</h1>
-    <p class="page-sub">Cadastre uma nova pessoa de acompanhamento do módulo de famílias.</p>
 
     <div class="form-wrap">
       <Form v-slot="$form" :resolver="resolver" :initialValues="initialValues" @submit="handleSubmit" class="pessoa-acomp-form">
@@ -226,14 +225,7 @@ onMounted(buscarResponsaveis)
   font-size: 28px;
   font-weight: 800;
   text-align: center;
-}
-
-.page-sub {
-  font-size: 16px;
-  color: var(--p-text-muted-color);
-  margin-top: 4px;
   margin-bottom: 24px;
-  text-align: center;
 }
 
 .form-wrap {

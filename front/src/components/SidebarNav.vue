@@ -214,13 +214,14 @@ function handleLogout() {
 .nav-item {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
+  gap: 8px;
+  padding: 0.75rem 1.125rem;
   border: 1px solid var(--p-content-border-color);
   background: var(--p-content-hover-background);
   border-radius: 12px;
   cursor: pointer;
-  font-size: 15px;
+  font-size: 1rem;
+  line-height: 1.5;
   color: var(--p-text-color);
   text-align: left;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
@@ -228,8 +229,8 @@ function handleLogout() {
 }
 
 .nav-item-icon {
-  width: 32px;
-  height: 32px;
+  width: 20px;
+  height: 20px;
   display: flex;
   align-items: center;
   justify-content: center;

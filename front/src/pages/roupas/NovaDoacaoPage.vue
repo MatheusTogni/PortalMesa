@@ -149,7 +149,6 @@ onMounted(loadPessoas)
 <template>
   <div class="nova-doacao-page">
     <h1 class="page-title">Nova Doação</h1>
-    <p class="page-sub">Registre uma nova movimentação de doação para uma pessoa cadastrada.</p>
 
     <PessoaFormDialog
       v-model="pessoaFormOpen"
@@ -271,14 +270,7 @@ onMounted(loadPessoas)
   font-size: 28px;
   font-weight: 800;
   text-align: center;
-}
-
-.page-sub {
-  font-size: 16px;
-  color: var(--p-text-muted-color);
-  margin-top: 4px;
   margin-bottom: 24px;
-  text-align: center;
 }
 
 .form-wrap {

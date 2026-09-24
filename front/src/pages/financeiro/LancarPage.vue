@@ -104,7 +104,6 @@ onMounted(loadCategorias)
 <template>
   <div class="lancar-page">
     <h1 class="page-title">Novo Lançamento</h1>
-    <p class="page-sub">Registre uma entrada ou saída financeira.</p>
 
     <div class="form-wrap">
       <SelectButton v-model="tipoSelecionado" :options="tipos" optionLabel="label" optionValue="value" :allowEmpty="false" class="mb-4 tipo-select" />
@@ -181,14 +180,7 @@ onMounted(loadCategorias)
   font-size: 28px;
   font-weight: 800;
   text-align: center;
-}
-
-.page-sub {
-  font-size: 16px;
-  color: var(--p-text-muted-color);
-  margin-top: 4px;
   margin-bottom: 24px;
-  text-align: center;
 }
 
 .form-wrap {
