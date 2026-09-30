@@ -6,7 +6,7 @@ import { CreatePessoaDto, UpdatePessoaDto } from './pessoas.dto';
 export class PessoasService {
   constructor(private readonly db: DatabaseService) {}
 
-  async findAll(search?: string) {
+  async findAll(search?: string, limit?: number) {
     if (search) {
       return this.db.query(
         `SELECT id, nome, telefone, endereco, bairro, qtd_filhos, created_at
@@ -14,6 +14,15 @@ export class PessoasService {
          WHERE nome ILIKE $1
          ORDER BY nome`,
         [`%${search}%`],
+      );
+    }
+    if (limit && limit > 0) {
+      return this.db.query(
+        `SELECT id, nome, telefone, endereco, bairro, qtd_filhos, created_at
+         FROM pessoas_roupas
+         ORDER BY created_at DESC
+         LIMIT $1`,
+        [limit],
       );
     }
     return this.db.query(

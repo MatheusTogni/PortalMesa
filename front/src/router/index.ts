@@ -5,6 +5,7 @@ declare module 'vue-router' {
   interface RouteMeta {
     public?: boolean
     modulo?: string
+    title?: string
   }
 }
 
@@ -20,71 +21,61 @@ const router = createRouter({
       path: '/',
       component: () => import('@/layouts/AppShell.vue'),
       children: [
-        { path: '', component: () => import('@/pages/FavoritosPage.vue') },
+        { path: '', component: () => import('@/pages/FavoritosPage.vue'), meta: { title: 'Meus Favoritos' } },
         {
           path: 'roupas',
           component: () => import('@/pages/roupas/RoupasDashboardPage.vue'),
-          meta: { modulo: 'roupas' },
-        },
-        {
-          path: 'roupas/nova-doacao',
-          component: () => import('@/pages/roupas/NovaDoacaoPage.vue'),
-          meta: { modulo: 'roupas' },
-        },
-        {
-          path: 'roupas/cadastrar-pessoa',
-          component: () => import('@/pages/roupas/CadastrarPessoaPage.vue'),
-          meta: { modulo: 'roupas' },
+          meta: { modulo: 'roupas', title: 'Consultar Doações' },
         },
         {
           path: 'roupas/pessoas',
           component: () => import('@/pages/roupas/PessoasListPage.vue'),
-          meta: { modulo: 'roupas' },
+          meta: { modulo: 'roupas', title: 'Consultar Pessoas' },
         },
         {
           path: 'roupas/pessoas/:id',
           component: () => import('@/pages/roupas/PessoaDetalhePage.vue'),
-          meta: { modulo: 'roupas' },
+          meta: { modulo: 'roupas', title: 'Detalhe da Pessoa' },
         },
         {
           path: 'familias',
           component: () => import('@/pages/familias/FamiliasListPage.vue'),
-          meta: { modulo: 'familias' },
+          meta: { modulo: 'familias', title: 'Consultar Famílias' },
         },
         {
           path: 'familias/nova',
           component: () => import('@/pages/familias/NovaFamiliaPage.vue'),
-          meta: { modulo: 'familias' },
+          meta: { modulo: 'familias', title: 'Nova Família' },
         },
         {
           path: 'familias/:id',
           component: () => import('@/pages/familias/FamiliaDetalhePage.vue'),
-          meta: { modulo: 'familias' },
+          meta: { modulo: 'familias', title: 'Detalhe da Família' },
         },
         {
           path: 'familias-pessoas',
           component: () => import('@/pages/familias/PessoasAcompanhamentoPage.vue'),
-          meta: { modulo: 'familias' },
+          meta: { modulo: 'familias', title: 'Consultar Pessoas' },
         },
         {
           path: 'familias-pessoas/cadastrar',
           component: () => import('@/pages/familias/CadastrarPessoaAcompanhamentoPage.vue'),
-          meta: { modulo: 'familias' },
+          meta: { modulo: 'familias', title: 'Cadastrar Pessoas' },
         },
         {
           path: 'admin',
           component: () => import('@/pages/admin/AdminDashboardPage.vue'),
-          meta: { modulo: 'admin' },
+          meta: { modulo: 'admin', title: 'Administração' },
         },
         {
           path: 'financeiro',
           component: () => import('@/pages/financeiro/ConsultarPage.vue'),
-          meta: { modulo: 'financeiro' },
+          meta: { modulo: 'financeiro', title: 'Consultar' },
         },
         {
           path: 'financeiro/lancar',
           component: () => import('@/pages/financeiro/LancarPage.vue'),
-          meta: { modulo: 'financeiro' },
+          meta: { modulo: 'financeiro', title: 'Novo Lançamento' },
         },
       ],
     },

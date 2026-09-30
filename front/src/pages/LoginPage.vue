@@ -76,7 +76,6 @@ async function handleSubmit({ valid, values }) {
           icon="pi pi-sign-in"
           :loading="loading"
           fluid
-          rounded
           class="mt-2"
         />
       </Form>

@@ -3,15 +3,14 @@ import { ref, computed, onMounted } from 'vue'
 import { useConfirm } from 'primevue/useconfirm'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
-import InputText from 'primevue/inputtext'
-import IconField from 'primevue/iconfield'
-import InputIcon from 'primevue/inputicon'
+import DataTable from 'primevue/datatable'
+import Column from 'primevue/column'
 import { pessoasAcompanhamentoApi } from '@/api/pessoasAcompanhamento.api'
 import { useDebounce } from '@/composables/useDebounce'
 import { useNotify } from '@/composables/useNotify'
 import PessoaAcompanhamentoFormDialog from '@/components/PessoaAcompanhamentoFormDialog.vue'
 import IconButton from '@/components/IconButton.vue'
-import ListItemCard from '@/components/ListItemCard.vue'
+import ListToolbar from '@/components/ListToolbar.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import { modulosConfig } from '@/config/modulos.js'
 
@@ -61,6 +60,10 @@ function openDetalhe(p) {
   detalheOpen.value = true
 }
 
+function onRowClick(event) {
+  openDetalhe(event.data)
+}
+
 function confirmDelete() {
   confirm.require({
     message: 'Esta ação não pode ser desfeita.',
@@ -95,36 +98,17 @@ onMounted(() => load(''))
 
 <template>
   <div class="pessoas-acomp-page">
-    <div class="topbar">
-      <h1 class="page-title">Consultar Pessoas</h1>
-    </div>
-
-    <IconField class="mb-4">
-      <InputIcon class="pi pi-search" />
-      <InputText v-model="search" placeholder="Buscar pessoa..." fluid @input="onSearchInput" />
-    </IconField>
+    <ListToolbar v-model:search="search" search-placeholder="Buscar pessoa..." @update:search="onSearchInput" />
 
     <EmptyState v-if="loading" loading />
 
     <EmptyState v-else-if="pessoas.length === 0" icon="pi pi-user" message="Nenhuma pessoa encontrada" />
 
-    <div v-else class="pessoas-grid">
-      <ListItemCard
-        v-for="p in pessoas"
-        :key="p.id"
-        clickable
-        :initials="initials(p.nome)"
-        :accent-color="modulosConfig.familias.cor"
-        @click="openDetalhe(p)"
-      >
-        <template #title>{{ p.nome }}</template>
-        <template v-if="p.telefone || p.bairro" #subtitle>
-          <span v-if="p.telefone">{{ p.telefone }}</span>
-          <span v-if="p.telefone && p.bairro"> · </span>
-          <span v-if="p.bairro">{{ p.bairro }}</span>
-        </template>
-      </ListItemCard>
-    </div>
+    <DataTable v-else :value="pessoas" dataKey="id" class="pessoas-table" @row-click="onRowClick">
+      <Column field="nome" header="Nome" />
+      <Column field="telefone" header="Telefone" />
+      <Column field="bairro" header="Bairro" />
+    </DataTable>
 
     <Dialog v-model:visible="detalheOpen" modal :draggable="false" :style="{ width: '480px' }">
       <template #header>
@@ -165,23 +149,8 @@ onMounted(() => load(''))
   flex-direction: column;
 }
 
-.topbar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 20px;
-}
-
-.page-title {
-  font-size: 26px;
-  font-weight: 800;
-  text-align: center;
-}
-
-.pessoas-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 12px;
+.pessoas-table :deep(.p-datatable-tbody > tr) {
+  cursor: pointer;
 }
 
 .avatar-gradient {

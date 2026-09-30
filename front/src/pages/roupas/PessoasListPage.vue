@@ -1,84 +1,82 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import InputText from 'primevue/inputtext'
-import IconField from 'primevue/iconfield'
-import InputIcon from 'primevue/inputicon'
+import Button from 'primevue/button'
+import DataTable from 'primevue/datatable'
+import Column from 'primevue/column'
 import { pessoasApi } from '@/api/pessoas.api'
-import { useDebounce } from '@/composables/useDebounce'
-import ListItemCard from '@/components/ListItemCard.vue'
+import { useNotify } from '@/composables/useNotify'
+import ListToolbar from '@/components/ListToolbar.vue'
 import EmptyState from '@/components/EmptyState.vue'
-import { modulosConfig } from '@/config/modulos.js'
+import PessoaFormDialog from '@/components/PessoaFormDialog.vue'
 
 const router = useRouter()
+const { notify } = useNotify()
 
 const loading = ref(false)
 const pessoas = ref([])
 const search = ref('')
-const buscou = ref(false)
+const pessoaFormOpen = ref(false)
 
-function initials(nome) {
-  return nome.split(' ').slice(0, 2).map((n) => n[0]).join('').toUpperCase()
-}
-
-async function loadPessoas() {
-  const termo = (search.value ?? '').trim()
-  if (!termo) return
+async function loadUltimas() {
   loading.value = true
-  buscou.value = true
   try {
-    const { data } = await pessoasApi.list(termo)
+    const { data } = await pessoasApi.list(undefined, 10)
     pessoas.value = data
+  } catch {
+    notify('Erro ao carregar pessoas', 'error')
   } finally {
     loading.value = false
   }
 }
 
-const debouncedLoadPessoas = useDebounce(loadPessoas)
-
-function onSearchInput() {
-  const termo = (search.value ?? '').trim()
+async function loadPessoas() {
+  const termo = search.value.trim()
   if (!termo) {
-    buscou.value = false
-    pessoas.value = []
+    await loadUltimas()
     return
   }
-  debouncedLoadPessoas()
+  loading.value = true
+  try {
+    const { data } = await pessoasApi.list(termo)
+    pessoas.value = data
+  } catch {
+    notify('Erro ao carregar pessoas', 'error')
+  } finally {
+    loading.value = false
+  }
 }
+
+function abrirDetalhe(event) {
+  router.push(`/roupas/pessoas/${event.data.id}`)
+}
+
+function onPessoaCriada() {
+  loadUltimas()
+}
+
+onMounted(loadUltimas)
 </script>
 
 <template>
   <div class="pessoas-list-page">
-    <h1 class="page-title">Pessoas</h1>
-
-    <IconField class="mb-4">
-      <InputIcon class="pi pi-search" />
-      <InputText v-model="search" placeholder="Buscar por nome..." fluid @input="onSearchInput" />
-    </IconField>
+    <ListToolbar v-model:search="search" search-placeholder="Buscar por nome... (Enter para pesquisar)" @search-enter="loadPessoas">
+      <template #actions>
+        <Button label="Cadastrar Pessoa" icon="pi pi-plus" severity="success" @click="pessoaFormOpen = true" />
+      </template>
+    </ListToolbar>
 
     <EmptyState v-if="loading" loading />
 
-    <EmptyState v-else-if="!buscou" icon="pi pi-search" message="Digite um nome para pesquisar" />
-
     <EmptyState v-else-if="pessoas.length === 0" icon="pi pi-user" message="Nenhuma pessoa encontrada" />
 
-    <div v-else class="pessoas-grid">
-      <ListItemCard
-        v-for="pessoa in pessoas"
-        :key="pessoa.id"
-        clickable
-        :initials="initials(pessoa.nome)"
-        :accent-color="modulosConfig.roupas.cor"
-        @click="router.push(`/roupas/pessoas/${pessoa.id}`)"
-      >
-        <template #title>{{ pessoa.nome }}</template>
-        <template v-if="pessoa.telefone || pessoa.bairro" #subtitle>
-          <span v-if="pessoa.telefone"><i class="pi pi-phone" /> {{ pessoa.telefone }}</span>
-          <span v-if="pessoa.telefone && pessoa.bairro"> · </span>
-          <span v-if="pessoa.bairro"><i class="pi pi-map-marker" /> {{ pessoa.bairro }}</span>
-        </template>
-      </ListItemCard>
-    </div>
+    <DataTable v-else :value="pessoas" dataKey="id" class="pessoas-table" @row-click="abrirDetalhe">
+      <Column field="nome" header="Nome" />
+      <Column field="telefone" header="Telefone" />
+      <Column field="bairro" header="Bairro" />
+    </DataTable>
+
+    <PessoaFormDialog v-model="pessoaFormOpen" :pessoa="null" @saved="onPessoaCriada" />
   </div>
 </template>
 
@@ -88,17 +86,7 @@ function onSearchInput() {
   flex-direction: column;
 }
 
-.page-title {
-  font-family: var(--font-heading);
-  font-size: 24px;
-  font-weight: 800;
-  margin-bottom: 16px;
-  color: var(--brand);
-}
-
-.pessoas-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 12px;
+.pessoas-table :deep(.p-datatable-tbody > tr) {
+  cursor: pointer;
 }
 </style>

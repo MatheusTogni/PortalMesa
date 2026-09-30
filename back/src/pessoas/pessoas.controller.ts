@@ -12,8 +12,8 @@ export class PessoasController {
   constructor(private readonly pessoasService: PessoasService) {}
 
   @Get()
-  findAll(@Query('search') search?: string) {
-    return this.pessoasService.findAll(search);
+  findAll(@Query('search') search?: string, @Query('limit') limit?: string) {
+    return this.pessoasService.findAll(search, limit ? parseInt(limit, 10) : undefined);
   }
 
   @Get(':id')

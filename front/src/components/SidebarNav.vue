@@ -1,48 +1,26 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import InputText from 'primevue/inputtext'
-import IconField from 'primevue/iconfield'
-import InputIcon from 'primevue/inputicon'
 import Button from 'primevue/button'
-import IconButton from '@/components/IconButton.vue'
 import { useAuthStore } from '@/stores/auth.store'
-import { modulosConfig } from '@/config/modulos.js'
 import { useFavoritos } from '@/composables/useFavoritos'
 
 const props = defineProps({
   navItems: { type: Array, required: true },
 })
 
-const emit = defineEmits(['navigate', 'close'])
+const emit = defineEmits(['navigate'])
 
 const auth = useAuthStore()
 const route = useRoute()
 const router = useRouter()
 const { isFavorito, toggleFavorito } = useFavoritos()
 
-const search = ref('')
-
-const filteredNavItems = computed(() => {
-  const termo = search.value.trim().toLowerCase()
-  if (!termo) return props.navItems
-
-  return props.navItems
-    .map((item) => {
-      const moduloMatch = item.label.toLowerCase().includes(termo)
-      const submenus = item.submenus?.filter((sub) => sub.label.toLowerCase().includes(termo))
-      if (moduloMatch) return item
-      if (submenus?.length) return { ...item, submenus }
-      return null
-    })
-    .filter(Boolean)
-})
-
 const activeModulo = computed(() => route.meta.modulo)
 const moduloExpandido = ref(route.meta.modulo ?? null)
 
 function isSubmenuOpen(item) {
-  return !!item.submenus && (moduloExpandido.value === item.modulo || !!search.value.trim())
+  return !!item.submenus && moduloExpandido.value === item.modulo
 }
 
 function isSubmenuActive(to) {
@@ -74,27 +52,11 @@ function handleLogout() {
 
 <template>
   <div class="sidebar-nav">
-    <div class="profile-card">
-      <img src="@/assets/logo.png" alt="Mesa" class="profile-avatar" />
-      <div class="profile-info">
-        <span class="profile-nome">{{ auth.user?.nome }}</span>
-        <span class="profile-login">{{ auth.user?.login }}</span>
-      </div>
-      <IconButton icon="pi pi-times" aria-label="Fechar menu" size="small" class="close-btn" @click="emit('close')" />
-    </div>
-    <div class="profile-bar" />
-
-    <IconField class="search-field">
-      <InputIcon class="pi pi-search" />
-      <InputText v-model="search" placeholder="Pesquisar menus..." fluid />
-    </IconField>
-
     <nav class="nav-list">
-      <template v-for="item in filteredNavItems" :key="item.modulo">
+      <template v-for="item in navItems" :key="item.modulo">
         <button
           class="nav-item"
           :class="{ active: activeModulo === item.modulo, expanded: isSubmenuOpen(item) }"
-          :style="{ '--modulo-cor': modulosConfig[item.modulo].cor }"
           @click="toggleModulo(item)"
         >
           <span class="nav-item-icon"><i :class="item.icon" /></span>
@@ -108,9 +70,9 @@ function handleLogout() {
               :key="sub.to"
               class="submenu-item"
               :class="{ active: isSubmenuActive(sub.to) }"
-              :style="{ '--modulo-cor': modulosConfig[item.modulo].cor }"
             >
               <button class="submenu-item-btn" @click="navigate(sub.to)">
+                <i :class="sub.icon" class="submenu-item-icon" />
                 <span>{{ sub.label }}</span>
               </button>
               <button
@@ -125,12 +87,10 @@ function handleLogout() {
           </div>
         </Transition>
       </template>
-
-      <p v-if="filteredNavItems.length === 0" class="no-results">Nenhum menu encontrado</p>
     </nav>
 
     <div class="sidebar-footer">
-      <Button label="Sair" icon="pi pi-sign-out" severity="danger" fluid @click="handleLogout" />
+      <Button label="Sair" icon="pi pi-sign-out" severity="danger" size="small" fluid @click="handleLogout" />
     </div>
   </div>
 </template>
@@ -140,116 +100,60 @@ function handleLogout() {
   display: flex;
   flex-direction: column;
   height: 100%;
-}
-
-.profile-card {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 4px 4px 16px;
-}
-
-.profile-avatar {
-  width: 46px;
-  height: 46px;
-  border-radius: 12px;
-  object-fit: cover;
-  flex-shrink: 0;
-  background: var(--p-content-hover-background);
-}
-
-.profile-info {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-width: 0;
-}
-
-.close-btn {
-  flex-shrink: 0;
-}
-
-.profile-nome {
-  font-size: 16px;
-  font-weight: 700;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.profile-login {
-  font-size: 13px;
-  color: var(--p-text-muted-color);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.profile-bar {
-  height: 3px;
-  border-radius: 3px;
-  background: linear-gradient(90deg, var(--brand), color-mix(in srgb, var(--brand) 30%, transparent));
-  margin-bottom: 16px;
-}
-
-.search-field {
-  margin-bottom: 16px;
+  background: #ffffff;
 }
 
 .nav-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 3px;
   flex: 1;
-  padding-bottom: 8px;
-}
-
-.no-results {
-  font-size: 14px;
-  color: var(--p-text-muted-color);
-  text-align: center;
-  padding: 20px 0;
+  padding: 4px 0 8px;
+  overflow-y: auto;
 }
 
 .nav-item {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 0.6875rem 1.125rem 0.6875rem 0.875rem;
-  border: 1px solid transparent;
-  border-left: 3px solid transparent;
+  gap: 10px;
+  padding: 0.5rem 0.75rem;
+  border: none;
   background: transparent;
-  border-radius: 8px;
+  border-radius: 10px;
   cursor: pointer;
-  font-size: 1rem;
-  line-height: 1.5;
+  font-size: 0.875rem;
+  line-height: 1.4;
   color: var(--text);
   text-align: left;
-  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
 .nav-item-icon {
-  width: 20px;
-  height: 20px;
+  width: 28px;
+  height: 28px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  color: var(--modulo-cor);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--brand) 10%, transparent);
+  color: var(--brand);
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
 .nav-item-icon i {
-  font-size: 15px;
+  font-size: 13px;
 }
 
 .nav-item-label {
   flex: 1;
   font-weight: 600;
+  color: var(--text-h);
 }
 
 .submenu-caret {
-  font-size: 12px !important;
-  opacity: 0.6;
+  font-size: 11px !important;
+  color: var(--p-text-muted-color);
   transition: transform 0.2s ease;
 }
 
@@ -258,27 +162,27 @@ function handleLogout() {
 }
 
 .nav-item:hover {
-  background: var(--p-content-hover-background);
+  background: var(--bg);
 }
 
 .nav-item.active,
 .nav-item.expanded {
-  background: color-mix(in srgb, var(--brand) 7%, transparent);
-  border-left-color: var(--brand);
-  color: var(--text-h);
-  font-weight: 700;
+  background: color-mix(in srgb, var(--brand) 8%, transparent);
 }
 
 .nav-item.active .nav-item-icon,
 .nav-item.expanded .nav-item-icon {
-  color: var(--modulo-cor);
+  background: var(--brand);
+  color: #ffffff;
 }
 
 .submenu-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 2px 0 2px 10px;
+  gap: 2px;
+  padding: 2px 0 6px 20px;
+  margin-left: 14px;
+  border-left: 2px solid var(--border);
   overflow: hidden;
 }
 
@@ -287,17 +191,16 @@ function handleLogout() {
   align-items: center;
   gap: 2px;
   border-radius: 8px;
-  border: 1px solid transparent;
   background: transparent;
   color: var(--text);
 }
 
 .submenu-item:hover {
-  background: var(--p-content-hover-background);
+  background: var(--bg);
 }
 
 .submenu-item.active {
-  background: color-mix(in srgb, var(--brand) 7%, transparent);
+  background: color-mix(in srgb, var(--brand) 8%, transparent);
   color: var(--brand-dark);
   font-weight: 700;
 }
@@ -306,25 +209,36 @@ function handleLogout() {
   flex: 1;
   display: flex;
   align-items: center;
-  padding: 12px 4px 12px 16px;
+  gap: 8px;
+  padding: 7px 4px 7px 10px;
   border: none;
   background: transparent;
   cursor: pointer;
-  font-size: 14px;
+  font-size: 13px;
   color: inherit;
   text-align: left;
+}
+
+.submenu-item-icon {
+  font-size: 12px;
+  color: var(--p-text-muted-color);
+  flex-shrink: 0;
+}
+
+.submenu-item.active .submenu-item-icon {
+  color: var(--brand);
 }
 
 .favorito-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 12px 14px 12px 4px;
+  padding: 7px 10px 7px 4px;
   border: none;
   background: transparent;
   cursor: pointer;
   color: var(--p-text-muted-color);
-  opacity: 0.5;
+  opacity: 0.4;
 }
 
 .favorito-btn:hover {
@@ -332,12 +246,12 @@ function handleLogout() {
 }
 
 .favorito-btn i {
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .favorito-btn.active {
   opacity: 1;
-  color: #FFC107;
+  color: #f59e0b;
 }
 
 .submenu-enter-active,
@@ -359,5 +273,6 @@ function handleLogout() {
 
 .sidebar-footer {
   padding-top: 12px;
+  border-top: 1px solid var(--border);
 }
 </style>

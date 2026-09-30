@@ -3,39 +3,36 @@ import { ref, computed, onMounted } from 'vue'
 import { useConfirm } from 'primevue/useconfirm'
 import Button from 'primevue/button'
 import Tag from 'primevue/tag'
+import DataTable from 'primevue/datatable'
+import Column from 'primevue/column'
 import { adminApi } from '@/api/admin.api'
 import { useNotify } from '@/composables/useNotify'
 import UsuarioFormDialog from '@/components/UsuarioFormDialog.vue'
-import StatDisplay from '@/components/StatDisplay.vue'
+import ListToolbar from '@/components/ListToolbar.vue'
+import IconButton from '@/components/IconButton.vue'
 import { modulosConfig } from '@/config/modulos.js'
 
 const { notify } = useNotify()
 const confirm = useConfirm()
 
 const loading = ref(false)
-const resumo = ref(null)
 const usuarios = ref([])
+const search = ref('')
 
 const usuarioFormOpen = ref(false)
 const usuarioFormModo = ref('criar')
 const usuarioSelecionado = ref(null)
 
-const statCards = computed(() => [
-  { label: 'Pessoas (Roupas)', value: resumo.value?.roupas?.total_pessoas ?? '–', icon: 'pi pi-shopping-bag' },
-  { label: 'Peças doadas', value: resumo.value?.roupas?.total_pecas_doadas ?? '–', icon: 'pi pi-heart' },
-  { label: 'Famílias cadastradas', value: resumo.value?.familias?.total_familias ?? '–', icon: 'pi pi-home' },
-  { label: 'Membros vinculados', value: resumo.value?.familias?.membros_vinculados ?? '–', icon: 'pi pi-users' },
-])
+const filteredUsuarios = computed(() => {
+  const termo = search.value.trim().toLowerCase()
+  if (!termo) return usuarios.value
+  return usuarios.value.filter((u) => u.nome?.toLowerCase().includes(termo) || u.login?.toLowerCase().includes(termo))
+})
 
 async function loadData() {
   loading.value = true
   try {
-    const [resumoData, usuariosData] = await Promise.all([
-      adminApi.getResumo(),
-      adminApi.getUsuarios(),
-    ])
-    resumo.value = resumoData
-    usuarios.value = usuariosData
+    usuarios.value = await adminApi.getUsuarios()
   } catch {
     notify('Erro ao carregar dados', 'error')
   } finally {
@@ -91,48 +88,42 @@ onMounted(loadData)
 
 <template>
   <div class="admin-page">
-    <div class="topbar">
-      <h1 class="page-title">Painel Administrativo</h1>
-      <Button label="Novo Usuário" icon="pi pi-user-plus" @click="openNovoUsuario" />
-    </div>
-
-    <div class="stats-row">
-      <StatDisplay
-        v-for="card in statCards"
-        :key="card.label"
-        :label="card.label"
-        :value="loading ? '–' : card.value"
-        :icon="card.icon"
-        :color="modulosConfig.admin.cor"
-      />
-    </div>
+    <ListToolbar v-model:search="search" search-placeholder="Buscar por nome ou login...">
+      <template #actions>
+        <Button label="Novo Usuário" icon="pi pi-user-plus" @click="openNovoUsuario" />
+      </template>
+    </ListToolbar>
 
     <div class="section-header">
       <h2 class="section-title">Usuários</h2>
-      <span class="section-count">{{ usuarios.length }} usuário{{ usuarios.length !== 1 ? 's' : '' }}</span>
+      <span class="section-count">{{ filteredUsuarios.length }} usuário{{ filteredUsuarios.length !== 1 ? 's' : '' }}</span>
     </div>
 
-    <div class="usuarios-list">
-      <div v-for="usuario in usuarios" :key="usuario.id" class="usuario-card">
-        <div class="usuario-info">
-          <span class="usuario-nome">{{ usuario.nome }}</span>
-          <span class="usuario-login">Login: {{ usuario.login }}</span>
+    <DataTable :value="filteredUsuarios" dataKey="id">
+      <Column field="nome" header="Nome" />
+      <Column field="login" header="Login" />
+      <Column header="Módulos">
+        <template #body="{ data }">
           <div class="modulos-tags">
             <Tag
-              v-for="m in usuario.modulos"
+              v-for="m in data.modulos"
               :key="m"
               :value="modulosConfig[m]?.label ?? m"
               :style="{ background: `color-mix(in srgb, ${modulosConfig[m]?.cor ?? '#666'} 15%, transparent)`, color: modulosConfig[m]?.cor ?? '#666' }"
             />
           </div>
-        </div>
-        <div class="usuario-acoes">
-          <Button label="Editar" icon="pi pi-pencil" @click="openEditarUsuario(usuario)" />
-          <Button label="Trocar senha" icon="pi pi-lock" severity="secondary" @click="openSenhaUsuario(usuario)" />
-          <Button label="Excluir" icon="pi pi-trash" severity="danger" @click="confirmDeleteUsuario(usuario)" />
-        </div>
-      </div>
-    </div>
+        </template>
+      </Column>
+      <Column header="Ações">
+        <template #body="{ data }">
+          <div class="usuario-acoes">
+            <IconButton icon="pi pi-pencil" aria-label="Editar" @click="openEditarUsuario(data)" />
+            <IconButton icon="pi pi-lock" aria-label="Trocar senha" @click="openSenhaUsuario(data)" />
+            <IconButton icon="pi pi-trash" aria-label="Excluir" @click="confirmDeleteUsuario(data)" />
+          </div>
+        </template>
+      </Column>
+    </DataTable>
 
     <UsuarioFormDialog
       v-model="usuarioFormOpen"
@@ -148,29 +139,6 @@ onMounted(loadData)
   display: flex;
   flex-direction: column;
   min-width: 0;
-}
-
-.topbar {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 28px;
-}
-
-.page-title {
-  font-size: 28px;
-  font-weight: 800;
-  text-align: center;
-  font-family: var(--font-heading);
-  color: var(--brand);
-}
-
-.stats-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 20px;
-  margin-bottom: 36px;
 }
 
 .section-header {
@@ -191,38 +159,6 @@ onMounted(loadData)
   background: var(--p-content-hover-background);
   border-radius: 20px;
   padding: 4px 12px;
-}
-
-.usuarios-list {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.usuario-card {
-  background: var(--p-content-background);
-  border: 1px solid var(--p-content-border-color);
-  border-radius: 16px;
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.usuario-info {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.usuario-nome {
-  font-size: 19px;
-  font-weight: 700;
-}
-
-.usuario-login {
-  font-size: 16px;
-  color: var(--p-text-muted-color);
 }
 
 .modulos-tags {

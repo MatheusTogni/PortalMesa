@@ -1,8 +1,8 @@
 :root {
   --text: #4b5563;
   --text-h: #111827;
-  --bg: #f7f9fc;
-  --border: #e2e7f0;
+  --bg: #eef1f7;
+  --border: #dbe1ec;
 
   --brand: #2563eb;
   --brand-dark: #1d4ed8;
@@ -39,4 +39,29 @@ h2 {
   font-weight: 700;
   color: var(--brand);
   letter-spacing: -0.3px;
+}
+
+.p-datatable {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  overflow: hidden;
+}
+
+.p-datatable .p-datatable-thead > tr > th {
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.p-datatable .p-datatable-tbody > tr {
+  background: #ffffff;
+}
+
+.p-datatable .p-datatable-tbody > tr:hover {
+  background: color-mix(in srgb, var(--brand) 4%, #ffffff);
+}
+
+.p-datatable .p-datatable-tbody > tr > td {
+  border-bottom: 1px solid var(--border);
 }

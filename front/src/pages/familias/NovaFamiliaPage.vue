@@ -34,8 +34,6 @@ async function salvar() {
 
 <template>
   <div class="nova-familia-page">
-    <h1 class="page-title">Nova Família</h1>
-
     <div class="form-wrap">
       <FloatLabel variant="on" class="mb-1">
         <InputText id="nome" v-model="nome" fluid autofocus @keyup.enter="salvar" />
@@ -55,13 +53,6 @@ async function salvar() {
   display: flex;
   flex-direction: column;
   align-items: center;
-}
-
-.page-title {
-  font-size: 28px;
-  font-weight: 800;
-  text-align: center;
-  margin-bottom: 24px;
 }
 
 .form-wrap {

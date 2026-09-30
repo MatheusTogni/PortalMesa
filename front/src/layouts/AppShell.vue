@@ -1,5 +1,6 @@
 <script setup>
 import { ref, computed } from 'vue'
+import { useRoute } from 'vue-router'
 import Drawer from 'primevue/drawer'
 import Toast from 'primevue/toast'
 import ConfirmDialog from 'primevue/confirmdialog'
@@ -9,8 +10,10 @@ import { useAuthStore } from '@/stores/auth.store'
 import { modulosConfig } from '@/config/modulos.js'
 
 const auth = useAuthStore()
+const route = useRoute()
 
 const drawerOpen = ref(false)
+const pageTitle = computed(() => route.meta.title ?? 'Oficinas Mesa')
 
 const navItems = computed(() => [
   auth.hasModulo('roupas') && {
@@ -19,9 +22,7 @@ const navItems = computed(() => [
     icon: modulosConfig.roupas.icone,
     to: '/roupas',
     submenus: [
-      { label: 'Nova Doação', icon: 'pi pi-plus', to: '/roupas/nova-doacao' },
       { label: 'Consultar Doações', icon: 'pi pi-chart-bar', to: '/roupas' },
-      { label: 'Cadastrar Pessoas', icon: 'pi pi-user-plus', to: '/roupas/cadastrar-pessoa' },
       { label: 'Consultar Pessoas', icon: 'pi pi-users', to: '/roupas/pessoas' },
     ],
   },
@@ -55,11 +56,11 @@ const navItems = computed(() => [
   <div class="shell">
     <header class="topbar">
       <IconButton icon="pi pi-bars" aria-label="Abrir menu" class="btn-brand-text" @click="drawerOpen = true" />
-      <span class="topbar-title">Oficinas Mesa</span>
+      <span class="topbar-title">{{ pageTitle }}</span>
     </header>
 
-    <Drawer v-model:visible="drawerOpen" :show-close-icon="false" class="app-drawer">
-      <SidebarNav :nav-items="navItems" @navigate="drawerOpen = false" @close="drawerOpen = false" />
+    <Drawer v-model:visible="drawerOpen" class="app-drawer">
+      <SidebarNav :nav-items="navItems" @navigate="drawerOpen = false" />
     </Drawer>
 
     <main class="main-content">
@@ -118,6 +119,7 @@ const navItems = computed(() => [
 
 <style>
 .app-drawer .p-drawer-header {
-  display: none;
+  justify-content: flex-end;
+  padding-bottom: 0;
 }
 </style>

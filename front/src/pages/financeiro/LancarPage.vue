@@ -27,6 +27,7 @@ const loadingCategorias = ref(false)
 const categoriaSelecionada = ref(null)
 const tipoSelecionado = ref('entrada')
 const categoriaDialogOpen = ref(false)
+const data = ref(new Date())
 
 const tipos = [
   { label: 'Entrada', value: 'entrada' },
@@ -42,13 +43,12 @@ function dateToStr(d) {
 }
 
 const initialValues = ref({
-  descricao: '', valor: null, data: new Date(), observacoes: '',
+  descricao: '', valor: null, observacoes: '',
 })
 
 const schema = z.object({
   descricao: z.string().min(1, 'Descrição é obrigatória'),
   valor: z.number({ invalid_type_error: 'Valor é obrigatório' }).positive('Valor deve ser maior que zero'),
-  data: z.date({ invalid_type_error: 'Data é obrigatória' }),
   observacoes: z.string().optional(),
 })
 
@@ -86,7 +86,7 @@ async function handleSubmit({ valid, values }) {
       tipo: tipoSelecionado.value,
       descricao: values.descricao.trim(),
       valor: values.valor,
-      data: dateToStr(values.data),
+      data: dateToStr(data.value),
       observacoes: values.observacoes || undefined,
     })
     notify('Lançamento registrado!')
@@ -103,8 +103,6 @@ onMounted(loadCategorias)
 
 <template>
   <div class="lancar-page">
-    <h1 class="page-title">Novo Lançamento</h1>
-
     <div class="form-wrap">
       <SelectButton v-model="tipoSelecionado" :options="tipos" optionLabel="label" optionValue="value" :allowEmpty="false" class="mb-4 tipo-select" />
 
@@ -126,12 +124,9 @@ onMounted(loadCategorias)
         </Message>
 
         <FloatLabel variant="on" class="mb-3">
-          <DatePicker id="data" name="data" fluid dateFormat="dd/mm/yy" />
+          <DatePicker id="data" v-model="data" fluid dateFormat="dd/mm/yy" />
           <label for="data">Data</label>
         </FloatLabel>
-        <Message v-if="$form.data?.invalid" severity="error" variant="simple" class="mb-3">
-          {{ $form.data.error?.message }}
-        </Message>
 
         <div class="categoria-row mb-3">
           <FloatLabel variant="on" class="categoria-select">
@@ -174,15 +169,6 @@ onMounted(loadCategorias)
   display: flex;
   flex-direction: column;
   align-items: center;
-}
-
-.page-title {
-  font-family: var(--font-heading);
-  font-size: 24px;
-  font-weight: 800;
-  color: var(--brand);
-  text-align: center;
-  margin-bottom: 24px;
 }
 
 .form-wrap {

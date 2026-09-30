@@ -132,8 +132,6 @@ onMounted(buscarResponsaveis)
 
 <template>
   <div class="cadastrar-pessoa-acomp-page">
-    <h1 class="page-title">Cadastrar Pessoa</h1>
-
     <div class="form-wrap">
       <Form v-slot="$form" :resolver="resolver" :initialValues="initialValues" @submit="handleSubmit" class="pessoa-acomp-form">
         <FloatLabel variant="on" class="mb-3">

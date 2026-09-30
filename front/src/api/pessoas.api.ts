@@ -20,8 +20,8 @@ export interface DuplicateResult {
 }
 
 export const pessoasApi = {
-  list: (search?: string) =>
-    api.get<Pessoa[]>('/pessoas', { params: search ? { search } : {} }),
+  list: (search?: string, limit?: number) =>
+    api.get<Pessoa[]>('/pessoas', { params: { ...(search ? { search } : {}), ...(limit ? { limit } : {}) } }),
 
   get: (id: string) =>
     api.get<Pessoa>(`/pessoas/${id}`),

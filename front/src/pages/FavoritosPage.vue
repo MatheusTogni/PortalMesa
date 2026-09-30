@@ -11,8 +11,6 @@ const { favoritos } = useFavoritos()
 
 <template>
   <div class="favoritos-page">
-    <h1 class="page-title">Meus Favoritos</h1>
-
     <EmptyState
       v-if="favoritos.length === 0"
       icon="pi pi-star"
@@ -38,15 +36,6 @@ const { favoritos } = useFavoritos()
 .favoritos-page {
   display: flex;
   flex-direction: column;
-}
-
-.page-title {
-  font-family: var(--font-heading);
-  font-size: 28px;
-  font-weight: 800;
-  text-align: center;
-  color: var(--brand);
-  margin-bottom: 28px;
 }
 
 .favoritos-grid {
