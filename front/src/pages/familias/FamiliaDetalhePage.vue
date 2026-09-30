@@ -192,7 +192,7 @@ onMounted(load)
     <div class="acoes-row">
       <Button label="Editar" icon="pi pi-pencil" @click="editOpen = true" />
       <Button label="Apagar" icon="pi pi-trash" severity="danger" @click="confirmDeleteFamilia" />
-      <Button label="Vincular" icon="pi pi-user-plus" @click="vincularOpen = true" />
+      <Button label="Vincular" severity="success" icon="pi pi-user-plus" @click="vincularOpen = true" />
     </div>
 
     <div class="section-header">
@@ -271,7 +271,7 @@ onMounted(load)
       </div>
       <div v-else-if="vincularSearch.length > 1" class="no-results">
         <p class="mb-2">Nenhuma pessoa encontrada</p>
-        <Button label="Cadastrar nova pessoa" icon="pi pi-user-plus" @click="pessoaFormOpen = true" />
+        <Button label="Cadastrar nova pessoa" severity="success" icon="pi pi-user-plus" @click="pessoaFormOpen = true" />
       </div>
     </Dialog>
   </div>

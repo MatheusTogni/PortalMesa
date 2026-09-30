@@ -127,7 +127,7 @@ onMounted(loadData)
   <div class="financeiro-page">
     <ListToolbar v-model:search="search" search-placeholder="Buscar por descrição ou categoria...">
       <template #actions>
-        <Button label="Novo Lançamento" icon="pi pi-plus" @click="router.push('/financeiro/lancar')" />
+        <Button label="Novo Lançamento" severity="success" icon="pi pi-plus" @click="router.push('/financeiro/lancar')" />
         <Button :label="filtroAtualLabel" icon="pi pi-filter" @click="filtrosOpen = true" />
       </template>
     </ListToolbar>
@@ -141,7 +141,7 @@ onMounted(loadData)
 
     <EmptyState v-else-if="filteredLancamentos.length === 0" message="Nenhum lançamento no período">
       <template #action>
-        <Button label="Novo lançamento" @click="router.push('/financeiro/lancar')" />
+        <Button label="Novo lançamento" severity="success" @click="router.push('/financeiro/lancar')" />
       </template>
     </EmptyState>
 

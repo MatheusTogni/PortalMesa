@@ -90,7 +90,7 @@ onMounted(loadData)
   <div class="admin-page">
     <ListToolbar v-model:search="search" search-placeholder="Buscar por nome ou login...">
       <template #actions>
-        <Button label="Novo Usuário" icon="pi pi-user-plus" @click="openNovoUsuario" />
+        <Button label="Novo Usuário" severity="success" icon="pi pi-user-plus" @click="openNovoUsuario" />
       </template>
     </ListToolbar>
 

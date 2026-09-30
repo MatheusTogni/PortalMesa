@@ -47,7 +47,7 @@ onMounted(loadFamilias)
   <div class="familias-page">
     <ListToolbar v-model:search="search" search-placeholder="Buscar família..." @update:search="onSearchInput">
       <template #actions>
-        <Button label="Nova Família" icon="pi pi-plus" @click="router.push('/familias/nova')" />
+        <Button label="Nova Família" severity="success" icon="pi pi-plus" @click="router.push('/familias/nova')" />
       </template>
     </ListToolbar>
 
@@ -55,7 +55,7 @@ onMounted(loadFamilias)
 
     <EmptyState v-else-if="familias.length === 0" icon="pi pi-home" message="Nenhuma família cadastrada">
       <template #action>
-        <Button label="Cadastrar família" @click="router.push('/familias/nova')" />
+        <Button label="Cadastrar família" severity="success" @click="router.push('/familias/nova')" />
       </template>
     </EmptyState>
 

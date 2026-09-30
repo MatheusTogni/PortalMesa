@@ -32,9 +32,7 @@ const navItems = computed(() => [
     icon: modulosConfig.familias.icone,
     to: '/familias',
     submenus: [
-      { label: 'Nova Família', icon: 'pi pi-plus', to: '/familias/nova' },
       { label: 'Consultar Famílias', icon: 'pi pi-home', to: '/familias' },
-      { label: 'Cadastrar Pessoas', icon: 'pi pi-user-plus', to: '/familias-pessoas/cadastrar' },
       { label: 'Consultar Pessoas', icon: 'pi pi-users', to: '/familias-pessoas' },
     ],
   },
@@ -45,7 +43,6 @@ const navItems = computed(() => [
     icon: modulosConfig.financeiro.icone,
     to: '/financeiro',
     submenus: [
-      { label: 'Lançar', icon: 'pi pi-plus', to: '/financeiro/lancar' },
       { label: 'Consultar', icon: 'pi pi-wallet', to: '/financeiro' },
     ],
   },
@@ -55,11 +52,11 @@ const navItems = computed(() => [
 <template>
   <div class="shell">
     <header class="topbar">
-      <IconButton icon="pi pi-bars" aria-label="Abrir menu" class="btn-brand-text" @click="drawerOpen = true" />
+      <IconButton icon="pi pi-bars" aria-label="Abrir menu" class="btn-topbar" @click="drawerOpen = true" />
       <span class="topbar-title">{{ pageTitle }}</span>
     </header>
 
-    <Drawer v-model:visible="drawerOpen" class="app-drawer">
+    <Drawer v-model:visible="drawerOpen" class="app-drawer" :show-close-icon="false">
       <SidebarNav :nav-items="navItems" @navigate="drawerOpen = false" />
     </Drawer>
 
@@ -87,19 +84,20 @@ const navItems = computed(() => [
   position: sticky;
   top: 0;
   z-index: 10;
-  background: var(--p-content-background);
-  border-bottom: 1px solid var(--p-content-border-color);
+  background: var(--brand);
 }
 
 .topbar-title {
   font-family: var(--font-heading);
   font-size: 19px;
   font-weight: 700;
-  color: var(--brand);
+  color: #ffffff;
 }
 
-.topbar :deep(.btn-brand-text) {
-  --p-button-text-secondary-color: var(--brand);
+.topbar :deep(.btn-topbar) {
+  --p-button-text-secondary-color: #ffffff;
+  --p-button-text-secondary-hover-background: rgba(255, 255, 255, 0.15);
+  --p-button-text-secondary-active-background: rgba(255, 255, 255, 0.25);
 }
 
 .main-content {
@@ -118,8 +116,17 @@ const navItems = computed(() => [
 </style>
 
 <style>
+.app-drawer.p-drawer {
+  width: 18rem;
+  background: linear-gradient(180deg, #1e40af 0%, #172554 100%);
+  border: none;
+}
+
+.app-drawer .p-drawer-content {
+  padding: 0;
+}
+
 .app-drawer .p-drawer-header {
-  justify-content: flex-end;
-  padding-bottom: 0;
+  display: none;
 }
 </style>

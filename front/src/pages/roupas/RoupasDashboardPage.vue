@@ -120,7 +120,7 @@ onMounted(loadData)
 
     <EmptyState v-else-if="filteredMovements.length === 0" message="Nenhuma movimentação no período">
       <template #action>
-        <Button label="Registrar doação" @click="novaDoacaoOpen = true" />
+        <Button label="Registrar doação" severity="success" @click="novaDoacaoOpen = true" />
       </template>
     </EmptyState>
 

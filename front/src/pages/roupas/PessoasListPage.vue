@@ -9,6 +9,7 @@ import { useNotify } from '@/composables/useNotify'
 import ListToolbar from '@/components/ListToolbar.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import PessoaFormDialog from '@/components/PessoaFormDialog.vue'
+import IconButton from '@/components/IconButton.vue'
 
 const router = useRouter()
 const { notify } = useNotify()
@@ -17,6 +18,7 @@ const loading = ref(false)
 const pessoas = ref([])
 const search = ref('')
 const pessoaFormOpen = ref(false)
+const pessoaEditando = ref(null)
 
 async function loadUltimas() {
   loading.value = true
@@ -47,12 +49,23 @@ async function loadPessoas() {
   }
 }
 
-function abrirDetalhe(event) {
-  router.push(`/roupas/pessoas/${event.data.id}`)
+function abrirDetalhe(pessoa) {
+  router.push(`/roupas/pessoas/${pessoa.id}`)
 }
 
-function onPessoaCriada() {
-  loadUltimas()
+function abrirNovaPessoa() {
+  pessoaEditando.value = null
+  pessoaFormOpen.value = true
+}
+
+function abrirEditarPessoa(pessoa) {
+  pessoaEditando.value = pessoa
+  pessoaFormOpen.value = true
+}
+
+function onPessoaSalva() {
+  if (pessoaEditando.value) loadPessoas()
+  else loadUltimas()
 }
 
 onMounted(loadUltimas)
@@ -62,7 +75,7 @@ onMounted(loadUltimas)
   <div class="pessoas-list-page">
     <ListToolbar v-model:search="search" search-placeholder="Buscar por nome... (Enter para pesquisar)" @search-enter="loadPessoas">
       <template #actions>
-        <Button label="Cadastrar Pessoa" icon="pi pi-plus" severity="success" @click="pessoaFormOpen = true" />
+        <Button label="Cadastrar Pessoa" icon="pi pi-plus" severity="success" @click="abrirNovaPessoa" />
       </template>
     </ListToolbar>
 
@@ -70,13 +83,21 @@ onMounted(loadUltimas)
 
     <EmptyState v-else-if="pessoas.length === 0" icon="pi pi-user" message="Nenhuma pessoa encontrada" />
 
-    <DataTable v-else :value="pessoas" dataKey="id" class="pessoas-table" @row-click="abrirDetalhe">
+    <DataTable v-else :value="pessoas" dataKey="id" class="pessoas-table">
       <Column field="nome" header="Nome" />
       <Column field="telefone" header="Telefone" />
       <Column field="bairro" header="Bairro" />
+      <Column header="Ações">
+        <template #body="{ data }">
+          <div class="pessoa-acoes">
+            <IconButton icon="pi pi-eye" aria-label="Visualizar" @click="abrirDetalhe(data)" />
+            <IconButton icon="pi pi-pencil" aria-label="Editar" @click="abrirEditarPessoa(data)" />
+          </div>
+        </template>
+      </Column>
     </DataTable>
 
-    <PessoaFormDialog v-model="pessoaFormOpen" :pessoa="null" @saved="onPessoaCriada" />
+    <PessoaFormDialog v-model="pessoaFormOpen" :pessoa="pessoaEditando" @saved="onPessoaSalva" />
   </div>
 </template>
 
@@ -86,7 +107,7 @@ onMounted(loadUltimas)
   flex-direction: column;
 }
 
-.pessoas-table :deep(.p-datatable-tbody > tr) {
-  cursor: pointer;
+.pessoa-acoes {
+  display: flex;
 }
 </style>

@@ -233,6 +233,7 @@ async function save() {
                 <p class="mb-2">Nenhuma pessoa encontrada</p>
                 <Button
                   label="Cadastrar nova pessoa"
+                  severity="success"
                   icon="pi pi-user-plus"
                   @click="pessoaFormOpen = true"
                 />

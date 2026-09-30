@@ -200,7 +200,9 @@ onMounted(loadData)
   display: flex;
   flex-direction: column;
   gap: 20px;
+  width: 100%;
   max-width: 700px;
+  margin: 0 auto;
 }
 
 .header-card,

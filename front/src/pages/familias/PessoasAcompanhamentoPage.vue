@@ -1,5 +1,6 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { useConfirm } from 'primevue/useconfirm'
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
@@ -14,6 +15,7 @@ import ListToolbar from '@/components/ListToolbar.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import { modulosConfig } from '@/config/modulos.js'
 
+const router = useRouter()
 const { notify } = useNotify()
 const confirm = useConfirm()
 
@@ -98,7 +100,11 @@ onMounted(() => load(''))
 
 <template>
   <div class="pessoas-acomp-page">
-    <ListToolbar v-model:search="search" search-placeholder="Buscar pessoa..." @update:search="onSearchInput" />
+    <ListToolbar v-model:search="search" search-placeholder="Buscar pessoa..." @update:search="onSearchInput">
+      <template #actions>
+        <Button label="Cadastrar Pessoa" icon="pi pi-user-plus" severity="success" @click="router.push('/familias-pessoas/cadastrar')" />
+      </template>
+    </ListToolbar>
 
     <EmptyState v-if="loading" loading />
 

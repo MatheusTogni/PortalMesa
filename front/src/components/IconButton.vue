@@ -13,6 +13,7 @@ defineEmits(['click'])
 
 <template>
   <Button
+    v-tooltip.top="ariaLabel"
     :icon="icon"
     :severity="severity"
     :outlined="outlined"

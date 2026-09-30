@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import Button from 'primevue/button'
+import IconButton from '@/components/IconButton.vue'
 import { useAuthStore } from '@/stores/auth.store'
 import { useFavoritos } from '@/composables/useFavoritos'
 
@@ -16,8 +16,15 @@ const route = useRoute()
 const router = useRouter()
 const { isFavorito, toggleFavorito } = useFavoritos()
 
-const activeModulo = computed(() => route.meta.modulo)
-const moduloExpandido = ref(route.meta.modulo ?? null)
+const moduloExpandido = ref(null)
+
+const iniciais = computed(() => {
+  const partes = (auth.user?.nome ?? '').trim().split(/\s+/).filter(Boolean)
+  if (!partes.length) return '?'
+  const primeira = partes[0][0]
+  const ultima = partes.length > 1 ? partes[partes.length - 1][0] : ''
+  return (primeira + ultima).toUpperCase()
+})
 
 function isSubmenuOpen(item) {
   return !!item.submenus && moduloExpandido.value === item.modulo
@@ -52,11 +59,21 @@ function handleLogout() {
 
 <template>
   <div class="sidebar-nav">
+    <div class="sidebar-brand">
+      <span class="brand-logo"><i class="pi pi-heart-fill" /></span>
+      <span class="brand-name">Oficinas Mesa</span>
+    </div>
+
     <nav class="nav-list">
-      <template v-for="item in navItems" :key="item.modulo">
+      <div
+        v-for="item in navItems"
+        :key="item.modulo"
+        class="nav-group"
+        :class="{ expanded: isSubmenuOpen(item) }"
+      >
         <button
           class="nav-item"
-          :class="{ active: activeModulo === item.modulo, expanded: isSubmenuOpen(item) }"
+          :class="{ expanded: isSubmenuOpen(item) }"
           @click="toggleModulo(item)"
         >
           <span class="nav-item-icon"><i :class="item.icon" /></span>
@@ -86,11 +103,16 @@ function handleLogout() {
             </div>
           </div>
         </Transition>
-      </template>
+      </div>
     </nav>
 
     <div class="sidebar-footer">
-      <Button label="Sair" icon="pi pi-sign-out" severity="danger" size="small" fluid @click="handleLogout" />
+      <span class="user-avatar">{{ iniciais }}</span>
+      <div class="user-info">
+        <span class="user-nome">{{ auth.user?.nome }}</span>
+        <span class="user-login">{{ auth.user?.login }}</span>
+      </div>
+      <IconButton icon="pi pi-sign-out" aria-label="Sair" size="small" class="btn-logout" @click="handleLogout" />
     </div>
   </div>
 </template>
@@ -100,60 +122,98 @@ function handleLogout() {
   display: flex;
   flex-direction: column;
   height: 100%;
+  color: #ffffff;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.brand-logo {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
   background: #ffffff;
+  color: var(--brand);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.brand-logo i {
+  font-size: 16px;
+}
+
+.brand-name {
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
 }
 
 .nav-list {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
   flex: 1;
-  padding: 4px 0 8px;
+  padding: 16px 12px;
   overflow-y: auto;
+}
+
+.nav-section {
+  padding: 0 12px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.45);
 }
 
 .nav-item {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 0.5rem 0.75rem;
+  gap: 12px;
+  padding: 8px 12px;
   border: none;
   background: transparent;
   border-radius: 10px;
   cursor: pointer;
-  font-size: 0.875rem;
+  font-size: 14px;
   line-height: 1.4;
-  color: var(--text);
+  color: rgba(255, 255, 255, 0.85);
   text-align: left;
   transition: background 0.15s ease, color 0.15s ease;
 }
 
 .nav-item-icon {
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   border-radius: 8px;
-  background: color-mix(in srgb, var(--brand) 10%, transparent);
-  color: var(--brand);
+  background: rgba(255, 255, 255, 0.08);
   transition: background 0.15s ease, color 0.15s ease;
 }
 
 .nav-item-icon i {
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .nav-item-label {
   flex: 1;
   font-weight: 600;
-  color: var(--text-h);
 }
 
 .submenu-caret {
   font-size: 11px !important;
-  color: var(--p-text-muted-color);
+  opacity: 0.6;
   transition: transform 0.2s ease;
 }
 
@@ -161,88 +221,140 @@ function handleLogout() {
   transform: rotate(180deg);
 }
 
+.nav-group {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.nav-group.expanded {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
 .nav-item:hover {
-  background: var(--bg);
-}
-
-.nav-item.active,
-.nav-item.expanded {
-  background: color-mix(in srgb, var(--brand) 8%, transparent);
-}
-
-.nav-item.active .nav-item-icon,
-.nav-item.expanded .nav-item-icon {
-  background: var(--brand);
+  background: rgba(255, 255, 255, 0.06);
   color: #ffffff;
+}
+
+.nav-group.expanded .nav-item {
+  background: transparent;
+  color: #ffffff;
+}
+
+.nav-group.expanded .nav-item-icon {
+  background: #ffffff;
+  color: var(--brand);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
 .submenu-list {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 2px 0 6px 20px;
-  margin-left: 14px;
-  border-left: 2px solid var(--border);
+  position: relative;
+  margin: 0 8px 10px 21px;
+  padding-left: 18px;
   overflow: hidden;
 }
 
+.submenu-list::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.15);
+}
+
 .submenu-item {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 2px;
-  border-radius: 8px;
+  border-radius: 9px;
+  color: rgba(255, 255, 255, 0.72);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.submenu-item::before {
+  content: '';
+  position: absolute;
+  left: -15px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
   background: transparent;
-  color: var(--text);
+  transform: translateY(-50%);
+  transition: background 0.15s ease;
 }
 
 .submenu-item:hover {
-  background: var(--bg);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
 }
 
 .submenu-item.active {
-  background: color-mix(in srgb, var(--brand) 8%, transparent);
+  background: #ffffff;
   color: var(--brand-dark);
-  font-weight: 700;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+}
+
+.submenu-item.active::before {
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.2);
 }
 
 .submenu-item-btn {
   flex: 1;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 7px 4px 7px 10px;
+  gap: 10px;
+  padding: 8px 4px 8px 12px;
   border: none;
   background: transparent;
   cursor: pointer;
-  font-size: 13px;
+  font-size: 14.5px;
   color: inherit;
+  font-weight: inherit;
   text-align: left;
 }
 
 .submenu-item-icon {
-  font-size: 12px;
-  color: var(--p-text-muted-color);
+  font-size: 13px;
+  opacity: 0.8;
   flex-shrink: 0;
 }
 
 .submenu-item.active .submenu-item-icon {
   color: var(--brand);
+  opacity: 1;
 }
 
 .favorito-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 7px 10px 7px 4px;
+  padding: 8px 10px 8px 4px;
   border: none;
   background: transparent;
   cursor: pointer;
-  color: var(--p-text-muted-color);
-  opacity: 0.4;
+  color: inherit;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.submenu-item:hover .favorito-btn,
+.favorito-btn:focus-visible {
+  opacity: 0.6;
 }
 
 .favorito-btn:hover {
-  opacity: 1;
+  opacity: 1 !important;
 }
 
 .favorito-btn i {
@@ -251,7 +363,17 @@ function handleLogout() {
 
 .favorito-btn.active {
   opacity: 1;
+  color: #fbbf24;
+}
+
+.submenu-item.active .favorito-btn.active {
   color: #f59e0b;
+}
+
+@media (hover: none) {
+  .favorito-btn {
+    opacity: 0.5;
+  }
 }
 
 .submenu-enter-active,
@@ -272,7 +394,60 @@ function handleLogout() {
 }
 
 .sidebar-footer {
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px;
+  padding: 10px 8px 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.user-avatar {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--brand-dark);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.user-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.user-nome,
+.user-login {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-nome {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.user-login {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.sidebar-footer :deep(.btn-logout) {
+  --p-button-text-secondary-color: rgba(255, 255, 255, 0.75);
+  --p-button-text-secondary-hover-background: rgba(239, 68, 68, 0.2);
+  --p-button-text-secondary-active-background: rgba(239, 68, 68, 0.3);
+}
+
+.sidebar-footer :deep(.btn-logout:hover) {
+  color: #fca5a5;
 }
 </style>

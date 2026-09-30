@@ -14,7 +14,8 @@ Após cada melhoria ou atualização no projeto, revisar este arquivo e verifica
 ### Convenções de UI (PrimeVue) — `front`
 
 - **Todo `Dialog` precisa de `:draggable="false"`** — PrimeVue Dialog é arrastável por padrão, isso deve ser sempre desabilitado explicitamente.
-- **Nunca usar a prop `text` do `Button`** para botões de ação com label (botão sem borda/preenchimento pareceria um link). Esses usam `severity` + opcionalmente `outlined`. Exceção: botões só-ícone (fechar, voltar, editar/excluir em linha, hambúrguer) usam o componente `components/IconButton.vue`, que força `:text="true"` internamente — ícone solto, sem fundo/borda/círculo ao redor.
+- **Nunca usar a prop `text` do `Button`** para botões de ação com label (botão sem borda/preenchimento pareceria um link). Esses usam `severity` + opcionalmente `outlined`. Exceção: botões só-ícone (fechar, voltar, editar/excluir em linha, hambúrguer) usam o componente `components/IconButton.vue`, que força `:text="true"` internamente — ícone solto, sem fundo/borda/círculo ao redor. O `aria-label` do `IconButton` também vira tooltip (`v-tooltip.top`, diretiva registrada globalmente em `main.ts`) — sempre passar `aria-label` em botões de ação.
+- **Botões de adicionar registro** (Novo/Nova/Cadastrar/Registrar/Vincular — tanto na toolbar quanto no estado vazio) sempre com `severity="success"` (verde).
 - **Campos de formulário sempre com floating label**, nunca label separado acima do campo. Padrão: `<FloatLabel variant="on"><InputText id="x" name="x" fluid /><label for="x">Label</label></FloatLabel>`.
 - **Validação de formulário via `@primevue/forms` + `zod`** — `<Form :resolver="zodResolver(schema)" @submit="...">`, erros exibidos com `<Message v-if="$form.campo?.invalid">`.
 - **Confirmação de exclusão via `useConfirm()`** (PrimeVue `ConfirmationService`), nunca dialog customizado — `confirm.require({ message, header, icon, acceptProps, rejectProps, accept })`.
