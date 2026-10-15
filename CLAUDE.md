@@ -21,7 +21,7 @@ Após cada melhoria ou atualização no projeto, revisar este arquivo e verifica
   - Vermelho (`severity="danger"`): excluir.
   - Cinza (`severity="secondary"`): neutro — Cancelar, Fechar, Voltar.
   - **Sólido** = ação principal da tela/diálogo (normalmente uma só). **Suave** (classe `btn-soft`, definida em `style.css`: fundo claro + texto escuro da mesma cor) = ações secundárias. Nunca usar `outlined` em botões com label nem `warn`/`info`/`help` como cor de ação.
-  - Botão de filtro: `btn-soft` cinza quando está no período padrão, `btn-soft` azul quando há filtro diferente ativo.
+  - Botão de filtro: sempre `btn-soft` azul (o label já mostra o período ativo).
   - Confirmação de exclusão: `acceptProps: { severity: 'danger' }`, `rejectProps: { severity: 'secondary', class: 'btn-soft' }`.
 - **Campos de formulário sempre com floating label**, nunca label separado acima do campo. Padrão: `<FloatLabel variant="on"><InputText id="x" name="x" fluid /><label for="x">Label</label></FloatLabel>`.
 - **Validação de formulário via `@primevue/forms` + `zod`** — `<Form :resolver="zodResolver(schema)" @submit="...">`, erros exibidos com `<Message v-if="$form.campo?.invalid">`.

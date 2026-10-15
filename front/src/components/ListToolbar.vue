@@ -7,7 +7,7 @@ defineProps({
   searchPlaceholder: { type: String, default: undefined },
 })
 
-defineModel('search', { type: String, default: '' })
+const search = defineModel('search', { type: String, default: '' })
 
 const emit = defineEmits(['search-enter'])
 </script>
@@ -16,7 +16,7 @@ const emit = defineEmits(['search-enter'])
   <div class="list-toolbar" :class="{ 'no-search': !searchPlaceholder }">
     <IconField v-if="searchPlaceholder" class="toolbar-search">
       <InputIcon class="pi pi-search" />
-      <InputText v-model="$model" :placeholder="searchPlaceholder" fluid @keyup.enter="emit('search-enter')" />
+      <InputText v-model="search" :placeholder="searchPlaceholder" fluid @keyup.enter="emit('search-enter')" />
     </IconField>
 
     <div v-if="$slots.actions" class="toolbar-actions">

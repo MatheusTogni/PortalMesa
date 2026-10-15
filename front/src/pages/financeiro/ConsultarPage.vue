@@ -128,7 +128,7 @@ onMounted(loadData)
     <ListToolbar v-model:search="search" search-placeholder="Buscar por descrição ou categoria...">
       <template #actions>
         <Button label="Novo Lançamento" severity="success" icon="pi pi-plus" @click="router.push('/financeiro/lancar')" />
-        <Button :label="filtroAtualLabel" icon="pi pi-filter" class="btn-soft" :severity="dateFilter === 'all' ? 'secondary' : undefined" @click="filtrosOpen = true" />
+        <Button :label="filtroAtualLabel" icon="pi pi-filter" class="btn-soft" @click="filtrosOpen = true" />
       </template>
     </ListToolbar>
 

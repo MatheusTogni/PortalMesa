@@ -9,7 +9,6 @@ import { roupasApi } from '@/api/roupas.api'
 import { parseLocalDate, formatDate } from '@/utils/date'
 import { getTipoTagProps } from '@/utils/tipoMovimento'
 import { useNotify } from '@/composables/useNotify'
-import RelatoriosDialog from '@/components/RelatoriosDialog.vue'
 import FiltroDataDialog from '@/components/FiltroDataDialog.vue'
 import NovaDoacaoDialog from '@/components/NovaDoacaoDialog.vue'
 import ListToolbar from '@/components/ListToolbar.vue'
@@ -23,7 +22,6 @@ const movements = ref([])
 const dateFilter = ref('month')
 const search = ref('')
 
-const relatorioOpen = ref(false)
 const novaDoacaoOpen = ref(false)
 
 const filtrosOpen = ref(false)
@@ -111,8 +109,7 @@ onMounted(loadData)
     <ListToolbar v-model:search="search" search-placeholder="Buscar por pessoa...">
       <template #actions>
         <Button label="Nova Doação" icon="pi pi-plus" severity="success" @click="novaDoacaoOpen = true" />
-        <Button label="Ver Relatórios" icon="pi pi-chart-bar" class="btn-soft" @click="relatorioOpen = true" />
-        <Button :label="filtroAtualLabel" icon="pi pi-filter" class="btn-soft" :severity="dateFilter === 'month' ? 'secondary' : undefined" @click="filtrosOpen = true" />
+        <Button :label="filtroAtualLabel" icon="pi pi-filter" class="btn-soft" @click="filtrosOpen = true" />
       </template>
     </ListToolbar>
 
@@ -139,7 +136,6 @@ onMounted(loadData)
       <Column field="qtd_acessorios" header="Acessórios" />
     </DataTable>
 
-    <RelatoriosDialog v-model="relatorioOpen" />
 
     <FiltroDataDialog
       v-model="filtrosOpen"

@@ -7,7 +7,7 @@ import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
 import { roupasApi } from '@/api/roupas.api'
 import { pessoasApi } from '@/api/pessoas.api'
-import { parseLocalDate } from '@/utils/date'
+import { parseLocalDate, formatDate } from '@/utils/date'
 import { useNotify } from '@/composables/useNotify'
 import EmptyState from '@/components/EmptyState.vue'
 
@@ -176,11 +176,11 @@ const evolucaoOptions = {
   },
 }
 
-function horizontalOptions() {
+function horizontalOptions(tooltip = tooltipBase) {
   return {
     indexAxis: 'y',
     maintainAspectRatio: false,
-    plugins: { legend: { display: false }, tooltip: tooltipBase },
+    plugins: { legend: { display: false }, tooltip },
     scales: {
       x: { beginAtZero: true, grid: { color: GRID }, border: { display: false }, ticks: { color: TEXT_MUTED, precision: 0 } },
       y: { grid: { display: false }, border: { color: GRID }, ticks: { color: '#374151' } },
@@ -201,6 +201,17 @@ const categoriaData = computed(() => ({
     },
   ],
 }))
+
+const categoriaOptions = horizontalOptions({
+  ...tooltipBase,
+  callbacks: {
+    label: (ctx) => {
+      const total = ctx.dataset.data.reduce((acc, v) => acc + v, 0)
+      const pct = total ? Math.round((ctx.parsed.x / total) * 100) : 0
+      return ` ${fmt(ctx.parsed.x)} itens (${pct}%)`
+    },
+  },
+})
 
 const bairrosTop = computed(() => {
   const bairroPorPessoa = new Map(pessoas.value.map((p) => [p.id, p.bairro?.trim() || 'Não informado']))
@@ -236,6 +247,25 @@ const topPessoas = computed(() => {
   }
   return [...porPessoa.values()].sort((a, b) => b.itens - a.itens).slice(0, 5)
 })
+
+const topVisitas = computed(() => {
+  const porPessoa = new Map()
+  for (const m of movsPeriodo.value) {
+    const atual = porPessoa.get(m.pessoa_id) ?? { pessoa_id: m.pessoa_id, nome: m.pessoa_nome, dias: new Set(), ultima: '' }
+    const dia = String(m.data_movimentacao).split('T')[0]
+    atual.dias.add(dia)
+    if (dia > atual.ultima) atual.ultima = dia
+    porPessoa.set(m.pessoa_id, atual)
+  }
+  return [...porPessoa.values()]
+    .map((p) => ({ ...p, visitas: p.dias.size }))
+    .sort((a, b) => b.visitas - a.visitas || b.ultima.localeCompare(a.ultima))
+    .slice(0, 5)
+})
+
+function abrirPessoa(e) {
+  router.push(`/roupas/pessoas/${e.data.pessoa_id}`)
+}
 
 async function loadData() {
   loading.value = true
@@ -283,7 +313,7 @@ onMounted(loadData)
         <div class="card chart-card">
           <h3 class="card-title">Itens por categoria</h3>
           <EmptyState v-if="!movsPeriodo.length" icon="pi pi-chart-bar" message="Nenhuma doação no período" />
-          <Chart v-else type="bar" :data="categoriaData" :options="horizontalOptions()" class="chart chart-sm" />
+          <Chart v-else type="bar" :data="categoriaData" :options="categoriaOptions" class="chart chart-sm" />
         </div>
 
         <div class="card chart-card">
@@ -293,24 +323,34 @@ onMounted(loadData)
         </div>
       </div>
 
-      <div class="card">
-        <h3 class="card-title">Pessoas que mais receberam</h3>
-        <EmptyState v-if="!topPessoas.length" icon="pi pi-users" message="Nenhuma doação no período" />
-        <DataTable
-          v-else
-          :value="topPessoas"
-          dataKey="pessoa_id"
-          class="top-table"
-          @row-click="(e) => router.push(`/roupas/pessoas/${e.data.pessoa_id}`)"
-        >
-          <Column field="nome" header="Pessoa" />
-          <Column header="Doações">
-            <template #body="{ data }">{{ fmt(data.doacoes) }}</template>
-          </Column>
-          <Column header="Itens">
-            <template #body="{ data }">{{ fmt(data.itens) }}</template>
-          </Column>
-        </DataTable>
+      <div class="chart-grid">
+        <div class="card">
+          <h3 class="card-title">Pessoas que mais receberam</h3>
+          <EmptyState v-if="!topPessoas.length" icon="pi pi-users" message="Nenhuma doação no período" />
+          <DataTable v-else :value="topPessoas" dataKey="pessoa_id" class="top-table" @row-click="abrirPessoa">
+            <Column field="nome" header="Pessoa" />
+            <Column header="Doações">
+              <template #body="{ data }">{{ fmt(data.doacoes) }}</template>
+            </Column>
+            <Column header="Itens">
+              <template #body="{ data }">{{ fmt(data.itens) }}</template>
+            </Column>
+          </DataTable>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Pessoas com mais visitas</h3>
+          <EmptyState v-if="!topVisitas.length" icon="pi pi-calendar" message="Nenhuma doação no período" />
+          <DataTable v-else :value="topVisitas" dataKey="pessoa_id" class="top-table" @row-click="abrirPessoa">
+            <Column field="nome" header="Pessoa" />
+            <Column header="Visitas">
+              <template #body="{ data }">{{ fmt(data.visitas) }}</template>
+            </Column>
+            <Column header="Última">
+              <template #body="{ data }">{{ formatDate(data.ultima) }}</template>
+            </Column>
+          </DataTable>
+        </div>
       </div>
     </template>
   </div>
