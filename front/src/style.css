@@ -29,8 +29,51 @@ body {
   margin-top: 12px;
 }
 
-.p-button:not(.p-button-outlined):not(.p-button-text) {
+.p-button:not(.p-button-outlined):not(.p-button-text):not(.btn-soft) {
   color: #ffffff;
+}
+
+/* Variante "suave" (ações secundárias): fundo claro + texto escuro da mesma cor */
+.p-button.btn-soft {
+  --p-button-primary-background: var(--p-primary-100);
+  --p-button-primary-hover-background: var(--p-primary-200);
+  --p-button-primary-active-background: var(--p-primary-300);
+  --p-button-primary-border-color: var(--p-primary-100);
+  --p-button-primary-hover-border-color: var(--p-primary-200);
+  --p-button-primary-active-border-color: var(--p-primary-300);
+  --p-button-primary-color: var(--p-primary-700);
+  --p-button-primary-hover-color: var(--p-primary-800);
+  --p-button-primary-active-color: var(--p-primary-800);
+
+  --p-button-secondary-background: var(--p-surface-100);
+  --p-button-secondary-hover-background: var(--p-surface-200);
+  --p-button-secondary-active-background: var(--p-surface-300);
+  --p-button-secondary-border-color: var(--p-surface-100);
+  --p-button-secondary-hover-border-color: var(--p-surface-200);
+  --p-button-secondary-active-border-color: var(--p-surface-300);
+  --p-button-secondary-color: var(--p-surface-700);
+  --p-button-secondary-hover-color: var(--p-surface-800);
+  --p-button-secondary-active-color: var(--p-surface-800);
+
+  --p-button-success-background: var(--p-green-100);
+  --p-button-success-hover-background: var(--p-green-200);
+  --p-button-success-active-background: var(--p-green-300);
+  --p-button-success-border-color: var(--p-green-100);
+  --p-button-success-hover-border-color: var(--p-green-200);
+  --p-button-success-active-border-color: var(--p-green-300);
+  --p-button-success-color: var(--p-green-800);
+  --p-button-success-hover-color: var(--p-green-900);
+  --p-button-success-active-color: var(--p-green-900);
+
+  --p-button-danger-background: var(--p-red-100);
+  --p-button-danger-hover-background: var(--p-red-200);
+  --p-button-danger-active-background: var(--p-red-300);
+  --p-button-danger-border-color: var(--p-red-100);
+  --p-button-danger-hover-border-color: var(--p-red-200);
+  --p-button-danger-active-border-color: var(--p-red-300);
+  --p-button-danger-color: var(--p-red-700);
+  --p-button-danger-hover-color: var(--p-red-800);
+  --p-button-danger-active-color: var(--p-red-800);
 }
 
 h1,

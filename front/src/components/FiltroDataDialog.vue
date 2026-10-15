@@ -86,7 +86,7 @@ defineExpose({ open })
         <label for="dataFinal">Data final</label>
       </FloatLabel>
       <div class="actions-row">
-        <Button label="Fechar" severity="danger" class="flex-1" @click="visible = false" />
+        <Button label="Fechar" severity="secondary" class="flex-1 btn-soft" @click="visible = false" />
         <Button label="Buscar" class="flex-1" :disabled="!customDateStart || !customDateEnd" @click="applyCustomFilter" />
       </div>
     </template>

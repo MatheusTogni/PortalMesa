@@ -76,18 +76,27 @@ watch(
   },
 )
 
+function somenteDigitos(valor) {
+  return (valor ?? '').replace(/\D/g, '')
+}
+
 async function handleSubmit({ valid, values }) {
   duplicateError.value = ''
   if (!valid) return
 
   loading.value = true
   try {
-    const excludeId = isEditing.value ? props.pessoa.id : undefined
-    const { data: dup } = await pessoasApi.checkDuplicate(
-      values.nome.trim(),
-      values.telefone || undefined,
-      excludeId,
-    )
+    const nome = values.nome.trim()
+    const telefone = values.telefone || undefined
+    const nomeMudou = !isEditing.value || nome.toLowerCase() !== (props.pessoa.nome ?? '').trim().toLowerCase()
+    const telefoneMudou = !isEditing.value || somenteDigitos(telefone) !== somenteDigitos(props.pessoa.telefone)
+    const { data: dup } = nomeMudou || (telefone && telefoneMudou)
+      ? await pessoasApi.checkDuplicate(
+          nomeMudou ? nome : undefined,
+          telefoneMudou ? telefone : undefined,
+          isEditing.value ? props.pessoa.id : undefined,
+        )
+      : { data: null }
     if (dup) {
       duplicateError.value = dup.campo === 'nome'
         ? `Já existe uma pessoa cadastrada com o nome "${dup.nome}".`
@@ -175,10 +184,11 @@ async function handleSubmit({ valid, values }) {
       </Message>
 
       <div class="actions-row">
-        <Button label="Cancelar" severity="danger" class="flex-1" @click="dialog = false" />
+        <Button label="Cancelar" severity="secondary" class="flex-1 btn-soft" @click="dialog = false" />
         <Button
           type="submit"
           :label="isEditing ? 'Salvar' : 'Cadastrar'"
+          severity="success"
           :loading="loading"
           class="flex-1"
         />

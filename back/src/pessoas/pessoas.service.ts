@@ -2,6 +2,9 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
 import { CreatePessoaDto, UpdatePessoaDto } from './pessoas.dto';
 
+const SEM_ACENTO = (expr: string) =>
+  `TRANSLATE(LOWER(${expr}), 'áàâãäéèêëíìîïóòôõöúùûüç', 'aaaaaeeeeiiiiooooouuuuc')`;
+
 @Injectable()
 export class PessoasService {
   constructor(private readonly db: DatabaseService) {}
@@ -11,9 +14,9 @@ export class PessoasService {
       return this.db.query(
         `SELECT id, nome, telefone, endereco, bairro, qtd_filhos, created_at
          FROM rou_pessoas
-         WHERE nome ILIKE $1
+         WHERE ${SEM_ACENTO('nome')} LIKE ${SEM_ACENTO('$1')}
          ORDER BY nome`,
-        [`%${search}%`],
+        [`%${search.trim()}%`],
       );
     }
     if (limit && limit > 0) {
@@ -72,14 +75,16 @@ export class PessoasService {
     await this.db.query(`DELETE FROM rou_pessoas WHERE id = $1`, [id]);
   }
 
-  async checkDuplicate(nome: string, telefone?: string, excludeId?: string): Promise<{ campo: string; nome: string } | null> {
+  async checkDuplicate(nome?: string, telefone?: string, excludeId?: string): Promise<{ campo: string; nome: string } | null> {
     const excludeClause = excludeId ? `AND id != $2` : '';
 
-    const porNome = await this.db.queryOne<{ nome: string }>(
-      `SELECT nome FROM rou_pessoas WHERE LOWER(TRIM(nome)) = LOWER(TRIM($1)) ${excludeClause}`,
-      excludeId ? [nome, excludeId] : [nome],
-    );
-    if (porNome) return { campo: 'nome', nome: porNome.nome };
+    if (nome) {
+      const porNome = await this.db.queryOne<{ nome: string }>(
+        `SELECT nome FROM rou_pessoas WHERE LOWER(TRIM(nome)) = LOWER(TRIM($1)) ${excludeClause}`,
+        excludeId ? [nome, excludeId] : [nome],
+      );
+      if (porNome) return { campo: 'nome', nome: porNome.nome };
+    }
 
     if (telefone) {
       const telLimpo = telefone.replace(/\D/g, '');

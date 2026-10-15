@@ -56,10 +56,11 @@ export class UpdatePessoaDto {
 }
 
 export class CheckDuplicateDto {
+  @IsOptional()
   @IsString()
   @IsNotEmpty()
   @MaxLength(150)
-  nome: string;
+  nome?: string;
 
   @IsOptional()
   @IsString()

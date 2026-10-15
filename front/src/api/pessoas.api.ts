@@ -35,6 +35,6 @@ export const pessoasApi = {
   remove: (id: string) =>
     api.delete(`/pessoas/${id}`),
 
-  checkDuplicate: (nome: string, telefone?: string, excludeId?: string) =>
+  checkDuplicate: (nome?: string, telefone?: string, excludeId?: string) =>
     api.post<DuplicateResult | null>('/pessoas/check-duplicate', { nome, telefone, excludeId }),
 }

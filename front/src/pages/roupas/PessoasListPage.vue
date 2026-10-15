@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, watch, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import Button from 'primevue/button'
 import DataTable from 'primevue/datatable'
@@ -49,6 +49,12 @@ async function loadPessoas() {
   }
 }
 
+let buscaTimer = null
+watch(search, () => {
+  clearTimeout(buscaTimer)
+  buscaTimer = setTimeout(loadPessoas, 300)
+})
+
 function abrirDetalhe(pessoa) {
   router.push(`/roupas/pessoas/${pessoa.id}`)
 }
@@ -73,7 +79,7 @@ onMounted(loadUltimas)
 
 <template>
   <div class="pessoas-list-page">
-    <ListToolbar v-model:search="search" search-placeholder="Buscar por nome... (Enter para pesquisar)" @search-enter="loadPessoas">
+    <ListToolbar v-model:search="search" search-placeholder="Buscar por nome...">
       <template #actions>
         <Button label="Cadastrar Pessoa" icon="pi pi-plus" severity="success" @click="abrirNovaPessoa" />
       </template>

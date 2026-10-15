@@ -14,8 +14,15 @@ Após cada melhoria ou atualização no projeto, revisar este arquivo e verifica
 ### Convenções de UI (PrimeVue) — `front`
 
 - **Todo `Dialog` precisa de `:draggable="false"`** — PrimeVue Dialog é arrastável por padrão, isso deve ser sempre desabilitado explicitamente.
-- **Nunca usar a prop `text` do `Button`** para botões de ação com label (botão sem borda/preenchimento pareceria um link). Esses usam `severity` + opcionalmente `outlined`. Exceção: botões só-ícone (fechar, voltar, editar/excluir em linha, hambúrguer) usam o componente `components/IconButton.vue`, que força `:text="true"` internamente — ícone solto, sem fundo/borda/círculo ao redor. O `aria-label` do `IconButton` também vira tooltip (`v-tooltip.top`, diretiva registrada globalmente em `main.ts`) — sempre passar `aria-label` em botões de ação.
-- **Botões de adicionar registro** (Novo/Nova/Cadastrar/Registrar/Vincular — tanto na toolbar quanto no estado vazio) sempre com `severity="success"` (verde).
+- **Nunca usar a prop `text` do `Button`** para botões de ação com label (botão sem borda/preenchimento pareceria um link). Esses usam `severity` + opcionalmente a classe `btn-soft` (ver regra de cores abaixo). Exceção: botões só-ícone (fechar, voltar, editar/excluir em linha, hambúrguer) usam o componente `components/IconButton.vue`, que força `:text="true"` internamente — ícone solto, sem fundo/borda/círculo ao redor. O `aria-label` do `IconButton` também vira tooltip (`v-tooltip.top`, diretiva registrada globalmente em `main.ts`) — sempre passar `aria-label` em botões de ação.
+- **Cor do botão = tipo da ação; intensidade = importância:**
+  - Verde (`severity="success"`): grava — inserir/alterar (Nova Doação, Cadastrar, Salvar, Registrar, Confirmar, Revisar, Editar).
+  - Azul (sem `severity`, primary da marca): consulta — relatórios, filtros, buscar, entrar.
+  - Vermelho (`severity="danger"`): excluir.
+  - Cinza (`severity="secondary"`): neutro — Cancelar, Fechar, Voltar.
+  - **Sólido** = ação principal da tela/diálogo (normalmente uma só). **Suave** (classe `btn-soft`, definida em `style.css`: fundo claro + texto escuro da mesma cor) = ações secundárias. Nunca usar `outlined` em botões com label nem `warn`/`info`/`help` como cor de ação.
+  - Botão de filtro: `btn-soft` cinza quando está no período padrão, `btn-soft` azul quando há filtro diferente ativo.
+  - Confirmação de exclusão: `acceptProps: { severity: 'danger' }`, `rejectProps: { severity: 'secondary', class: 'btn-soft' }`.
 - **Campos de formulário sempre com floating label**, nunca label separado acima do campo. Padrão: `<FloatLabel variant="on"><InputText id="x" name="x" fluid /><label for="x">Label</label></FloatLabel>`.
 - **Validação de formulário via `@primevue/forms` + `zod`** — `<Form :resolver="zodResolver(schema)" @submit="...">`, erros exibidos com `<Message v-if="$form.campo?.invalid">`.
 - **Confirmação de exclusão via `useConfirm()`** (PrimeVue `ConfirmationService`), nunca dialog customizado — `confirm.require({ message, header, icon, acceptProps, rejectProps, accept })`.

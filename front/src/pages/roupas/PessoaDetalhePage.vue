@@ -72,7 +72,7 @@ function confirmDeletePessoa() {
     header: 'Excluir Pessoa',
     icon: 'pi pi-exclamation-triangle',
     acceptProps: { label: 'Excluir', severity: 'danger' },
-    rejectProps: { label: 'Cancelar', severity: 'secondary' },
+    rejectProps: { label: 'Cancelar', severity: 'secondary', class: 'btn-soft' },
     accept: deletePessoa,
   })
 }
@@ -89,7 +89,7 @@ function confirmDeleteMov(id) {
     header: 'Excluir Movimentação',
     icon: 'pi pi-exclamation-triangle',
     acceptProps: { label: 'Excluir', severity: 'danger' },
-    rejectProps: { label: 'Cancelar', severity: 'secondary' },
+    rejectProps: { label: 'Cancelar', severity: 'secondary', class: 'btn-soft' },
     accept: () => deleteMovimentacao(id),
   })
 }
@@ -115,7 +115,7 @@ onMounted(loadData)
   <div v-else-if="error" class="state-center">
     <i class="pi pi-exclamation-circle" style="font-size: 3rem; color: var(--p-red-400)" />
     <p>Pessoa não encontrada</p>
-    <Button label="Voltar" @click="router.push('/roupas/pessoas')" />
+    <Button label="Voltar" icon="pi pi-arrow-left" severity="secondary" class="btn-soft" @click="router.push('/roupas/pessoas')" />
   </div>
 
   <div v-else-if="pessoa" class="detalhe-page">
@@ -128,8 +128,8 @@ onMounted(loadData)
         <div class="header-detail"><i class="pi pi-user" /> {{ pessoa.qtd_filhos ?? 0 }} {{ (pessoa.qtd_filhos ?? 0) === 1 ? 'filho' : 'filhos' }} em casa</div>
       </div>
       <div class="header-actions">
-        <Button label="Editar" icon="pi pi-pencil" @click="pessoaFormOpen = true" />
-        <Button label="Excluir" icon="pi pi-trash" severity="danger" @click="confirmDeletePessoa" />
+        <Button label="Editar" icon="pi pi-pencil" severity="success" class="btn-soft" @click="pessoaFormOpen = true" />
+        <Button label="Excluir" icon="pi pi-trash" severity="danger" class="btn-soft" @click="confirmDeletePessoa" />
       </div>
     </div>
 
@@ -174,8 +174,8 @@ onMounted(loadData)
           <span v-if="mov.qtd_acessorios > 0" class="breakdown-chip"><i class="pi pi-star" /> {{ mov.qtd_acessorios }} Acessórios</span>
         </div>
         <div class="mov-row-actions">
-          <Button label="Editar" icon="pi pi-pencil" @click.stop="openEditMov(mov)" />
-          <Button label="Excluir" icon="pi pi-trash" severity="danger" @click.stop="confirmDeleteMov(mov.id)" />
+          <Button label="Editar" icon="pi pi-pencil" severity="success" class="btn-soft" @click.stop="openEditMov(mov)" />
+          <Button label="Excluir" icon="pi pi-trash" severity="danger" class="btn-soft" @click.stop="confirmDeleteMov(mov.id)" />
         </div>
         <div v-if="mov.observacoes" class="mov-obs">"{{ mov.observacoes }}"</div>
       </div>

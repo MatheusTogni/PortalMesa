@@ -154,8 +154,8 @@ onMounted(loadCategorias)
         </FloatLabel>
 
         <div class="actions-row">
-          <Button label="Cancelar" icon="pi pi-times" severity="danger" class="flex-1" @click="cancelar" />
-          <Button type="submit" label="Registrar" icon="pi pi-check" :loading="loading" :disabled="!categoriaSelecionada" class="flex-1" />
+          <Button label="Cancelar" icon="pi pi-times" severity="secondary" class="flex-1 btn-soft" @click="cancelar" />
+          <Button type="submit" label="Registrar" severity="success" icon="pi pi-check" :loading="loading" :disabled="!categoriaSelecionada" class="flex-1" />
         </div>
       </Form>
     </div>

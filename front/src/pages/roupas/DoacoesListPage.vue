@@ -20,7 +20,7 @@ const router = useRouter()
 
 const loading = ref(false)
 const movements = ref([])
-const dateFilter = ref('all')
+const dateFilter = ref('month')
 const search = ref('')
 
 const relatorioOpen = ref(false)
@@ -111,8 +111,8 @@ onMounted(loadData)
     <ListToolbar v-model:search="search" search-placeholder="Buscar por pessoa...">
       <template #actions>
         <Button label="Nova Doação" icon="pi pi-plus" severity="success" @click="novaDoacaoOpen = true" />
-        <Button label="Ver Relatórios" icon="pi pi-chart-bar" severity="warn" @click="relatorioOpen = true" />
-        <Button :label="filtroAtualLabel" icon="pi pi-filter" @click="filtrosOpen = true" />
+        <Button label="Ver Relatórios" icon="pi pi-chart-bar" class="btn-soft" @click="relatorioOpen = true" />
+        <Button :label="filtroAtualLabel" icon="pi pi-filter" class="btn-soft" :severity="dateFilter === 'month' ? 'secondary' : undefined" @click="filtrosOpen = true" />
       </template>
     </ListToolbar>
 
