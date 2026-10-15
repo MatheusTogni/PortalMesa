@@ -28,10 +28,11 @@ const router = createRouter({
           meta: { modulo: 'roupas', title: 'Dashboard' },
         },
         {
-          path: 'roupas/doacoes',
-          component: () => import('@/pages/roupas/DoacoesListPage.vue'),
-          meta: { modulo: 'roupas', title: 'Roupas' },
+          path: 'roupas/movimentacoes',
+          component: () => import('@/pages/roupas/MovimentacoesListPage.vue'),
+          meta: { modulo: 'roupas', title: 'Movimentações' },
         },
+        { path: 'roupas/doacoes', redirect: '/roupas/movimentacoes' },
         {
           path: 'roupas/pessoas',
           component: () => import('@/pages/roupas/PessoasListPage.vue'),

@@ -20,6 +20,7 @@ export interface FinanceiroLancamento {
   observacoes?: string
   created_at: string
   updated_at?: string
+  gerado_por_venda: boolean
 }
 
 export type CreateFinanceiroLancamentoData = Pick<FinanceiroLancamento, 'categoria_id' | 'tipo' | 'descricao' | 'valor' | 'data'> &

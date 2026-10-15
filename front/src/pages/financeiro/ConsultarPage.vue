@@ -115,8 +115,8 @@ async function deletar(lancamento) {
     await financeiroApi.removeLancamento(lancamento.id)
     lancamentos.value = lancamentos.value.filter((l) => l.id !== lancamento.id)
     notify('Lançamento apagado')
-  } catch {
-    notify('Erro ao apagar lançamento', 'error')
+  } catch (err) {
+    notify(err?.response?.data?.message ?? 'Erro ao apagar lançamento', 'error')
   }
 }
 
@@ -165,7 +165,12 @@ onMounted(loadData)
       </Column>
       <Column header="Ações">
         <template #body="{ data }">
-          <IconButton icon="pi pi-trash" size="small" aria-label="Apagar" @click="confirmDelete(data)" />
+          <i
+            v-if="data.gerado_por_venda"
+            v-tooltip.top="'Gerado por venda de roupas — altere pela movimentação'"
+            class="pi pi-lock lanc-bloqueado"
+          />
+          <IconButton v-else icon="pi pi-trash" size="small" aria-label="Apagar" @click="confirmDelete(data)" />
         </template>
       </Column>
     </DataTable>
@@ -217,5 +222,10 @@ onMounted(loadData)
 
 .lanc-valor.saida {
   color: #B91C1C;
+}
+
+.lanc-bloqueado {
+  color: var(--p-text-muted-color);
+  padding: 0 8px;
 }
 </style>

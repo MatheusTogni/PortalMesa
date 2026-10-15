@@ -1,13 +1,16 @@
 import { api } from '.'
 
+export type TipoMovimentacao = 'doacao' | 'venda'
+
 export interface Movimentacao {
   id: string
   pessoa_id: string
   pessoa_nome?: string
-  tipo: 'doacao' | 'venda'
+  tipo: TipoMovimentacao
   qtd_roupas: number
   qtd_calcados: number
   qtd_acessorios: number
+  valor: string | null
   data_movimentacao: string
   observacoes?: string
   created_at: string
@@ -21,9 +24,11 @@ export interface TotalPessoa {
 
 export type CreateMovimentacaoData = {
   pessoa_id: string
+  tipo: TipoMovimentacao
   qtd_roupas: number
   qtd_calcados: number
   qtd_acessorios: number
+  valor?: number
   data_movimentacao?: string
   observacoes?: string
 }

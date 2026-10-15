@@ -45,9 +45,9 @@ Backend (`back/`) é consumido pelo `front`.
 
 `front` tem 3 módulos:
 
-- `roupas` — doação de roupas para beneficiários (tabelas `rou_pessoas`, `rou_movimentacoes`). Menu: Dashboard (`/roupas`, KPIs + gráficos calculados no front a partir de `roupasApi.list()`/`pessoasApi.list()`), Roupas (`/roupas/doacoes`, lista de doações) e Pessoas (`/roupas/pessoas`)
+- `roupas` — doação de roupas para beneficiários (tabelas `rou_pessoas`, `rou_movimentacoes`). Menu: Dashboard (`/roupas`, KPIs de doações e vendas + gráficos calculados no front a partir de `roupasApi.list()`/`pessoasApi.list()`), Movimentações (`/roupas/movimentacoes`, lista de doações e vendas — `tipo` `doacao`/`venda`, `valor` obrigatório só em venda; registro e edição via `components/MovimentacaoFormDialog.vue`) e Pessoas (`/roupas/pessoas`)
 - `admin` — painel administrativo com relatórios consolidados (roupas) e gestão de usuários/permissões
-- `financeiro` — lançamentos de entrada/saída com categorias cadastráveis (tabelas `fin_categorias`, `fin_lancamentos`), sem vínculo com pessoas/famílias
+- `financeiro` — lançamentos de entrada/saída com categorias cadastráveis (tabelas `fin_categorias`, `fin_lancamentos`), sem vínculo com pessoas/famílias. **Venda de roupas gera automaticamente um lançamento de entrada** na categoria "Venda de Roupas" (`rou_movimentacoes.fin_lancamento_id`); `RoupasService` mantém o lançamento sincronizado (cria/atualiza/apaga na mesma transação) e o financeiro bloqueia editar/apagar esses lançamentos (`gerado_por_venda`)
 
 O módulo `familias` foi removido do front e do back, e suas tabelas não existem mais no schema.
 
@@ -99,7 +99,7 @@ back/sql/                        ← 000_schema_base.sql = schema completo atual
 - Autenticação via `@RequireModulo('nome_do_modulo')` nos controllers — restringe acesso checando se o módulo exigido está presente no array `modulos` do usuário (JWT)
 - Variáveis de ambiente: `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASS`, `DB_NAME`, `JWT_SECRET`
 - **Sempre criar DTOs para toda entrada de dados** (create, update, query params), usando `class-validator` para validação (`@IsString()`, `@IsNotEmpty()`, `@IsOptional()`, `@IsArray()`, etc.)
-- **Não há framework de migration** — o `000_schema_base.sql` deve sempre refletir o schema atual; alterações em banco já existente são aplicadas manualmente via psql e refletidas nesse arquivo
+- **Não há framework de migration** — o `000_schema_base.sql` deve sempre refletir o schema atual e conter **somente `CREATE TABLE`** (mais o seed do admin): nunca `ALTER TABLE`, `INSERT` de dados auxiliares nem scripts de migração nele. Mudanças de schema são incorporadas direto no `CREATE TABLE` (reordenando seções se uma FK exigir), e os comandos para atualizar um banco já existente (`ALTER TABLE` etc.) são **enviados ao usuário no chat**, que os aplica manualmente via psql
 
 ## Layout responsivo e PWA (`front`)
 

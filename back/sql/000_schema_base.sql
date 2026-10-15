@@ -23,6 +23,28 @@ CREATE TABLE sis_usuarios_modulos (
 );
 
 -- ============================================================================
+-- FINANCEIRO (módulo `financeiro`) — antes de roupas por causa da FK rou_movimentacoes.fin_lancamento_id
+-- ============================================================================
+
+CREATE TABLE fin_categorias (
+  id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  nome       TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE fin_lancamentos (
+  id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  categoria_id UUID NOT NULL REFERENCES fin_categorias(id), -- delete de categoria em uso é bloqueado pela API (ConflictException), por isso sem ON DELETE CASCADE/SET NULL
+  tipo         TEXT NOT NULL, -- 'entrada' | 'saida'
+  descricao    TEXT NOT NULL,
+  valor        NUMERIC(12,2) NOT NULL,
+  data         DATE NOT NULL,
+  observacoes  TEXT,
+  created_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at   TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- ============================================================================
 -- ROUPAS (módulo `roupas`)
 -- ============================================================================
 
@@ -44,31 +66,13 @@ CREATE TABLE rou_movimentacoes (
   qtd_roupas         INTEGER NOT NULL DEFAULT 0,
   qtd_calcados       INTEGER NOT NULL DEFAULT 0,
   qtd_acessorios     INTEGER NOT NULL DEFAULT 0,
+  valor              NUMERIC(12,2) CHECK (valor >= 0),
   data_movimentacao  DATE NOT NULL DEFAULT CURRENT_DATE,
   observacoes        TEXT,
-  created_at         TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
--- ============================================================================
--- FINANCEIRO (módulo `financeiro`)
--- ============================================================================
-
-CREATE TABLE fin_categorias (
-  id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  nome       TEXT NOT NULL,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
-CREATE TABLE fin_lancamentos (
-  id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  categoria_id UUID NOT NULL REFERENCES fin_categorias(id), -- delete de categoria em uso é bloqueado pela API (ConflictException), por isso sem ON DELETE CASCADE/SET NULL
-  tipo         TEXT NOT NULL, -- 'entrada' | 'saida'
-  descricao    TEXT NOT NULL,
-  valor        NUMERIC(12,2) NOT NULL,
-  data         DATE NOT NULL,
-  observacoes  TEXT,
-  created_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at   TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  fin_lancamento_id  UUID REFERENCES fin_lancamentos(id) ON DELETE SET NULL, -- entrada gerada pela venda (RoupasService, categoria "Venda de Roupas")
+  created_at         TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  CONSTRAINT rou_movimentacoes_valor_tipo_check
+    CHECK ((tipo = 'venda' AND valor IS NOT NULL) OR (tipo = 'doacao' AND valor IS NULL))
 );
 
 -- ============================================================================

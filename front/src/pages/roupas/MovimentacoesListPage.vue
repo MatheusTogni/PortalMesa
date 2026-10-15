@@ -5,12 +5,14 @@ import Button from 'primevue/button'
 import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
 import Tag from 'primevue/tag'
+import SelectButton from 'primevue/selectbutton'
 import { roupasApi } from '@/api/roupas.api'
 import { parseLocalDate, formatDate } from '@/utils/date'
 import { getTipoRoupaTagProps } from '@/utils/tipoMovimento'
+import { formatCurrency } from '@/utils/currency'
 import { useNotify } from '@/composables/useNotify'
 import FiltroDataDialog from '@/components/FiltroDataDialog.vue'
-import NovaDoacaoDialog from '@/components/NovaDoacaoDialog.vue'
+import MovimentacaoFormDialog from '@/components/MovimentacaoFormDialog.vue'
 import ListToolbar from '@/components/ListToolbar.vue'
 import EmptyState from '@/components/EmptyState.vue'
 
@@ -21,8 +23,15 @@ const loading = ref(false)
 const movements = ref([])
 const dateFilter = ref('month')
 const search = ref('')
+const tipoFilter = ref('all')
 
-const novaDoacaoOpen = ref(false)
+const tipoFilters = [
+  { label: 'Todas', value: 'all' },
+  { label: 'Doações', value: 'doacao' },
+  { label: 'Vendas', value: 'venda' },
+]
+
+const movFormOpen = ref(false)
 
 const filtrosOpen = ref(false)
 const customDateStart = ref(null)
@@ -75,6 +84,9 @@ const filteredMovements = computed(() => {
   } else {
     list = movements.value.filter((m) => parseLocalDate(m.data_movimentacao) >= startOf(filterUnit()))
   }
+  if (tipoFilter.value !== 'all') {
+    list = list.filter((m) => m.tipo === tipoFilter.value)
+  }
   const termo = search.value.trim().toLowerCase()
   if (termo) {
     list = list.filter((m) => m.pessoa_nome?.toLowerCase().includes(termo))
@@ -101,25 +113,40 @@ function openPessoaDetalhe(event) {
   router.push(`/roupas/pessoas/${event.data.pessoa_id}`)
 }
 
+function onMovSalva() {
+  notify('Movimentação registrada!')
+  loadData()
+}
+
 onMounted(loadData)
 </script>
 
 <template>
-  <div class="roupas-page">
+  <div class="movimentacoes-page">
     <ListToolbar v-model:search="search" search-placeholder="Buscar por pessoa...">
       <template #filters>
         <Button :label="filtroAtualLabel" icon="pi pi-filter" class="btn-soft" :aria-label="`Filtrar: ${filtroAtualLabel}`" @click="filtrosOpen = true" />
       </template>
       <template #actions>
-        <Button label="Nova Doação" icon="pi pi-plus" severity="success" @click="novaDoacaoOpen = true" />
+        <Button label="Nova Movimentação" icon="pi pi-plus" severity="success" @click="movFormOpen = true" />
       </template>
     </ListToolbar>
+
+    <SelectButton
+      v-model="tipoFilter"
+      :options="tipoFilters"
+      optionLabel="label"
+      optionValue="value"
+      :allowEmpty="false"
+      aria-label="Filtrar por tipo"
+      class="tipo-filtro"
+    />
 
     <EmptyState v-if="loading" loading />
 
     <EmptyState v-else-if="filteredMovements.length === 0" message="Nenhuma movimentação no período">
       <template #action>
-        <Button label="Registrar doação" severity="success" @click="novaDoacaoOpen = true" />
+        <Button label="Registrar movimentação" severity="success" @click="movFormOpen = true" />
       </template>
     </EmptyState>
 
@@ -136,6 +163,9 @@ onMounted(loadData)
       <Column field="qtd_roupas" header="Roupas" />
       <Column field="qtd_calcados" header="Calçados" />
       <Column field="qtd_acessorios" header="Acessórios" />
+      <Column header="Valor">
+        <template #body="{ data }">{{ data.valor != null ? formatCurrency(data.valor) : "—" }}</template>
+      </Column>
     </DataTable>
 
 
@@ -147,14 +177,19 @@ onMounted(loadData)
       @apply="aplicarFiltro"
     />
 
-    <NovaDoacaoDialog v-model="novaDoacaoOpen" @saved="loadData" />
+    <MovimentacaoFormDialog v-model="movFormOpen" @saved="onMovSalva" />
   </div>
 </template>
 
 <style scoped>
-.roupas-page {
+.movimentacoes-page {
   display: flex;
   flex-direction: column;
+}
+
+.tipo-filtro {
+  align-self: flex-start;
+  margin-bottom: 16px;
 }
 
 .movs-table :deep(.p-datatable-tbody > tr) {

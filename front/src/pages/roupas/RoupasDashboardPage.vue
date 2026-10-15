@@ -8,6 +8,7 @@ import Column from 'primevue/column'
 import { roupasApi } from '@/api/roupas.api'
 import { pessoasApi } from '@/api/pessoas.api'
 import { parseLocalDate, formatDate } from '@/utils/date'
+import { formatCurrency } from '@/utils/currency'
 import { useNotify } from '@/composables/useNotify'
 import EmptyState from '@/components/EmptyState.vue'
 
@@ -61,9 +62,11 @@ const inicioPeriodo = computed(() => {
   return new Date(primeira.getFullYear(), primeira.getMonth(), 1)
 })
 
-const movsPeriodo = computed(() =>
-  movements.value.filter((m) => m.tipo === 'doacao' && parseLocalDate(m.data_movimentacao) >= inicioPeriodo.value),
+const noPeriodo = computed(() =>
+  movements.value.filter((m) => parseLocalDate(m.data_movimentacao) >= inicioPeriodo.value),
 )
+const movsPeriodo = computed(() => noPeriodo.value.filter((m) => m.tipo === 'doacao'))
+const vendasPeriodo = computed(() => noPeriodo.value.filter((m) => m.tipo === 'venda'))
 
 const totalItens = (m) => m.qtd_roupas + m.qtd_calcados + m.qtd_acessorios
 
@@ -72,6 +75,9 @@ const kpis = computed(() => {
   const itens = list.reduce((acc, m) => acc + totalItens(m), 0)
   const atendidas = new Set(list.map((m) => m.pessoa_id)).size
   const novas = pessoas.value.filter((p) => new Date(p.created_at) >= inicioPeriodo.value).length
+  const vendas = vendasPeriodo.value
+  const itensVendidos = vendas.reduce((acc, m) => acc + totalItens(m), 0)
+  const totalVendido = vendas.reduce((acc, m) => acc + Number(m.valor ?? 0), 0)
   return [
     { label: 'Doações', valor: fmt(list.length), icon: 'pi pi-heart', sub: 'registradas no período' },
     {
@@ -81,6 +87,13 @@ const kpis = computed(() => {
       sub: list.length ? `${(itens / list.length).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} por doação` : 'nenhuma doação',
     },
     { label: 'Pessoas atendidas', valor: fmt(atendidas), icon: 'pi pi-user', sub: 'receberam ao menos uma doação' },
+    { label: 'Vendas', valor: fmt(vendas.length), icon: 'pi pi-shopping-cart', sub: `${fmt(itensVendidos)} itens vendidos` },
+    {
+      label: 'Total vendido',
+      valor: formatCurrency(totalVendido),
+      icon: 'pi pi-wallet',
+      sub: vendas.length ? `${formatCurrency(totalVendido / vendas.length)} por venda` : 'nenhuma venda',
+    },
     { label: 'Pessoas cadastradas', valor: fmt(pessoas.value.length), icon: 'pi pi-users', sub: `${fmt(novas)} novas no período` },
   ]
 })
@@ -110,7 +123,7 @@ const buckets = computed(() => {
   const fim = hoje()
   let d = granularidade.value === 'week' ? inicioSemana(inicioPeriodo.value) : new Date(inicioPeriodo.value)
   while (d <= fim) {
-    list.push({ chave: chaveBucket(d), label: labelBucket(d), totais: { qtd_roupas: 0, qtd_calcados: 0, qtd_acessorios: 0 } })
+    list.push({ chave: chaveBucket(d), label: labelBucket(d), totais: { qtd_roupas: 0, qtd_calcados: 0, qtd_acessorios: 0 }, vendido: 0 })
     if (granularidade.value === 'day') d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)
     else if (granularidade.value === 'week') d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 7)
     else d = new Date(d.getFullYear(), d.getMonth() + 1, 1)
@@ -121,14 +134,21 @@ const buckets = computed(() => {
     if (!b) continue
     for (const c of CATEGORIAS) b.totais[c.key] += m[c.key]
   }
+  for (const m of vendasPeriodo.value) {
+    const b = porChave.get(chaveBucket(parseLocalDate(m.data_movimentacao)))
+    if (b) b.vendido += Number(m.valor ?? 0)
+  }
   return list
 })
 
-const tituloEvolucao = computed(() => {
-  if (granularidade.value === 'day') return 'Itens doados por dia'
-  if (granularidade.value === 'week') return 'Itens doados por semana'
-  return 'Itens doados por mês'
+const sufixoGranularidade = computed(() => {
+  if (granularidade.value === 'day') return 'por dia'
+  if (granularidade.value === 'week') return 'por semana'
+  return 'por mês'
 })
+
+const tituloEvolucao = computed(() => `Itens doados ${sufixoGranularidade.value}`)
+const tituloVendas = computed(() => `Valor vendido ${sufixoGranularidade.value}`)
 
 const tooltipBase = {
   backgroundColor: '#111827',
@@ -173,6 +193,37 @@ const evolucaoOptions = {
   scales: {
     x: { stacked: true, grid: { display: false }, border: { color: GRID }, ticks: { color: TEXT_MUTED, autoSkipPadding: 12, maxRotation: 0 } },
     y: { stacked: true, beginAtZero: true, grid: { color: GRID }, border: { display: false }, ticks: { color: TEXT_MUTED, precision: 0 } },
+  },
+}
+
+const vendasData = computed(() => ({
+  labels: buckets.value.map((b) => b.label),
+  datasets: [
+    {
+      label: 'Valor vendido',
+      data: buckets.value.map((b) => b.vendido),
+      backgroundColor: '#2a78d6',
+      borderRadius: 4,
+      borderSkipped: 'bottom',
+      maxBarThickness: 32,
+    },
+  ],
+}))
+
+const vendasOptions = {
+  maintainAspectRatio: false,
+  plugins: {
+    legend: { display: false },
+    tooltip: { ...tooltipBase, callbacks: { label: (ctx) => ` ${formatCurrency(ctx.parsed.y)}` } },
+  },
+  scales: {
+    x: { grid: { display: false }, border: { color: GRID }, ticks: { color: TEXT_MUTED, autoSkipPadding: 12, maxRotation: 0 } },
+    y: {
+      beginAtZero: true,
+      grid: { color: GRID },
+      border: { display: false },
+      ticks: { color: TEXT_MUTED, callback: (v) => formatCurrency(v) },
+    },
   },
 }
 
@@ -309,6 +360,12 @@ onMounted(loadData)
         <Chart v-else type="bar" :data="evolucaoData" :options="evolucaoOptions" class="chart chart-lg" />
       </div>
 
+      <div class="card chart-card">
+        <h3 class="card-title">{{ tituloVendas }}</h3>
+        <EmptyState v-if="!vendasPeriodo.length" icon="pi pi-chart-bar" message="Nenhuma venda no período" />
+        <Chart v-else type="bar" :data="vendasData" :options="vendasOptions" class="chart chart-sm" />
+      </div>
+
       <div class="chart-grid">
         <div class="card chart-card">
           <h3 class="card-title">Itens por categoria</h3>
@@ -392,7 +449,7 @@ onMounted(loadData)
 
 .kpi-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
 }
 

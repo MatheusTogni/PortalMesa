@@ -9,6 +9,7 @@ import { useNotify } from '@/composables/useNotify'
 import PessoaFormDialog from '@/components/PessoaFormDialog.vue'
 import MovimentacaoFormDialog from '@/components/MovimentacaoFormDialog.vue'
 import { formatDate } from '@/utils/date'
+import { formatCurrency } from '@/utils/currency'
 
 const props = defineProps({ pessoaId: String })
 const emit = defineEmits(['deleted'])
@@ -161,7 +162,8 @@ onMounted(loadData)
     <div v-else class="mov-list">
       <div v-for="mov in movimentos" :key="mov.id" class="mov-row">
         <div class="mov-row-header">
-          <span class="mov-tag">Doação</span>
+          <span class="mov-tag">{{ mov.tipo === 'venda' ? 'Venda' : 'Doação' }}</span>
+          <span v-if="mov.valor != null" class="mov-valor">{{ formatCurrency(mov.valor) }}</span>
           <span class="flex-spacer" />
           <span class="mov-date">{{ formatDate(mov.data_movimentacao) }}</span>
         </div>
@@ -320,6 +322,11 @@ onMounted(loadData)
   font-size: 16px;
   font-weight: 700;
   color: var(--p-text-color);
+}
+
+.mov-valor {
+  font-size: 16px;
+  color: var(--p-text-muted-color);
 }
 
 .flex-spacer {

@@ -23,7 +23,7 @@ const navItems = computed(() => [
     to: '/roupas',
     submenus: [
       { label: 'Dashboard', icon: 'pi pi-chart-bar', to: '/roupas' },
-      { label: 'Roupas', icon: 'pi pi-box', to: '/roupas/doacoes' },
+      { label: 'Movimentações', icon: 'pi pi-arrow-right-arrow-left', to: '/roupas/movimentacoes' },
       { label: 'Pessoas', icon: 'pi pi-users', to: '/roupas/pessoas' },
     ],
   },

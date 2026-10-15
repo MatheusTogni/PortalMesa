@@ -10,6 +10,7 @@ import DatePicker from 'primevue/datepicker'
 import Textarea from 'primevue/textarea'
 import FloatLabel from 'primevue/floatlabel'
 import Message from 'primevue/message'
+import SelectButton from 'primevue/selectbutton'
 import Button from 'primevue/button'
 import IconButton from '@/components/IconButton.vue'
 import { roupasApi } from '@/api/roupas.api'
@@ -17,6 +18,8 @@ import { pessoasApi } from '@/api/pessoas.api'
 import { useNotify } from '@/composables/useNotify'
 import PessoaFormDialog from '@/components/PessoaFormDialog.vue'
 import { formatDate } from '@/utils/date'
+import { formatCurrency } from '@/utils/currency'
+import { TIPOS_ROUPA } from '@/utils/tipoMovimento'
 
 const { notify } = useNotify()
 
@@ -45,6 +48,10 @@ const ultimaMov = ref(null)
 const pessoaFormOpen = ref(false)
 const pessoaSearchQuery = ref('')
 const step = ref(1)
+const tipo = ref('doacao')
+
+const isVenda = computed(() => tipo.value === 'venda')
+const tipoLabel = computed(() => (isVenda.value ? 'Venda' : 'Doação'))
 
 function dateToStr(d) {
   if (!d) return ''
@@ -64,11 +71,12 @@ const initialValues = ref({
   qtd_roupas: 0,
   qtd_calcados: 0,
   qtd_acessorios: 0,
+  valor: null,
   data_movimentacao: new Date(),
   observacoes: '',
 })
 
-const schema = z.object({
+const baseSchema = z.object({
   qtd_roupas: z.number().min(0, 'Mín. 0'),
   qtd_calcados: z.number().min(0, 'Mín. 0'),
   qtd_acessorios: z.number().min(0, 'Mín. 0'),
@@ -76,7 +84,13 @@ const schema = z.object({
   observacoes: z.string().optional(),
 })
 
-const resolver = zodResolver(schema)
+const vendaSchema = baseSchema.extend({
+  valor: z.number({ error: 'Informe o valor da venda' }).positive('Valor deve ser maior que zero'),
+})
+
+const resolveDoacao = zodResolver(baseSchema)
+const resolveVenda = zodResolver(vendaSchema)
+const resolver = (options) => (isVenda.value ? resolveVenda(options) : resolveDoacao(options))
 
 async function onPessoaSelected(event) {
   const pessoa = event.value
@@ -86,7 +100,7 @@ async function onPessoaSelected(event) {
   loadingUltimaMov.value = true
   try {
     const { data } = await roupasApi.listByPessoa(pessoa.id)
-    ultimaMov.value = data.length > 0 ? data[0] : null
+    ultimaMov.value = data.find((m) => m.tipo === 'doacao') ?? null
   } catch {
     notify('Erro ao carregar movimentações', 'error')
   } finally {
@@ -110,18 +124,22 @@ watch(
 
     if (isEditing.value) {
       const mov = props.movimentacao
+      tipo.value = mov.tipo
       initialValues.value = {
         qtd_roupas: mov.qtd_roupas,
         qtd_calcados: mov.qtd_calcados,
         qtd_acessorios: mov.qtd_acessorios,
+        valor: mov.valor != null ? Number(mov.valor) : null,
         data_movimentacao: strToDate(mov.data_movimentacao),
         observacoes: mov.observacoes || '',
       }
     } else {
+      tipo.value = 'doacao'
       initialValues.value = {
         qtd_roupas: 0,
         qtd_calcados: 0,
         qtd_acessorios: 0,
+        valor: null,
         data_movimentacao: new Date(),
         observacoes: '',
       }
@@ -167,6 +185,8 @@ async function save() {
   try {
     const values = formValues.value
     const payload = {
+      tipo: tipo.value,
+      valor: isVenda.value ? values.valor : undefined,
       qtd_roupas: values.qtd_roupas,
       qtd_calcados: values.qtd_calcados,
       qtd_acessorios: values.qtd_acessorios,
@@ -202,7 +222,7 @@ async function save() {
       <div class="header-row">
         <IconButton v-if="step === 2" icon="pi pi-arrow-left" @click="step = 1" />
         <span class="font-bold">
-          {{ step === 1 ? (isEditing ? 'Editar Doação' : 'Nova Doação') : 'Confirmar Registro' }}
+          {{ step === 1 ? (isEditing ? 'Editar Movimentação' : 'Nova Movimentação') : 'Confirmar Registro' }}
         </span>
       </div>
     </template>
@@ -211,6 +231,16 @@ async function save() {
     </template>
 
     <Form v-if="step === 1" v-slot="$form" :resolver="resolver" :initialValues="initialValues" @submit="goToConfirm" class="mov-form">
+      <SelectButton
+        v-model="tipo"
+        :options="TIPOS_ROUPA"
+        optionLabel="label"
+        optionValue="value"
+        :allowEmpty="false"
+        aria-label="Tipo da movimentação"
+        class="tipo-select mb-3"
+      />
+
       <template v-if="!pessoaId && !isEditing">
         <FloatLabel variant="on" class="mb-3">
           <AutoComplete
@@ -242,13 +272,15 @@ async function save() {
       <div v-if="isEditing" class="mb-3 hint-text">
         <i class="pi pi-user" /> {{ movimentacao.pessoa_nome }}
       </div>
-      <div v-else-if="ultimaMov" class="mb-3 hint-text warn">
-        <i class="pi pi-arrow-up" />
-        Última Doação em {{ formatDate(ultimaMov.data_movimentacao) }}
-      </div>
-      <div v-else-if="selectedPessoa && !loadingUltimaMov" class="mb-3 hint-text">
-        Sem movimentações anteriores
-      </div>
+      <template v-else-if="!isVenda">
+        <div v-if="ultimaMov" class="mb-3 hint-text warn">
+          <i class="pi pi-arrow-up" />
+          Última doação em {{ formatDate(ultimaMov.data_movimentacao) }}
+        </div>
+        <div v-else-if="selectedPessoa && !loadingUltimaMov" class="mb-3 hint-text">
+          Sem doações anteriores
+        </div>
+      </template>
       <FloatLabel variant="on" class="mb-3">
         <InputNumber id="qtd_roupas" name="qtd_roupas" fluid :min="0" showButtons />
         <label for="qtd_roupas">Roupas</label>
@@ -261,6 +293,16 @@ async function save() {
         <InputNumber id="qtd_acessorios" name="qtd_acessorios" fluid :min="0" showButtons />
         <label for="qtd_acessorios">Acessórios</label>
       </FloatLabel>
+
+      <template v-if="isVenda">
+        <FloatLabel variant="on" class="mb-3">
+          <InputNumber id="valor" name="valor" fluid mode="currency" currency="BRL" locale="pt-BR" />
+          <label for="valor">Valor da venda</label>
+        </FloatLabel>
+        <Message v-if="$form.valor?.invalid" severity="error" variant="simple" class="mb-3">
+          {{ $form.valor.error?.message }}
+        </Message>
+      </template>
 
       <FloatLabel variant="on" class="mb-3">
         <DatePicker id="data_movimentacao" name="data_movimentacao" fluid dateFormat="dd/mm/yy" />
@@ -280,6 +322,11 @@ async function save() {
 
     <div v-else class="confirm-box">
       <div class="confirm-row">
+        <span class="confirm-label">Tipo</span>
+        <span class="confirm-value">{{ tipoLabel }}</span>
+      </div>
+      <div class="confirm-divider" />
+      <div class="confirm-row">
         <span class="confirm-label">Pessoa</span>
         <span class="confirm-value">{{ isEditing ? movimentacao.pessoa_nome : selectedPessoa?.nome }}</span>
       </div>
@@ -298,6 +345,13 @@ async function save() {
           <span v-if="totalItens === 0" class="hint-text">Nenhum item</span>
         </div>
       </div>
+      <template v-if="isVenda">
+        <div class="confirm-divider" />
+        <div class="confirm-row">
+          <span class="confirm-label">Valor</span>
+          <span class="confirm-value">{{ formatCurrency(formValues.valor) }}</span>
+        </div>
+      </template>
       <template v-if="formValues.observacoes">
         <div class="confirm-divider" />
         <div class="confirm-row align-start">
@@ -324,6 +378,14 @@ async function save() {
 .mov-form {
   display: flex;
   flex-direction: column;
+}
+
+.tipo-select {
+  display: flex;
+}
+
+.tipo-select :deep(.p-togglebutton) {
+  flex: 1;
 }
 
 .section-label {
