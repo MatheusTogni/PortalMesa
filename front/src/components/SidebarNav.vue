@@ -102,10 +102,13 @@ function handleLogout() {
 
     <div class="sidebar-footer">
       <div class="system-info">
-        <span class="system-nome">Oficinas Mesa</span>
-        <span class="system-versao">Versão {{ versao }}</span>
+        <span class="brand-logo system-logo"><i class="pi pi-heart-fill" /></span>
+        <div class="system-text">
+          <span class="system-nome">Oficinas Mesa</span>
+          <span class="system-versao">Versão {{ versao }}</span>
+        </div>
       </div>
-      <Button label="Sair" icon="pi pi-sign-out" severity="secondary" fluid class="btn-logout" @click="handleLogout" />
+      <Button label="Sair" icon="pi pi-sign-out" severity="secondary" size="small" fluid class="btn-logout" @click="handleLogout" />
     </div>
   </div>
 </template>
@@ -399,23 +402,43 @@ function handleLogout() {
 
 .system-info {
   display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.system-logo {
+  flex-shrink: 0;
+}
+
+.system-text {
+  display: flex;
   flex-direction: column;
-  gap: 2px;
+  min-width: 0;
 }
 
 .system-nome {
   font-family: var(--font-heading);
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
+  line-height: 1.25;
 }
 
 .system-versao {
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.sidebar-footer :deep(.p-button.p-button-secondary.btn-logout) {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.sidebar-footer :deep(.p-button.p-button-secondary.btn-logout:hover) {
+  color: #ffffff;
 }
 
 .sidebar-footer :deep(.btn-logout) {
-  --p-button-secondary-background: rgba(255, 255, 255, 0.1);
+  font-size: 13px;
+  --p-button-secondary-background: transparent;
   --p-button-secondary-border-color: rgba(255, 255, 255, 0.12);
   --p-button-secondary-hover-background: rgba(239, 68, 68, 0.25);
   --p-button-secondary-hover-border-color: rgba(239, 68, 68, 0.35);
