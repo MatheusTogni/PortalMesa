@@ -11,8 +11,8 @@ export class RoupasService {
       `SELECT m.id, m.tipo, m.qtd_roupas, m.qtd_calcados, m.qtd_acessorios,
               m.data_movimentacao, m.observacoes, m.created_at,
               p.id AS pessoa_id, p.nome AS pessoa_nome
-       FROM movimentacoes_roupas m
-       JOIN pessoas_roupas p ON p.id = m.pessoa_id
+       FROM rou_movimentacoes m
+       JOIN rou_pessoas p ON p.id = m.pessoa_id
        ORDER BY m.data_movimentacao DESC, p.nome`,
     );
   }
@@ -21,7 +21,7 @@ export class RoupasService {
     return this.db.query(
       `SELECT id, tipo, qtd_roupas, qtd_calcados, qtd_acessorios,
               data_movimentacao, observacoes, created_at
-       FROM movimentacoes_roupas
+       FROM rou_movimentacoes
        WHERE pessoa_id = $1
        ORDER BY data_movimentacao DESC, created_at DESC`,
       [pessoaId],
@@ -38,7 +38,7 @@ export class RoupasService {
          COALESCE(SUM(qtd_roupas),     0) AS saida_roupas,
          COALESCE(SUM(qtd_calcados),   0) AS saida_calcados,
          COALESCE(SUM(qtd_acessorios), 0) AS saida_acessorios
-       FROM movimentacoes_roupas
+       FROM rou_movimentacoes
        WHERE pessoa_id = $1 AND tipo = 'saida'`,
       [pessoaId],
     );
@@ -51,7 +51,7 @@ export class RoupasService {
 
   async create(dto: CreateMovimentacaoDto) {
     return this.db.queryOne(
-      `INSERT INTO movimentacoes_roupas
+      `INSERT INTO rou_movimentacoes
          (pessoa_id, tipo, qtd_roupas, qtd_calcados, qtd_acessorios, data_movimentacao, observacoes)
        VALUES ($1, $2, $3, $4, $5, $6, $7)
        RETURNING id, pessoa_id, tipo, qtd_roupas, qtd_calcados, qtd_acessorios, data_movimentacao, observacoes, created_at`,
@@ -82,7 +82,7 @@ export class RoupasService {
 
     values.push(id)
     const row = await this.db.queryOne(
-      `UPDATE movimentacoes_roupas SET ${sets.join(', ')} WHERE id = $${i} RETURNING id, pessoa_id, tipo, qtd_roupas, qtd_calcados, qtd_acessorios, data_movimentacao, observacoes, created_at`,
+      `UPDATE rou_movimentacoes SET ${sets.join(', ')} WHERE id = $${i} RETURNING id, pessoa_id, tipo, qtd_roupas, qtd_calcados, qtd_acessorios, data_movimentacao, observacoes, created_at`,
       values,
     )
     if (!row) throw new NotFoundException('Movimentação não encontrada')
@@ -91,7 +91,7 @@ export class RoupasService {
 
   async remove(id: string) {
     const row = await this.db.queryOne(
-      `DELETE FROM movimentacoes_roupas WHERE id = $1 RETURNING id`,
+      `DELETE FROM rou_movimentacoes WHERE id = $1 RETURNING id`,
       [id],
     );
     if (!row) throw new NotFoundException('Movimentação não encontrada');

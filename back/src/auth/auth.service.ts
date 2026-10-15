@@ -12,7 +12,7 @@ export class AuthService {
 
   async login(login: string, senha: string) {
     const user = await this.db.queryOne<any>(
-      'SELECT id, nome, login, senha_hash FROM usuarios WHERE login = $1',
+      'SELECT id, nome, login, senha_hash FROM sis_usuarios WHERE login = $1',
       [login],
     );
 
@@ -22,7 +22,7 @@ export class AuthService {
     if (!senhaValida) throw new UnauthorizedException('Credenciais inválidas');
 
     const modulosRows = await this.db.query<{ modulo: string }>(
-      'SELECT modulo FROM usuarios_modulos WHERE usuario_id = $1',
+      'SELECT modulo FROM sis_usuarios_modulos WHERE usuario_id = $1',
       [user.id],
     );
     const modulos = modulosRows.map((r) => r.modulo);

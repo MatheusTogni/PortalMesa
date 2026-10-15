@@ -10,7 +10,7 @@ export class PessoasService {
     if (search) {
       return this.db.query(
         `SELECT id, nome, telefone, endereco, bairro, qtd_filhos, created_at
-         FROM pessoas_roupas
+         FROM rou_pessoas
          WHERE nome ILIKE $1
          ORDER BY nome`,
         [`%${search}%`],
@@ -19,7 +19,7 @@ export class PessoasService {
     if (limit && limit > 0) {
       return this.db.query(
         `SELECT id, nome, telefone, endereco, bairro, qtd_filhos, created_at
-         FROM pessoas_roupas
+         FROM rou_pessoas
          ORDER BY created_at DESC
          LIMIT $1`,
         [limit],
@@ -27,7 +27,7 @@ export class PessoasService {
     }
     return this.db.query(
       `SELECT id, nome, telefone, endereco, bairro, qtd_filhos, created_at
-       FROM pessoas_roupas
+       FROM rou_pessoas
        ORDER BY nome`,
     );
   }
@@ -35,7 +35,7 @@ export class PessoasService {
   async findOne(id: string) {
     const pessoa = await this.db.queryOne(
       `SELECT id, nome, telefone, endereco, bairro, qtd_filhos, created_at, updated_at
-       FROM pessoas_roupas WHERE id = $1`,
+       FROM rou_pessoas WHERE id = $1`,
       [id],
     );
     if (!pessoa) throw new NotFoundException('Pessoa não encontrada');
@@ -44,7 +44,7 @@ export class PessoasService {
 
   async create(dto: CreatePessoaDto) {
     return this.db.queryOne(
-      `INSERT INTO pessoas_roupas (nome, telefone, endereco, bairro, qtd_filhos)
+      `INSERT INTO rou_pessoas (nome, telefone, endereco, bairro, qtd_filhos)
        VALUES ($1, $2, $3, $4, $5)
        RETURNING id, nome, telefone, endereco, bairro, qtd_filhos, created_at, updated_at`,
       [dto.nome, dto.telefone ?? null, dto.endereco ?? null, dto.bairro ?? null, dto.qtd_filhos ?? 0],
@@ -54,7 +54,7 @@ export class PessoasService {
   async update(id: string, dto: UpdatePessoaDto) {
     await this.findOne(id);
     return this.db.queryOne(
-      `UPDATE pessoas_roupas
+      `UPDATE rou_pessoas
        SET nome        = COALESCE($2, nome),
            telefone    = COALESCE($3, telefone),
            endereco    = COALESCE($4, endereco),
@@ -69,14 +69,14 @@ export class PessoasService {
 
   async remove(id: string) {
     await this.findOne(id);
-    await this.db.query(`DELETE FROM pessoas_roupas WHERE id = $1`, [id]);
+    await this.db.query(`DELETE FROM rou_pessoas WHERE id = $1`, [id]);
   }
 
   async checkDuplicate(nome: string, telefone?: string, excludeId?: string): Promise<{ campo: string; nome: string } | null> {
     const excludeClause = excludeId ? `AND id != $2` : '';
 
     const porNome = await this.db.queryOne<{ nome: string }>(
-      `SELECT nome FROM pessoas_roupas WHERE LOWER(TRIM(nome)) = LOWER(TRIM($1)) ${excludeClause}`,
+      `SELECT nome FROM rou_pessoas WHERE LOWER(TRIM(nome)) = LOWER(TRIM($1)) ${excludeClause}`,
       excludeId ? [nome, excludeId] : [nome],
     );
     if (porNome) return { campo: 'nome', nome: porNome.nome };
@@ -84,7 +84,7 @@ export class PessoasService {
     if (telefone) {
       const telLimpo = telefone.replace(/\D/g, '');
       const porTel = await this.db.queryOne<{ nome: string }>(
-        `SELECT nome FROM pessoas_roupas WHERE REGEXP_REPLACE(telefone, '\\D', '', 'g') = $1 ${excludeClause}`,
+        `SELECT nome FROM rou_pessoas WHERE REGEXP_REPLACE(telefone, '\\D', '', 'g') = $1 ${excludeClause}`,
         excludeId ? [telLimpo, excludeId] : [telLimpo],
       );
       if (porTel) return { campo: 'telefone', nome: porTel.nome };

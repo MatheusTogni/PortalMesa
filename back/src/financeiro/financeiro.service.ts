@@ -16,18 +16,18 @@ export class FinanceiroService {
 
   async findAllCategorias() {
     return this.db.query(
-      `SELECT id, nome, created_at FROM financeiro_categorias ORDER BY nome`,
+      `SELECT id, nome, created_at FROM fin_categorias ORDER BY nome`,
     );
   }
 
   async createCategoria(dto: CreateFinanceiroCategoriaDto) {
     const existente = await this.db.queryOne(
-      `SELECT id FROM financeiro_categorias WHERE LOWER(nome) = LOWER($1)`,
+      `SELECT id FROM fin_categorias WHERE LOWER(nome) = LOWER($1)`,
       [dto.nome],
     );
     if (existente) throw new ConflictException('Já existe uma categoria com esse nome');
     return this.db.queryOne(
-      `INSERT INTO financeiro_categorias (nome) VALUES ($1)
+      `INSERT INTO fin_categorias (nome) VALUES ($1)
        RETURNING id, nome, created_at`,
       [dto.nome],
     );
@@ -35,21 +35,21 @@ export class FinanceiroService {
 
   async updateCategoria(id: string, dto: UpdateFinanceiroCategoriaDto) {
     const categoria = await this.db.queryOne(
-      `SELECT id FROM financeiro_categorias WHERE id = $1`,
+      `SELECT id FROM fin_categorias WHERE id = $1`,
       [id],
     );
     if (!categoria) throw new NotFoundException('Categoria não encontrada');
 
     if (dto.nome) {
       const existente = await this.db.queryOne(
-        `SELECT id FROM financeiro_categorias WHERE LOWER(nome) = LOWER($1) AND id <> $2`,
+        `SELECT id FROM fin_categorias WHERE LOWER(nome) = LOWER($1) AND id <> $2`,
         [dto.nome, id],
       );
       if (existente) throw new ConflictException('Já existe uma categoria com esse nome');
     }
 
     return this.db.queryOne(
-      `UPDATE financeiro_categorias SET nome = COALESCE($2, nome) WHERE id = $1
+      `UPDATE fin_categorias SET nome = COALESCE($2, nome) WHERE id = $1
        RETURNING id, nome, created_at`,
       [id, dto.nome ?? null],
     );
@@ -57,18 +57,18 @@ export class FinanceiroService {
 
   async removeCategoria(id: string) {
     const categoria = await this.db.queryOne(
-      `SELECT id FROM financeiro_categorias WHERE id = $1`,
+      `SELECT id FROM fin_categorias WHERE id = $1`,
       [id],
     );
     if (!categoria) throw new NotFoundException('Categoria não encontrada');
 
     const emUso = await this.db.queryOne(
-      `SELECT id FROM financeiro_lancamentos WHERE categoria_id = $1 LIMIT 1`,
+      `SELECT id FROM fin_lancamentos WHERE categoria_id = $1 LIMIT 1`,
       [id],
     );
     if (emUso) throw new ConflictException('Categoria possui lançamentos vinculados e não pode ser apagada');
 
-    await this.db.query(`DELETE FROM financeiro_categorias WHERE id = $1`, [id]);
+    await this.db.query(`DELETE FROM fin_categorias WHERE id = $1`, [id]);
   }
 
   async findAllLancamentos(dataInicio?: string, dataFim?: string) {
@@ -88,8 +88,8 @@ export class FinanceiroService {
 
     return this.db.query(
       `SELECT ${CAMPOS_LANCAMENTO}
-       FROM financeiro_lancamentos l
-       JOIN financeiro_categorias c ON c.id = l.categoria_id
+       FROM fin_lancamentos l
+       JOIN fin_categorias c ON c.id = l.categoria_id
        ${where}
        ORDER BY l.data DESC, l.created_at DESC`,
       params,
@@ -99,8 +99,8 @@ export class FinanceiroService {
   async findOneLancamento(id: string) {
     const lancamento = await this.db.queryOne(
       `SELECT ${CAMPOS_LANCAMENTO}
-       FROM financeiro_lancamentos l
-       JOIN financeiro_categorias c ON c.id = l.categoria_id
+       FROM fin_lancamentos l
+       JOIN fin_categorias c ON c.id = l.categoria_id
        WHERE l.id = $1`,
       [id],
     );
@@ -110,7 +110,7 @@ export class FinanceiroService {
 
   private async assertCategoriaExiste(categoriaId: string) {
     const categoria = await this.db.queryOne(
-      `SELECT id FROM financeiro_categorias WHERE id = $1`,
+      `SELECT id FROM fin_categorias WHERE id = $1`,
       [categoriaId],
     );
     if (!categoria) throw new NotFoundException('Categoria não encontrada');
@@ -120,7 +120,7 @@ export class FinanceiroService {
     await this.assertCategoriaExiste(dto.categoria_id);
 
     const criado = await this.db.queryOne<{ id: string }>(
-      `INSERT INTO financeiro_lancamentos (categoria_id, tipo, descricao, valor, data, observacoes)
+      `INSERT INTO fin_lancamentos (categoria_id, tipo, descricao, valor, data, observacoes)
        VALUES ($1, $2, $3, $4, $5, $6)
        RETURNING id`,
       [dto.categoria_id, dto.tipo, dto.descricao, dto.valor, dto.data, dto.observacoes ?? null],
@@ -133,7 +133,7 @@ export class FinanceiroService {
     if (dto.categoria_id) await this.assertCategoriaExiste(dto.categoria_id);
 
     await this.db.query(
-      `UPDATE financeiro_lancamentos
+      `UPDATE fin_lancamentos
        SET categoria_id = COALESCE($2, categoria_id),
            tipo          = COALESCE($3, tipo),
            descricao     = COALESCE($4, descricao),
@@ -157,6 +157,6 @@ export class FinanceiroService {
 
   async removeLancamento(id: string) {
     await this.findOneLancamento(id);
-    await this.db.query(`DELETE FROM financeiro_lancamentos WHERE id = $1`, [id]);
+    await this.db.query(`DELETE FROM fin_lancamentos WHERE id = $1`, [id]);
   }
 }

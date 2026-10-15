@@ -35,21 +35,22 @@ Backend (`back/`) é consumido pelo `front`.
 
 `front` tem 3 módulos:
 
-- `roupas` — doação de roupas para beneficiários (tabela `pessoas_roupas`, `movimentacoes_roupas`). Menu: Dashboard (`/roupas`, KPIs + gráficos calculados no front a partir de `roupasApi.list()`/`pessoasApi.list()`), Roupas (`/roupas/doacoes`, lista de doações) e Pessoas (`/roupas/pessoas`)
+- `roupas` — doação de roupas para beneficiários (tabelas `rou_pessoas`, `rou_movimentacoes`). Menu: Dashboard (`/roupas`, KPIs + gráficos calculados no front a partir de `roupasApi.list()`/`pessoasApi.list()`), Roupas (`/roupas/doacoes`, lista de doações) e Pessoas (`/roupas/pessoas`)
 - `admin` — painel administrativo com relatórios consolidados (roupas) e gestão de usuários/permissões
-- `financeiro` — lançamentos de entrada/saída com categorias cadastráveis (tabelas `financeiro_categorias`, `financeiro_lancamentos`), sem vínculo com pessoas/famílias
+- `financeiro` — lançamentos de entrada/saída com categorias cadastráveis (tabelas `fin_categorias`, `fin_lancamentos`), sem vínculo com pessoas/famílias
 
-O módulo `familias` (tabelas `familias`, `pessoas_acompanhamento`) foi removido do front e do back; `back/sql/002_remove_familias.sql` remove as tabelas.
+O módulo `familias` foi removido do front e do back, e suas tabelas não existem mais no schema.
 
-Os módulos `esportes`/`artes` (chamadas de frequência) existiam no frontend legado (removido) e **não foram portados** para o `front`. O backend (`atividades/`, tabelas relacionadas) continua intacto, apenas não é mais consumido pelo `front`.
+Os módulos `esportes`/`artes` (chamadas de frequência) existiam no frontend legado (removido) e **não foram portados** para o `front`. Suas tabelas foram removidas do schema; o código `back/src/atividades/` ainda existe, mas não funciona sem as tabelas e deve ser removido.
 
 ### Permissões
 
-Cada usuário pode ter acesso a **múltiplos módulos** (não é mais um único `modulo` por usuário). Isso é modelado por uma tabela de junção `usuarios_modulos` (`usuario_id`, `modulo`), populada/gerenciada via o módulo admin. O JWT carrega `modulos: string[]` (não mais `modulo: string`).
+Cada usuário pode ter acesso a **múltiplos módulos** (não é mais um único `modulo` por usuário). Isso é modelado por uma tabela de junção `sis_usuarios_modulos` (`usuario_id`, `modulo`), populada/gerenciada via o módulo admin. O JWT carrega `modulos: string[]` (não mais `modulo: string`).
 
-- Backend: `back/src/auth/jwt.guard.ts` (`RequireModulo(...modulos)` checa se há interseção entre os módulos exigidos pela rota e `request.user.modulos`), `back/src/auth/auth.service.ts` (login monta `modulos` via join com `usuarios_modulos`).
+- Backend: `back/src/auth/jwt.guard.ts` (`RequireModulo(...modulos)` checa se há interseção entre os módulos exigidos pela rota e `request.user.modulos`), `back/src/auth/auth.service.ts` (login monta `modulos` via join com `sis_usuarios_modulos`).
 - Frontend: `front/src/stores/auth.store.ts` expõe `hasModulo(modulo)`; o menu lateral (`AppShell.vue`) e o router guard filtram/bloqueiam rotas com base nisso.
-- SQL de setup em `back/sql/` (sem framework de migration — scripts numerados rodados manualmente via psql).
+- SQL em `back/sql/000_schema_base.sql` — arquivo único com o schema completo atual + usuário admin inicial (sem framework de migration, rodado manualmente via psql).
+- **Prefixo obrigatório nas tabelas por módulo**: `sis_` (usuários/permissões, compartilhadas), `rou_` (roupas), `fin_` (financeiro). Tabelas de um módulo admin próprio usariam `adm_`. Sem repetir o módulo no restante do nome (`rou_pessoas`, não `rou_pessoas_roupas`).
 
 O usuário faz login e vê no menu lateral apenas os módulos aos quais tem acesso. Não há mais redirect fixo baseado em um único módulo — o primeiro módulo permitido (ordem de prioridade `roupas > admin`) é usado como destino pós-login.
 
@@ -78,17 +79,17 @@ back/src/
   financeiro/                    ← CRUD de categorias e lançamentos (@RequireModulo('financeiro'))
   auth/                          ← login JWT com modulos: string[]
 
-back/sql/                        ← scripts SQL numerados, sem framework de migration (000_schema_base.sql = schema completo atual, 001_seed_admin.sql, 002_remove_familias.sql)
+back/sql/                        ← 000_schema_base.sql = schema completo atual (tabelas com prefixo sis_/rou_/fin_) + seed do admin
 ```
 
 ## Backend
 
-- Raw SQL em todos os serviços via `this.db.query()`, `this.db.queryOne()` e `this.db.withTransaction()` (para operações que tocam mais de uma tabela, como CRUD de usuário + `usuarios_modulos`)
+- Raw SQL em todos os serviços via `this.db.query()`, `this.db.queryOne()` e `this.db.withTransaction()` (para operações que tocam mais de uma tabela, como CRUD de usuário + `sis_usuarios_modulos`)
 - IDs são UUID (PostgreSQL)
 - Autenticação via `@RequireModulo('nome_do_modulo')` nos controllers — restringe acesso checando se o módulo exigido está presente no array `modulos` do usuário (JWT)
 - Variáveis de ambiente: `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASS`, `DB_NAME`, `JWT_SECRET`
 - **Sempre criar DTOs para toda entrada de dados** (create, update, query params), usando `class-validator` para validação (`@IsString()`, `@IsNotEmpty()`, `@IsOptional()`, `@IsArray()`, etc.)
-- **Não há framework de migration** — alterações de schema vão em `back/sql/NNN_descricao.sql`, script numerado rodado manualmente
+- **Não há framework de migration** — o `000_schema_base.sql` deve sempre refletir o schema atual; alterações em banco já existente são aplicadas manualmente via psql e refletidas nesse arquivo
 
 ## Layout responsivo e PWA (`front`)
 
