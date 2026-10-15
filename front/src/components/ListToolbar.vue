@@ -14,10 +14,16 @@ const emit = defineEmits(['search-enter'])
 
 <template>
   <div class="list-toolbar" :class="{ 'no-search': !searchPlaceholder }">
-    <IconField v-if="searchPlaceholder" class="toolbar-search">
-      <InputIcon class="pi pi-search" />
-      <InputText v-model="search" :placeholder="searchPlaceholder" fluid @keyup.enter="emit('search-enter')" />
-    </IconField>
+    <div v-if="searchPlaceholder || $slots.filters" class="toolbar-search-row">
+      <IconField v-if="searchPlaceholder" class="toolbar-search">
+        <InputIcon class="pi pi-search" />
+        <InputText v-model="search" :placeholder="searchPlaceholder" fluid @keyup.enter="emit('search-enter')" />
+      </IconField>
+
+      <div v-if="$slots.filters" class="toolbar-filters">
+        <slot name="filters" />
+      </div>
+    </div>
 
     <div v-if="$slots.actions" class="toolbar-actions">
       <slot name="actions" />
@@ -30,7 +36,6 @@ const emit = defineEmits(['search-enter'])
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
   gap: 12px;
   margin-bottom: 20px;
 }
@@ -39,8 +44,17 @@ const emit = defineEmits(['search-enter'])
   justify-content: flex-end;
 }
 
+.toolbar-search-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .toolbar-search {
-  flex: 1 1 260px;
+  flex: 0 1 420px;
+  min-width: 0;
 }
 
 .toolbar-search :deep(.p-inputtext) {
@@ -48,10 +62,36 @@ const emit = defineEmits(['search-enter'])
   border-color: var(--border);
 }
 
+.toolbar-filters,
 .toolbar-actions {
   display: flex;
   align-items: center;
   gap: 8px;
-  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .list-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .toolbar-search {
+    flex: 1 1 auto;
+  }
+
+  .toolbar-filters :deep(.p-button-label) {
+    display: none;
+  }
+
+  .toolbar-filters :deep(.p-button) {
+    gap: 0;
+  }
+
+  .toolbar-actions > :deep(.p-button) {
+    flex: 1;
+  }
 }
 </style>

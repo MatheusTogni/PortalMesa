@@ -107,9 +107,11 @@ onMounted(loadData)
 <template>
   <div class="roupas-page">
     <ListToolbar v-model:search="search" search-placeholder="Buscar por pessoa...">
+      <template #filters>
+        <Button :label="filtroAtualLabel" icon="pi pi-filter" class="btn-soft" :aria-label="`Filtrar: ${filtroAtualLabel}`" @click="filtrosOpen = true" />
+      </template>
       <template #actions>
         <Button label="Nova Doação" icon="pi pi-plus" severity="success" @click="novaDoacaoOpen = true" />
-        <Button :label="filtroAtualLabel" icon="pi pi-filter" class="btn-soft" @click="filtrosOpen = true" />
       </template>
     </ListToolbar>
 

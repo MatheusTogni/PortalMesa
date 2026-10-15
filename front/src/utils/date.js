@@ -7,5 +7,5 @@ export function parseLocalDate(str) {
 export function formatDate(str) {
   const d = parseLocalDate(str)
   if (isNaN(d)) return '—'
-  return d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })
+  return d.toLocaleDateString('pt-BR')
 }

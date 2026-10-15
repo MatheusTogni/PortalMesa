@@ -16,6 +16,7 @@ import { roupasApi } from '@/api/roupas.api'
 import { pessoasApi } from '@/api/pessoas.api'
 import { useNotify } from '@/composables/useNotify'
 import PessoaFormDialog from '@/components/PessoaFormDialog.vue'
+import { formatDate } from '@/utils/date'
 
 const { notify } = useNotify()
 
@@ -76,12 +77,6 @@ const schema = z.object({
 })
 
 const resolver = zodResolver(schema)
-
-function formatDate(dateStr) {
-  if (!dateStr) return ''
-  const [y, m, d] = dateStr.split('T')[0].split('-').map(Number)
-  return new Date(y, m - 1, d).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })
-}
 
 async function onPessoaSelected(event) {
   const pessoa = event.value

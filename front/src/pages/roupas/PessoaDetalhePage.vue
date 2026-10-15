@@ -8,6 +8,7 @@ import { roupasApi } from '@/api/roupas.api'
 import { useNotify } from '@/composables/useNotify'
 import PessoaFormDialog from '@/components/PessoaFormDialog.vue'
 import MovimentacaoFormDialog from '@/components/MovimentacaoFormDialog.vue'
+import { formatDate } from '@/utils/date'
 
 const props = defineProps({ pessoaId: String })
 const emit = defineEmits(['deleted'])
@@ -28,10 +29,6 @@ const totais = ref(null)
 const pessoaFormOpen = ref(false)
 const movFormOpen = ref(false)
 const movEditando = ref(null)
-
-function formatDate(dateStr) {
-  return new Date(dateStr).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })
-}
 
 function openEditMov(mov) {
   movEditando.value = mov

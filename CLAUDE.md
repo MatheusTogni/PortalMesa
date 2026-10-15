@@ -25,6 +25,9 @@ Após cada melhoria ou atualização no projeto, revisar este arquivo e verifica
   - Confirmação de exclusão: `acceptProps: { severity: 'danger' }`, `rejectProps: { severity: 'secondary', class: 'btn-soft' }`.
 - **Campos de formulário sempre com floating label**, nunca label separado acima do campo. Padrão: `<FloatLabel variant="on"><InputText id="x" name="x" fluid /><label for="x">Label</label></FloatLabel>`.
 - **Validação de formulário via `@primevue/forms` + `zod`** — `<Form :resolver="zodResolver(schema)" @submit="...">`, erros exibidos com `<Message v-if="$form.campo?.invalid">`.
+- **Barra de listagem via `components/ListToolbar.vue`**: `v-model:search` + `search-placeholder`, slot `#filters` (botão de filtro, fica ao lado da busca e vira só ícone em telas ≤640px) e slot `#actions` (botões de criar; no mobile ocupam a largura toda numa linha abaixo).
+- **Datas exibidas sempre via `formatDate()` de `src/utils/date.js`** (formato `dd/mm/aaaa`), nunca `toLocaleDateString` direto nem helper local.
+- **Altura dos campos** vem do preset em `main.ts` (`formField.paddingY: 0.5rem`, ~40px, igual aos botões) — não sobrescrever por tela.
 - **Confirmação de exclusão via `useConfirm()`** (PrimeVue `ConfirmationService`), nunca dialog customizado — `confirm.require({ message, header, icon, acceptProps, rejectProps, accept })`.
 - **Notificações via `useNotify()`** (`src/composables/useNotify.ts`, wrapper sobre `useToast()`), chamado como `notify(mensagem, tipo)`.
 - **Gráficos via `primevue/chart`** (Chart.js). Cores de série fixas por categoria: roupas `#2a78d6`, calçados `#eb6834`, acessórios `#1baf7a`.

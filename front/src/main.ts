@@ -30,14 +30,14 @@ const MesaPreset = definePreset(Aura, {
     },
     formField: {
       paddingX: '0.875rem',
-      paddingY: '0.75rem',
+      paddingY: '0.5rem',
       sm: {
         paddingX: '0.75rem',
-        paddingY: '0.5rem',
+        paddingY: '0.375rem',
       },
       lg: {
         paddingX: '1rem',
-        paddingY: '0.875rem',
+        paddingY: '0.75rem',
       },
     },
   },
