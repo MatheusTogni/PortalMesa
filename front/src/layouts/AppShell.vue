@@ -22,8 +22,8 @@ const navItems = computed(() => [
     icon: modulosConfig.roupas.icone,
     to: '/roupas',
     submenus: [
-      { label: 'Consultar Doações', icon: 'pi pi-chart-bar', to: '/roupas' },
-      { label: 'Consultar Pessoas', icon: 'pi pi-users', to: '/roupas/pessoas' },
+      { label: 'Doações', icon: 'pi pi-chart-bar', to: '/roupas' },
+      { label: 'Pessoas', icon: 'pi pi-users', to: '/roupas/pessoas' },
     ],
   },
   auth.hasModulo('admin') && { modulo: 'admin', label: modulosConfig.admin.label, icon: modulosConfig.admin.icone, to: '/admin' },
