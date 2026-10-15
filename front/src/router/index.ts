@@ -38,31 +38,6 @@ const router = createRouter({
           meta: { modulo: 'roupas', title: 'Detalhe da Pessoa' },
         },
         {
-          path: 'familias',
-          component: () => import('@/pages/familias/FamiliasListPage.vue'),
-          meta: { modulo: 'familias', title: 'Consultar Famílias' },
-        },
-        {
-          path: 'familias/nova',
-          component: () => import('@/pages/familias/NovaFamiliaPage.vue'),
-          meta: { modulo: 'familias', title: 'Nova Família' },
-        },
-        {
-          path: 'familias/:id',
-          component: () => import('@/pages/familias/FamiliaDetalhePage.vue'),
-          meta: { modulo: 'familias', title: 'Detalhe da Família' },
-        },
-        {
-          path: 'familias-pessoas',
-          component: () => import('@/pages/familias/PessoasAcompanhamentoPage.vue'),
-          meta: { modulo: 'familias', title: 'Consultar Pessoas' },
-        },
-        {
-          path: 'familias-pessoas/cadastrar',
-          component: () => import('@/pages/familias/CadastrarPessoaAcompanhamentoPage.vue'),
-          meta: { modulo: 'familias', title: 'Cadastrar Pessoas' },
-        },
-        {
           path: 'admin',
           component: () => import('@/pages/admin/AdminDashboardPage.vue'),
           meta: { modulo: 'admin', title: 'Administração' },

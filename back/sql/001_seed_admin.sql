@@ -9,4 +9,4 @@ WITH novo_usuario AS (
 )
 INSERT INTO usuarios_modulos (usuario_id, modulo)
 SELECT id, modulo
-FROM novo_usuario, unnest(ARRAY['roupas', 'familias', 'admin', 'financeiro']) AS modulo;
+FROM novo_usuario, unnest(ARRAY['roupas', 'admin', 'financeiro']) AS modulo;

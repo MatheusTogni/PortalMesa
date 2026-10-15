@@ -5,16 +5,6 @@
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
 -- ============================================================================
--- FAMÍLIAS (módulo `familias`)
--- ============================================================================
-
-CREATE TABLE familias (
-  id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  nome       TEXT NOT NULL,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
--- ============================================================================
 -- USUÁRIOS / PERMISSÕES (módulo `admin`)
 -- ============================================================================
 
@@ -26,7 +16,7 @@ CREATE TABLE usuarios (
   created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- modulo aceito hoje pela API: 'roupas' | 'familias' | 'admin' | 'financeiro' (back/src/admin/admin.dto.ts)
+-- modulo aceito hoje pela API: 'roupas' | 'admin' | 'financeiro' (back/src/admin/admin.dto.ts)
 CREATE TABLE usuarios_modulos (
   usuario_id UUID NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
   modulo     VARCHAR(30) NOT NULL,
@@ -44,7 +34,6 @@ CREATE TABLE pessoas_roupas (
   endereco    TEXT,
   bairro      TEXT,
   qtd_filhos  INTEGER NOT NULL DEFAULT 0,
-  familia_id  UUID REFERENCES familias(id) ON DELETE SET NULL, -- coluna legada: nenhuma query atual (back ou front) lê/grava este campo
   created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -59,28 +48,6 @@ CREATE TABLE movimentacoes_roupas (
   data_movimentacao  DATE NOT NULL DEFAULT CURRENT_DATE,
   observacoes        TEXT,
   created_at         TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
--- ============================================================================
--- FAMÍLIAS — pessoas de acompanhamento (módulo `familias`, tabela própria — não usa pessoas_roupas)
--- ============================================================================
-
-CREATE TABLE pessoas_acompanhamento (
-  id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  familia_id      UUID REFERENCES familias(id) ON DELETE SET NULL,
-  responsavel_id  UUID REFERENCES pessoas_acompanhamento(id) ON DELETE SET NULL,
-  nome            TEXT NOT NULL,
-  data_nascimento DATE,
-  genero          TEXT,
-  documento       TEXT,
-  telefone        TEXT,
-  nacionalidade   TEXT,
-  endereco        TEXT,
-  bairro          TEXT,
-  ativo           BOOLEAN NOT NULL DEFAULT true,
-  observacoes     TEXT,
-  created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 -- ============================================================================
@@ -110,7 +77,6 @@ CREATE TABLE alunos (
   telefone_responsavel  TEXT,
   observacoes           TEXT,
   ativo                 BOOLEAN NOT NULL DEFAULT true,
-  familia_id            UUID REFERENCES familias(id) ON DELETE SET NULL, -- coluna legada: nenhuma query atual (back ou front) lê/grava este campo
   created_at            TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at            TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );

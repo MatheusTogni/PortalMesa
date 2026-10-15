@@ -26,16 +26,6 @@ const navItems = computed(() => [
       { label: 'Consultar Pessoas', icon: 'pi pi-users', to: '/roupas/pessoas' },
     ],
   },
-  auth.hasModulo('familias') && {
-    modulo: 'familias',
-    label: modulosConfig.familias.label,
-    icon: modulosConfig.familias.icone,
-    to: '/familias',
-    submenus: [
-      { label: 'Consultar Famílias', icon: 'pi pi-home', to: '/familias' },
-      { label: 'Consultar Pessoas', icon: 'pi pi-users', to: '/familias-pessoas' },
-    ],
-  },
   auth.hasModulo('admin') && { modulo: 'admin', label: modulosConfig.admin.label, icon: modulosConfig.admin.icone, to: '/admin' },
   auth.hasModulo('financeiro') && {
     modulo: 'financeiro',

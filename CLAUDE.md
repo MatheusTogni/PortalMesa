@@ -32,12 +32,13 @@ Backend (`back/`) é consumido pelo `front`.
 
 ### Módulos
 
-`front` tem 4 módulos:
+`front` tem 3 módulos:
 
 - `roupas` — doação de roupas para beneficiários (tabela `pessoas_roupas`, `movimentacoes_roupas`)
-- `familias` — cadastro de famílias e vínculo de pessoas de acompanhamento (tabela `pessoas_acompanhamento`, própria desse módulo — não usa `pessoas_roupas`)
-- `admin` — painel administrativo com relatórios consolidados (roupas + famílias) e gestão de usuários/permissões
+- `admin` — painel administrativo com relatórios consolidados (roupas) e gestão de usuários/permissões
 - `financeiro` — lançamentos de entrada/saída com categorias cadastráveis (tabelas `financeiro_categorias`, `financeiro_lancamentos`), sem vínculo com pessoas/famílias
+
+O módulo `familias` (tabelas `familias`, `pessoas_acompanhamento`) foi removido do front e do back; `back/sql/002_remove_familias.sql` remove as tabelas.
 
 Os módulos `esportes`/`artes` (chamadas de frequência) existiam no frontend legado (removido) e **não foram portados** para o `front`. O backend (`atividades/`, tabelas relacionadas) continua intacto, apenas não é mais consumido pelo `front`.
 
@@ -49,21 +50,20 @@ Cada usuário pode ter acesso a **múltiplos módulos** (não é mais um único 
 - Frontend: `front/src/stores/auth.store.ts` expõe `hasModulo(modulo)`; o menu lateral (`AppShell.vue`) e o router guard filtram/bloqueiam rotas com base nisso.
 - SQL de setup em `back/sql/` (sem framework de migration — scripts numerados rodados manualmente via psql).
 
-O usuário faz login e vê no menu lateral apenas os módulos aos quais tem acesso. Não há mais redirect fixo baseado em um único módulo — o primeiro módulo permitido (ordem de prioridade `roupas > familias > admin`) é usado como destino pós-login.
+O usuário faz login e vê no menu lateral apenas os módulos aos quais tem acesso. Não há mais redirect fixo baseado em um único módulo — o primeiro módulo permitido (ordem de prioridade `roupas > admin`) é usado como destino pós-login.
 
 ## Estrutura de arquivos relevante (`front`)
 
 ```
 front/src/
-  config/modulos.js          ← cores, ícones e labels por módulo (roupas/familias/admin/financeiro)
+  config/modulos.js          ← cores, ícones e labels por módulo (roupas/admin/financeiro)
   config/icon-map.js         ← referência mdi → pi (PrimeIcons)
   layouts/AppShell.vue        ← layout único responsivo: sidebar fixa (desktop) / Drawer overlay (mobile), Toast + ConfirmDialog globais
   pages/roupas/               ← módulo de roupas
-  pages/familias/             ← módulo de famílias
   pages/admin/                ← módulo admin (gestão de usuários e permissões)
   pages/financeiro/           ← módulo financeiro (lançar + consultar, categorias cadastráveis inline)
   components/                 ← dialogs reutilizáveis + IconButton.vue
-  api/                        ← um arquivo .ts por domínio (pessoas, roupas, familias, pessoasAcompanhamento, admin, financeiro) + index.ts (axios + interceptors)
+  api/                        ← um arquivo .ts por domínio (pessoas, roupas, admin, financeiro) + index.ts (axios + interceptors)
   router/index.ts             ← guard via auth.store + rotas aninhadas sob AppShell
   stores/auth.store.ts        ← token JWT + user (modulos: string[], nome, id, login)
   composables/useNotify.ts    ← wrapper de useToast()
@@ -73,13 +73,11 @@ back/src/
   atividades/                    ← alunos, chamadas, frequências (legado, não consumido pelo front)
   pessoas/                       ← beneficiários do módulo roupas
   roupas/                        ← movimentações de doação
-  familias/                      ← famílias e vínculo de membros
-  pessoas-acompanhamento/        ← CRUD de pessoas_acompanhamento (@RequireModulo('familias'))
-  admin/                         ← relatórios consolidados (roupas+familias) e CRUD de usuários/permissões
+  admin/                         ← relatórios consolidados (roupas) e CRUD de usuários/permissões
   financeiro/                    ← CRUD de categorias e lançamentos (@RequireModulo('financeiro'))
   auth/                          ← login JWT com modulos: string[]
 
-back/sql/                        ← scripts SQL numerados, sem framework de migration (001_financeiro.sql é o primeiro; schema anterior a essa convenção não tem script correspondente)
+back/sql/                        ← scripts SQL numerados, sem framework de migration (000_schema_base.sql = schema completo atual, 001_seed_admin.sql, 002_remove_familias.sql)
 ```
 
 ## Backend

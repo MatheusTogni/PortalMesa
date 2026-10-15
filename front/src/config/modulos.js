@@ -6,14 +6,6 @@ export const modulosConfig = {
     avatarGradient: 'linear-gradient(135deg, #2563EB, #1D4ED8)',
     icone: 'pi pi-heart',
   },
-  familias: {
-    label: 'Famílias',
-    cor: '#0D9488',
-    corBar: '#0F766E',
-    corRgb: '13,148,136',
-    avatarGradient: 'linear-gradient(135deg, #0D9488, #0F766E)',
-    icone: 'pi pi-home',
-  },
   admin: {
     label: 'Administração',
     cor: '#B91C1C',

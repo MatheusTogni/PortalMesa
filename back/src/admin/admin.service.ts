@@ -9,15 +9,13 @@ export class AdminService {
   async getResumoGeral() {
     const [
       roupas,
-      familias,
       usuarios,
     ] = await Promise.all([
       this.getResumoRoupas(),
-      this.getResumoFamilias(),
       this.getUsuarios(),
     ]);
 
-    return { roupas, familias, usuarios };
+    return { roupas, usuarios };
   }
 
   async getResumoRoupas() {
@@ -28,16 +26,6 @@ export class AdminService {
         (SELECT COUNT(*)::int FROM movimentacoes_roupas WHERE tipo = 'saida') AS total_doacoes,
         (SELECT COALESCE(SUM(qtd_roupas + qtd_calcados + qtd_acessorios), 0)::int FROM movimentacoes_roupas WHERE tipo = 'saida') AS total_pecas_doadas,
         (SELECT COUNT(*)::int FROM movimentacoes_roupas WHERE created_at >= NOW() - INTERVAL '30 days') AS movimentacoes_ultimo_mes
-    `);
-    return stats;
-  }
-
-  async getResumoFamilias() {
-    const stats = await this.db.queryOne<any>(`
-      SELECT
-        (SELECT COUNT(*)::int FROM familias) AS total_familias,
-        (SELECT COUNT(*)::int FROM pessoas_acompanhamento WHERE familia_id IS NOT NULL) AS membros_vinculados,
-        (SELECT COUNT(*)::int FROM familias WHERE created_at >= NOW() - INTERVAL '30 days') AS familias_ultimo_mes
     `);
     return stats;
   }
@@ -149,13 +137,6 @@ export class AdminService {
       LIMIT 5
     `);
 
-    const familias = await this.db.query<any>(`
-      SELECT id, nome, created_at AS data, 'familias' AS modulo
-      FROM familias
-      ORDER BY created_at DESC
-      LIMIT 5
-    `);
-
-    return { roupas, familias };
+    return { roupas };
   }
 }
