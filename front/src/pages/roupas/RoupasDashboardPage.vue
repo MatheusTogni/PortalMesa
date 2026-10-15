@@ -62,7 +62,7 @@ const inicioPeriodo = computed(() => {
 })
 
 const movsPeriodo = computed(() =>
-  movements.value.filter((m) => m.tipo === 'saida' && parseLocalDate(m.data_movimentacao) >= inicioPeriodo.value),
+  movements.value.filter((m) => m.tipo === 'doacao' && parseLocalDate(m.data_movimentacao) >= inicioPeriodo.value),
 )
 
 const totalItens = (m) => m.qtd_roupas + m.qtd_calcados + m.qtd_acessorios

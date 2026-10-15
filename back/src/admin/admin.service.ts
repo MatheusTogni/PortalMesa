@@ -23,8 +23,8 @@ export class AdminService {
       SELECT
         (SELECT COUNT(*)::int FROM rou_pessoas) AS total_pessoas,
         (SELECT COUNT(*)::int FROM rou_movimentacoes) AS total_movimentacoes,
-        (SELECT COUNT(*)::int FROM rou_movimentacoes WHERE tipo = 'saida') AS total_doacoes,
-        (SELECT COALESCE(SUM(qtd_roupas + qtd_calcados + qtd_acessorios), 0)::int FROM rou_movimentacoes WHERE tipo = 'saida') AS total_pecas_doadas,
+        (SELECT COUNT(*)::int FROM rou_movimentacoes WHERE tipo = 'doacao') AS total_doacoes,
+        (SELECT COALESCE(SUM(qtd_roupas + qtd_calcados + qtd_acessorios), 0)::int FROM rou_movimentacoes WHERE tipo = 'doacao') AS total_pecas_doadas,
         (SELECT COUNT(*)::int FROM rou_movimentacoes WHERE created_at >= NOW() - INTERVAL '30 days') AS movimentacoes_ultimo_mes
     `);
     return stats;

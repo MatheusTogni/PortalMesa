@@ -4,7 +4,7 @@ export interface Movimentacao {
   id: string
   pessoa_id: string
   pessoa_nome?: string
-  tipo: 'entrada' | 'saida'
+  tipo: 'doacao' | 'venda'
   qtd_roupas: number
   qtd_calcados: number
   qtd_acessorios: number
@@ -14,9 +14,9 @@ export interface Movimentacao {
 }
 
 export interface TotalPessoa {
-  saida_roupas: number
-  saida_calcados: number
-  saida_acessorios: number
+  doado_roupas: number
+  doado_calcados: number
+  doado_acessorios: number
 }
 
 export type CreateMovimentacaoData = {

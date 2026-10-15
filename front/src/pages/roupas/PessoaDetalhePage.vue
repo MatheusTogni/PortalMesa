@@ -135,17 +135,17 @@ onMounted(loadData)
       <div class="totals-row">
         <div class="total-item">
           <div class="total-icon"><i class="pi pi-shopping-bag" /></div>
-          <div class="total-value">{{ totais.saida_roupas }}</div>
+          <div class="total-value">{{ totais.doado_roupas }}</div>
           <div class="total-label">Roupas</div>
         </div>
         <div class="total-item">
           <div class="total-icon"><i class="pi pi-box" /></div>
-          <div class="total-value">{{ totais.saida_calcados }}</div>
+          <div class="total-value">{{ totais.doado_calcados }}</div>
           <div class="total-label">Calçados (Pares)</div>
         </div>
         <div class="total-item">
           <div class="total-icon"><i class="pi pi-star" /></div>
-          <div class="total-value">{{ totais.saida_acessorios }}</div>
+          <div class="total-value">{{ totais.doado_acessorios }}</div>
           <div class="total-label">Acessórios</div>
         </div>
       </div>

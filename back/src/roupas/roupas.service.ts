@@ -30,22 +30,22 @@ export class RoupasService {
 
   async totalByPessoa(pessoaId: string) {
     const row = await this.db.queryOne<{
-      saida_roupas: string;
-      saida_calcados: string;
-      saida_acessorios: string;
+      doado_roupas: string;
+      doado_calcados: string;
+      doado_acessorios: string;
     }>(
       `SELECT
-         COALESCE(SUM(qtd_roupas),     0) AS saida_roupas,
-         COALESCE(SUM(qtd_calcados),   0) AS saida_calcados,
-         COALESCE(SUM(qtd_acessorios), 0) AS saida_acessorios
+         COALESCE(SUM(qtd_roupas),     0) AS doado_roupas,
+         COALESCE(SUM(qtd_calcados),   0) AS doado_calcados,
+         COALESCE(SUM(qtd_acessorios), 0) AS doado_acessorios
        FROM rou_movimentacoes
-       WHERE pessoa_id = $1 AND tipo = 'saida'`,
+       WHERE pessoa_id = $1 AND tipo = 'doacao'`,
       [pessoaId],
     );
     return {
-      saida_roupas:       Number(row?.saida_roupas ?? 0),
-      saida_calcados:     Number(row?.saida_calcados ?? 0),
-      saida_acessorios:   Number(row?.saida_acessorios ?? 0),
+      doado_roupas:       Number(row?.doado_roupas ?? 0),
+      doado_calcados:     Number(row?.doado_calcados ?? 0),
+      doado_acessorios:   Number(row?.doado_acessorios ?? 0),
     };
   }
 
@@ -57,7 +57,7 @@ export class RoupasService {
        RETURNING id, pessoa_id, tipo, qtd_roupas, qtd_calcados, qtd_acessorios, data_movimentacao, observacoes, created_at`,
       [
         dto.pessoa_id,
-        'saida',
+        'doacao',
         dto.qtd_roupas,
         dto.qtd_calcados,
         dto.qtd_acessorios,

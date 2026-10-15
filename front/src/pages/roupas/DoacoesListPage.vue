@@ -7,7 +7,7 @@ import Column from 'primevue/column'
 import Tag from 'primevue/tag'
 import { roupasApi } from '@/api/roupas.api'
 import { parseLocalDate, formatDate } from '@/utils/date'
-import { getTipoTagProps } from '@/utils/tipoMovimento'
+import { getTipoRoupaTagProps } from '@/utils/tipoMovimento'
 import { useNotify } from '@/composables/useNotify'
 import FiltroDataDialog from '@/components/FiltroDataDialog.vue'
 import NovaDoacaoDialog from '@/components/NovaDoacaoDialog.vue'
@@ -127,7 +127,7 @@ onMounted(loadData)
       <Column field="pessoa_nome" header="Pessoa" />
       <Column header="Tipo">
         <template #body="{ data }">
-          <Tag v-bind="getTipoTagProps(data.tipo)" />
+          <Tag v-bind="getTipoRoupaTagProps(data.tipo)" />
         </template>
       </Column>
       <Column header="Data">

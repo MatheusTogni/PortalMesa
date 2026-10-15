@@ -40,7 +40,7 @@ CREATE TABLE rou_pessoas (
 CREATE TABLE rou_movimentacoes (
   id                 UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   pessoa_id          UUID NOT NULL REFERENCES rou_pessoas(id) ON DELETE CASCADE,
-  tipo               TEXT NOT NULL DEFAULT 'saida',
+  tipo               TEXT NOT NULL DEFAULT 'doacao', -- 'doacao' | 'venda'
   qtd_roupas         INTEGER NOT NULL DEFAULT 0,
   qtd_calcados       INTEGER NOT NULL DEFAULT 0,
   qtd_acessorios     INTEGER NOT NULL DEFAULT 0,
