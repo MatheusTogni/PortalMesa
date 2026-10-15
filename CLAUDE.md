@@ -109,6 +109,10 @@ Layout único responsivo (não há mais dois shells separados por breakpoint com
 - **Telas estreitas**: sidebar vira um `Drawer` (overlay) acionado por botão hambúrguer numa topbar fina. Não há bottom navigation.
 - Todas as páginas são router-driven — não existem mais páginas "Desktop\*.vue" com navegação interna via `ref` fora do vue-router.
 
+### Versão
+
+A versão exibida no rodapé do menu lateral vem do campo `version` do `front/package.json` (injetada no build como `__APP_VERSION__` via `vite.config.ts`). Para lançar uma nova versão, basta alterar esse campo.
+
 ### PWA
 
 Configurado via `vite-plugin-pwa` no `vite.config.ts`. Service worker com `autoUpdate` e cache de API via `NetworkFirst`.

@@ -222,7 +222,12 @@ onMounted(loadData)
   font-size: 22px;
   font-weight: 800;
   color: var(--text-h);
-  margin-bottom: 8px;
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+
+.header-info {
+  min-width: 0;
 }
 
 .header-detail {
@@ -360,5 +365,22 @@ onMounted(loadData)
   font-style: italic;
   color: var(--p-text-muted-color);
   padding: 0 16px 14px;
+}
+
+@media (max-width: 640px) {
+  .header-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .header-actions,
+  .mov-row-actions {
+    flex-wrap: nowrap;
+  }
+
+  .header-actions > :deep(.p-button),
+  .mov-row-actions > :deep(.p-button) {
+    flex: 1;
+  }
 }
 </style>

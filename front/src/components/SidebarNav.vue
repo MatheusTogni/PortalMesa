@@ -1,7 +1,7 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import IconButton from '@/components/IconButton.vue'
+import Button from 'primevue/button'
 import { useAuthStore } from '@/stores/auth.store'
 import { useFavoritos } from '@/composables/useFavoritos'
 
@@ -18,13 +18,7 @@ const { isFavorito, toggleFavorito } = useFavoritos()
 
 const moduloExpandido = ref(null)
 
-const iniciais = computed(() => {
-  const partes = (auth.user?.nome ?? '').trim().split(/\s+/).filter(Boolean)
-  if (!partes.length) return '?'
-  const primeira = partes[0][0]
-  const ultima = partes.length > 1 ? partes[partes.length - 1][0] : ''
-  return (primeira + ultima).toUpperCase()
-})
+const versao = __APP_VERSION__
 
 function isSubmenuOpen(item) {
   return !!item.submenus && moduloExpandido.value === item.modulo
@@ -107,12 +101,11 @@ function handleLogout() {
     </nav>
 
     <div class="sidebar-footer">
-      <span class="user-avatar">{{ iniciais }}</span>
-      <div class="user-info">
-        <span class="user-nome">{{ auth.user?.nome }}</span>
-        <span class="user-login">{{ auth.user?.login }}</span>
+      <div class="system-info">
+        <span class="system-nome">Oficinas Mesa</span>
+        <span class="system-versao">Versão {{ versao }}</span>
       </div>
-      <IconButton icon="pi pi-sign-out" aria-label="Sair" size="small" class="btn-logout" @click="handleLogout" />
+      <Button label="Sair" icon="pi pi-sign-out" severity="secondary" fluid class="btn-logout" @click="handleLogout" />
     </div>
   </div>
 </template>
@@ -395,59 +388,38 @@ function handleLogout() {
 
 .sidebar-footer {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: 12px;
   margin: 12px;
-  padding: 10px 8px 10px 12px;
+  padding: 14px;
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.user-avatar {
-  width: 36px;
-  height: 36px;
+.system-info {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: #ffffff;
-  color: var(--brand-dark);
-  font-size: 13px;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.system-nome {
+  font-family: var(--font-heading);
+  font-size: 14px;
   font-weight: 700;
 }
 
-.user-info {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.user-nome,
-.user-login {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.user-nome {
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.user-login {
+.system-versao {
   font-size: 12px;
   color: rgba(255, 255, 255, 0.55);
 }
 
 .sidebar-footer :deep(.btn-logout) {
-  --p-button-text-secondary-color: rgba(255, 255, 255, 0.75);
-  --p-button-text-secondary-hover-background: rgba(239, 68, 68, 0.2);
-  --p-button-text-secondary-active-background: rgba(239, 68, 68, 0.3);
-}
-
-.sidebar-footer :deep(.btn-logout:hover) {
-  color: #fca5a5;
+  --p-button-secondary-background: rgba(255, 255, 255, 0.1);
+  --p-button-secondary-border-color: rgba(255, 255, 255, 0.12);
+  --p-button-secondary-hover-background: rgba(239, 68, 68, 0.25);
+  --p-button-secondary-hover-border-color: rgba(239, 68, 68, 0.35);
+  --p-button-secondary-active-background: rgba(239, 68, 68, 0.35);
+  --p-button-secondary-active-border-color: rgba(239, 68, 68, 0.45);
 }
 </style>
