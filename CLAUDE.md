@@ -20,6 +20,7 @@ Após cada melhoria ou atualização no projeto, revisar este arquivo e verifica
 - **Validação de formulário via `@primevue/forms` + `zod`** — `<Form :resolver="zodResolver(schema)" @submit="...">`, erros exibidos com `<Message v-if="$form.campo?.invalid">`.
 - **Confirmação de exclusão via `useConfirm()`** (PrimeVue `ConfirmationService`), nunca dialog customizado — `confirm.require({ message, header, icon, acceptProps, rejectProps, accept })`.
 - **Notificações via `useNotify()`** (`src/composables/useNotify.ts`, wrapper sobre `useToast()`), chamado como `notify(mensagem, tipo)`.
+- **Gráficos via `primevue/chart`** (Chart.js). Cores de série fixas por categoria: roupas `#2a78d6`, calçados `#eb6834`, acessórios `#1baf7a`.
 - Ícones usam PrimeIcons (`pi pi-*`). Mapeamento de referência de ícones antigos (mdi) em `src/config/icon-map.js`.
 
 ## Como o projeto funciona
@@ -34,7 +35,7 @@ Backend (`back/`) é consumido pelo `front`.
 
 `front` tem 3 módulos:
 
-- `roupas` — doação de roupas para beneficiários (tabela `pessoas_roupas`, `movimentacoes_roupas`)
+- `roupas` — doação de roupas para beneficiários (tabela `pessoas_roupas`, `movimentacoes_roupas`). Menu: Dashboard (`/roupas`, KPIs + gráficos calculados no front a partir de `roupasApi.list()`/`pessoasApi.list()`), Roupas (`/roupas/doacoes`, lista de doações) e Pessoas (`/roupas/pessoas`)
 - `admin` — painel administrativo com relatórios consolidados (roupas) e gestão de usuários/permissões
 - `financeiro` — lançamentos de entrada/saída com categorias cadastráveis (tabelas `financeiro_categorias`, `financeiro_lancamentos`), sem vínculo com pessoas/famílias
 

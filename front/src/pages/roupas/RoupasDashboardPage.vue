@@ -1,18 +1,14 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import Button from 'primevue/button'
+import SelectButton from 'primevue/selectbutton'
+import Chart from 'primevue/chart'
 import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
-import Tag from 'primevue/tag'
 import { roupasApi } from '@/api/roupas.api'
-import { parseLocalDate, formatDate } from '@/utils/date'
-import { getTipoTagProps } from '@/utils/tipoMovimento'
+import { pessoasApi } from '@/api/pessoas.api'
+import { parseLocalDate } from '@/utils/date'
 import { useNotify } from '@/composables/useNotify'
-import RelatoriosDialog from '@/components/RelatoriosDialog.vue'
-import FiltroDataDialog from '@/components/FiltroDataDialog.vue'
-import NovaDoacaoDialog from '@/components/NovaDoacaoDialog.vue'
-import ListToolbar from '@/components/ListToolbar.vue'
 import EmptyState from '@/components/EmptyState.vue'
 
 const { notify } = useNotify()
@@ -20,78 +16,233 @@ const router = useRouter()
 
 const loading = ref(false)
 const movements = ref([])
-const dateFilter = ref('all')
-const search = ref('')
+const pessoas = ref([])
+const periodo = ref('12m')
 
-const relatorioOpen = ref(false)
-const novaDoacaoOpen = ref(false)
-
-const filtrosOpen = ref(false)
-const customDateStart = ref(null)
-const customDateEnd = ref(null)
-
-const filters = [
-  { label: 'Tudo', value: 'all' },
+const periodos = [
   { label: 'Este mês', value: 'month' },
-  { label: 'Esta semana', value: 'week' },
-  { label: 'Hoje', value: 'today' },
-  { label: 'Personalizado', value: 'custom' },
+  { label: '3 meses', value: '3m' },
+  { label: '12 meses', value: '12m' },
+  { label: 'Tudo', value: 'all' },
 ]
 
-const filtroAtualLabel = computed(() => filters.find((f) => f.value === dateFilter.value)?.label ?? 'Filtros')
+const CATEGORIAS = [
+  { key: 'qtd_roupas', label: 'Roupas', cor: '#2a78d6' },
+  { key: 'qtd_calcados', label: 'Calçados', cor: '#eb6834' },
+  { key: 'qtd_acessorios', label: 'Acessórios', cor: '#1baf7a' },
+]
 
-function aplicarFiltro({ filtro, customStart, customEnd }) {
-  dateFilter.value = filtro
-  if (filtro === 'custom') {
-    customDateStart.value = customStart
-    customDateEnd.value = customEnd
-  }
-}
+const TEXT_MUTED = '#6b7280'
+const GRID = '#e5e7eb'
 
-function startOf(unit) {
+const numberFmt = new Intl.NumberFormat('pt-BR')
+const fmt = (n) => numberFmt.format(n)
+
+function hoje() {
   const d = new Date()
-  if (unit === 'today') return new Date(d.getFullYear(), d.getMonth(), d.getDate())
-  if (unit === 'month') return new Date(d.getFullYear(), d.getMonth(), 1)
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate())
+}
+
+function inicioSemana(d) {
   const day = d.getDay()
-  const diff = d.getDate() - day + (day === 0 ? -6 : 1)
-  return new Date(d.getFullYear(), d.getMonth(), diff)
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() - (day === 0 ? 6 : day - 1))
 }
 
-function filterUnit() {
-  if (dateFilter.value === 'month') return 'month'
-  if (dateFilter.value === 'week') return 'week'
-  return 'today'
+const inicioPeriodo = computed(() => {
+  const h = hoje()
+  if (periodo.value === 'month') return new Date(h.getFullYear(), h.getMonth(), 1)
+  if (periodo.value === '3m') return inicioSemana(new Date(h.getFullYear(), h.getMonth() - 3, h.getDate()))
+  if (periodo.value === '12m') return new Date(h.getFullYear(), h.getMonth() - 11, 1)
+  if (!movements.value.length) return new Date(h.getFullYear(), h.getMonth(), 1)
+  const primeira = movements.value.reduce((min, m) => {
+    const d = parseLocalDate(m.data_movimentacao)
+    return d < min ? d : min
+  }, h)
+  return new Date(primeira.getFullYear(), primeira.getMonth(), 1)
+})
+
+const movsPeriodo = computed(() =>
+  movements.value.filter((m) => m.tipo === 'saida' && parseLocalDate(m.data_movimentacao) >= inicioPeriodo.value),
+)
+
+const totalItens = (m) => m.qtd_roupas + m.qtd_calcados + m.qtd_acessorios
+
+const kpis = computed(() => {
+  const list = movsPeriodo.value
+  const itens = list.reduce((acc, m) => acc + totalItens(m), 0)
+  const atendidas = new Set(list.map((m) => m.pessoa_id)).size
+  const novas = pessoas.value.filter((p) => new Date(p.created_at) >= inicioPeriodo.value).length
+  return [
+    { label: 'Doações', valor: fmt(list.length), icon: 'pi pi-heart', sub: 'registradas no período' },
+    {
+      label: 'Itens doados',
+      valor: fmt(itens),
+      icon: 'pi pi-box',
+      sub: list.length ? `${(itens / list.length).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} por doação` : 'nenhuma doação',
+    },
+    { label: 'Pessoas atendidas', valor: fmt(atendidas), icon: 'pi pi-user', sub: 'receberam ao menos uma doação' },
+    { label: 'Pessoas cadastradas', valor: fmt(pessoas.value.length), icon: 'pi pi-users', sub: `${fmt(novas)} novas no período` },
+  ]
+})
+
+const granularidade = computed(() => {
+  if (periodo.value === 'month') return 'day'
+  if (periodo.value === '3m') return 'week'
+  return 'month'
+})
+
+function chaveBucket(d) {
+  if (granularidade.value === 'day') return d.toDateString()
+  if (granularidade.value === 'week') return inicioSemana(d).toDateString()
+  return `${d.getFullYear()}-${d.getMonth()}`
 }
 
-const filteredMovements = computed(() => {
-  let list
-  if (dateFilter.value === 'all') {
-    list = movements.value
-  } else if (dateFilter.value === 'custom') {
-    const start = customDateStart.value
-    const end = customDateEnd.value
-    list = movements.value.filter((m) => {
-      const d = parseLocalDate(m.data_movimentacao)
-      return start && end && d >= start && d <= end
-    })
-  } else {
-    list = movements.value.filter((m) => parseLocalDate(m.data_movimentacao) >= startOf(filterUnit()))
+function labelBucket(d) {
+  if (granularidade.value === 'month') {
+    const mes = d.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')
+    return `${mes}/${String(d.getFullYear()).slice(2)}`
   }
-  const termo = search.value.trim().toLowerCase()
-  if (termo) {
-    list = list.filter((m) => m.pessoa_nome?.toLowerCase().includes(termo))
+  return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })
+}
+
+const buckets = computed(() => {
+  const list = []
+  const fim = hoje()
+  let d = granularidade.value === 'week' ? inicioSemana(inicioPeriodo.value) : new Date(inicioPeriodo.value)
+  while (d <= fim) {
+    list.push({ chave: chaveBucket(d), label: labelBucket(d), totais: { qtd_roupas: 0, qtd_calcados: 0, qtd_acessorios: 0 } })
+    if (granularidade.value === 'day') d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)
+    else if (granularidade.value === 'week') d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 7)
+    else d = new Date(d.getFullYear(), d.getMonth() + 1, 1)
   }
-  return [...list].sort((a, b) => {
-    const diff = parseLocalDate(b.data_movimentacao).getTime() - parseLocalDate(a.data_movimentacao).getTime()
-    return diff !== 0 ? diff : new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-  })
+  const porChave = new Map(list.map((b) => [b.chave, b]))
+  for (const m of movsPeriodo.value) {
+    const b = porChave.get(chaveBucket(parseLocalDate(m.data_movimentacao)))
+    if (!b) continue
+    for (const c of CATEGORIAS) b.totais[c.key] += m[c.key]
+  }
+  return list
+})
+
+const tituloEvolucao = computed(() => {
+  if (granularidade.value === 'day') return 'Itens doados por dia'
+  if (granularidade.value === 'week') return 'Itens doados por semana'
+  return 'Itens doados por mês'
+})
+
+const tooltipBase = {
+  backgroundColor: '#111827',
+  padding: 10,
+  cornerRadius: 8,
+  boxPadding: 4,
+  usePointStyle: true,
+  callbacks: { label: (ctx) => ` ${ctx.dataset.label}: ${fmt(ctx.parsed[ctx.chart.options.indexAxis === 'y' ? 'x' : 'y'])}` },
+}
+
+const evolucaoData = computed(() => ({
+  labels: buckets.value.map((b) => b.label),
+  datasets: CATEGORIAS.map((c) => ({
+    label: c.label,
+    data: buckets.value.map((b) => b.totais[c.key]),
+    backgroundColor: c.cor,
+    borderColor: '#ffffff',
+    borderWidth: { top: 2 },
+    borderRadius: 4,
+    borderSkipped: 'bottom',
+    maxBarThickness: 32,
+  })),
+}))
+
+const evolucaoOptions = {
+  maintainAspectRatio: false,
+  interaction: { mode: 'index', intersect: false },
+  plugins: {
+    legend: {
+      position: 'top',
+      align: 'end',
+      labels: { usePointStyle: true, pointStyle: 'rectRounded', boxWidth: 10, boxHeight: 10, color: TEXT_MUTED },
+    },
+    tooltip: {
+      ...tooltipBase,
+      callbacks: {
+        ...tooltipBase.callbacks,
+        footer: (items) => `Total: ${fmt(items.reduce((acc, i) => acc + i.parsed.y, 0))}`,
+      },
+    },
+  },
+  scales: {
+    x: { stacked: true, grid: { display: false }, border: { color: GRID }, ticks: { color: TEXT_MUTED, autoSkipPadding: 12, maxRotation: 0 } },
+    y: { stacked: true, beginAtZero: true, grid: { color: GRID }, border: { display: false }, ticks: { color: TEXT_MUTED, precision: 0 } },
+  },
+}
+
+function horizontalOptions() {
+  return {
+    indexAxis: 'y',
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: tooltipBase },
+    scales: {
+      x: { beginAtZero: true, grid: { color: GRID }, border: { display: false }, ticks: { color: TEXT_MUTED, precision: 0 } },
+      y: { grid: { display: false }, border: { color: GRID }, ticks: { color: '#374151' } },
+    },
+  }
+}
+
+const categoriaData = computed(() => ({
+  labels: CATEGORIAS.map((c) => c.label),
+  datasets: [
+    {
+      label: 'Itens',
+      data: CATEGORIAS.map((c) => movsPeriodo.value.reduce((acc, m) => acc + m[c.key], 0)),
+      backgroundColor: CATEGORIAS.map((c) => c.cor),
+      borderRadius: 4,
+      borderSkipped: 'start',
+      maxBarThickness: 36,
+    },
+  ],
+}))
+
+const bairrosTop = computed(() => {
+  const bairroPorPessoa = new Map(pessoas.value.map((p) => [p.id, p.bairro?.trim() || 'Não informado']))
+  const contagem = new Map()
+  for (const m of movsPeriodo.value) {
+    const bairro = bairroPorPessoa.get(m.pessoa_id) ?? 'Não informado'
+    contagem.set(bairro, (contagem.get(bairro) ?? 0) + 1)
+  }
+  return [...contagem.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6)
+})
+
+const bairrosData = computed(() => ({
+  labels: bairrosTop.value.map(([b]) => b),
+  datasets: [
+    {
+      label: 'Doações',
+      data: bairrosTop.value.map(([, n]) => n),
+      backgroundColor: '#2a78d6',
+      borderRadius: 4,
+      borderSkipped: 'start',
+      maxBarThickness: 24,
+    },
+  ],
+}))
+
+const topPessoas = computed(() => {
+  const porPessoa = new Map()
+  for (const m of movsPeriodo.value) {
+    const atual = porPessoa.get(m.pessoa_id) ?? { pessoa_id: m.pessoa_id, nome: m.pessoa_nome, doacoes: 0, itens: 0 }
+    atual.doacoes += 1
+    atual.itens += totalItens(m)
+    porPessoa.set(m.pessoa_id, atual)
+  }
+  return [...porPessoa.values()].sort((a, b) => b.itens - a.itens).slice(0, 5)
 })
 
 async function loadData() {
   loading.value = true
   try {
-    const { data } = await roupasApi.list()
-    movements.value = data
+    const [movs, pess] = await Promise.all([roupasApi.list(), pessoasApi.list()])
+    movements.value = movs.data
+    pessoas.value = pess.data
   } catch {
     notify('Erro ao carregar dados', 'error')
   } finally {
@@ -99,67 +250,214 @@ async function loadData() {
   }
 }
 
-function openPessoaDetalhe(event) {
-  router.push(`/roupas/pessoas/${event.data.pessoa_id}`)
-}
-
 onMounted(loadData)
 </script>
 
 <template>
-  <div class="roupas-page">
-    <ListToolbar v-model:search="search" search-placeholder="Buscar por pessoa...">
-      <template #actions>
-        <Button label="Nova Doação" icon="pi pi-plus" severity="success" @click="novaDoacaoOpen = true" />
-        <Button label="Ver Relatórios" icon="pi pi-chart-bar" severity="warn" @click="relatorioOpen = true" />
-        <Button :label="filtroAtualLabel" icon="pi pi-filter" @click="filtrosOpen = true" />
-      </template>
-    </ListToolbar>
+  <div class="dashboard-page">
+    <div class="dashboard-toolbar">
+      <SelectButton v-model="periodo" :options="periodos" optionLabel="label" optionValue="value" :allowEmpty="false" />
+    </div>
 
     <EmptyState v-if="loading" loading />
 
-    <EmptyState v-else-if="filteredMovements.length === 0" message="Nenhuma movimentação no período">
-      <template #action>
-        <Button label="Registrar doação" severity="success" @click="novaDoacaoOpen = true" />
-      </template>
-    </EmptyState>
+    <template v-else>
+      <div class="kpi-grid">
+        <div v-for="k in kpis" :key="k.label" class="card kpi-card">
+          <div class="kpi-head">
+            <span class="kpi-label">{{ k.label }}</span>
+            <span class="kpi-icon"><i :class="k.icon" /></span>
+          </div>
+          <span class="kpi-valor">{{ k.valor }}</span>
+          <span class="kpi-sub">{{ k.sub }}</span>
+        </div>
+      </div>
 
-    <DataTable v-else :value="filteredMovements" dataKey="id" class="movs-table" @row-click="openPessoaDetalhe">
-      <Column field="pessoa_nome" header="Pessoa" />
-      <Column header="Tipo">
-        <template #body="{ data }">
-          <Tag v-bind="getTipoTagProps(data.tipo)" />
-        </template>
-      </Column>
-      <Column header="Data">
-        <template #body="{ data }">{{ formatDate(data.data_movimentacao) }}</template>
-      </Column>
-      <Column field="qtd_roupas" header="Roupas" />
-      <Column field="qtd_calcados" header="Calçados" />
-      <Column field="qtd_acessorios" header="Acessórios" />
-    </DataTable>
+      <div class="card chart-card">
+        <h3 class="card-title">{{ tituloEvolucao }}</h3>
+        <EmptyState v-if="!movsPeriodo.length" icon="pi pi-chart-bar" message="Nenhuma doação no período" />
+        <Chart v-else type="bar" :data="evolucaoData" :options="evolucaoOptions" class="chart chart-lg" />
+      </div>
 
-    <RelatoriosDialog v-model="relatorioOpen" />
+      <div class="chart-grid">
+        <div class="card chart-card">
+          <h3 class="card-title">Itens por categoria</h3>
+          <EmptyState v-if="!movsPeriodo.length" icon="pi pi-chart-bar" message="Nenhuma doação no período" />
+          <Chart v-else type="bar" :data="categoriaData" :options="horizontalOptions()" class="chart chart-sm" />
+        </div>
 
-    <FiltroDataDialog
-      v-model="filtrosOpen"
-      :filtro="dateFilter"
-      :custom-start="customDateStart"
-      :custom-end="customDateEnd"
-      @apply="aplicarFiltro"
-    />
+        <div class="card chart-card">
+          <h3 class="card-title">Bairros com mais doações</h3>
+          <EmptyState v-if="!movsPeriodo.length" icon="pi pi-map-marker" message="Nenhuma doação no período" />
+          <Chart v-else type="bar" :data="bairrosData" :options="horizontalOptions()" class="chart chart-sm" />
+        </div>
+      </div>
 
-    <NovaDoacaoDialog v-model="novaDoacaoOpen" @saved="loadData" />
+      <div class="card">
+        <h3 class="card-title">Pessoas que mais receberam</h3>
+        <EmptyState v-if="!topPessoas.length" icon="pi pi-users" message="Nenhuma doação no período" />
+        <DataTable
+          v-else
+          :value="topPessoas"
+          dataKey="pessoa_id"
+          class="top-table"
+          @row-click="(e) => router.push(`/roupas/pessoas/${e.data.pessoa_id}`)"
+        >
+          <Column field="nome" header="Pessoa" />
+          <Column header="Doações">
+            <template #body="{ data }">{{ fmt(data.doacoes) }}</template>
+          </Column>
+          <Column header="Itens">
+            <template #body="{ data }">{{ fmt(data.itens) }}</template>
+          </Column>
+        </DataTable>
+      </div>
+    </template>
   </div>
 </template>
 
 <style scoped>
-.roupas-page {
+.dashboard-page {
   display: flex;
   flex-direction: column;
+  gap: 20px;
+  min-width: 0;
 }
 
-.movs-table :deep(.p-datatable-tbody > tr) {
+.dashboard-toolbar {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.dashboard-toolbar :deep(.p-selectbutton) {
+  flex-wrap: wrap;
+}
+
+.card {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  padding: 20px;
+  min-width: 0;
+}
+
+.card-title {
+  margin: 0 0 16px;
+  font-family: var(--font-heading);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-h);
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.kpi-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kpi-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.kpi-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.kpi-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--brand) 12%, transparent);
+  color: var(--brand);
+}
+
+.kpi-valor {
+  font-family: var(--font-heading);
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--text-h);
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi-sub {
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.chart-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.chart {
+  position: relative;
+  width: 100%;
+}
+
+.chart-lg {
+  height: 320px;
+}
+
+.chart-sm {
+  height: 240px;
+}
+
+.chart-card :deep(.empty-state),
+.card :deep(.empty-state) {
+  padding: 32px 0;
+}
+
+.top-table {
+  border: none;
+  box-shadow: none;
+}
+
+.top-table :deep(.p-datatable-tbody > tr) {
   cursor: pointer;
+}
+
+@media (max-width: 1024px) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .chart-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .kpi-grid {
+    gap: 12px;
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  .kpi-valor {
+    font-size: 24px;
+  }
+
+  .chart-lg {
+    height: 260px;
+  }
 }
 </style>

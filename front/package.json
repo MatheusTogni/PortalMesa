@@ -12,6 +12,7 @@
     "@primevue/forms": "^5.0.0",
     "@primevue/themes": "^4.5.4",
     "axios": "^1.18.1",
+    "chart.js": "^4.5.1",
     "pinia": "^4.0.2",
     "primeflex": "^4.0.0",
     "primeicons": "^8.0.0",

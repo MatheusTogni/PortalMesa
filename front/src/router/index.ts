@@ -25,7 +25,12 @@ const router = createRouter({
         {
           path: 'roupas',
           component: () => import('@/pages/roupas/RoupasDashboardPage.vue'),
-          meta: { modulo: 'roupas', title: 'Doações' },
+          meta: { modulo: 'roupas', title: 'Dashboard' },
+        },
+        {
+          path: 'roupas/doacoes',
+          component: () => import('@/pages/roupas/DoacoesListPage.vue'),
+          meta: { modulo: 'roupas', title: 'Roupas' },
         },
         {
           path: 'roupas/pessoas',

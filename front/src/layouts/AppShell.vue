@@ -22,7 +22,8 @@ const navItems = computed(() => [
     icon: modulosConfig.roupas.icone,
     to: '/roupas',
     submenus: [
-      { label: 'Doações', icon: 'pi pi-chart-bar', to: '/roupas' },
+      { label: 'Dashboard', icon: 'pi pi-chart-bar', to: '/roupas' },
+      { label: 'Roupas', icon: 'pi pi-box', to: '/roupas/doacoes' },
       { label: 'Pessoas', icon: 'pi pi-users', to: '/roupas/pessoas' },
     ],
   },
