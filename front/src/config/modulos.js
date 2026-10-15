@@ -1,6 +1,6 @@
 export const modulosConfig = {
   roupas: {
-    label: 'Doação de Roupas',
+    label: 'Roupas',
     cor: '#2563EB',
     corRgb: '37,99,235',
     avatarGradient: 'linear-gradient(135deg, #2563EB, #1D4ED8)',
