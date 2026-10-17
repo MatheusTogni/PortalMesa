@@ -16,9 +16,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico', 'icons/*.png'],
       manifest: {
-        name: 'Oficinas Mesa',
-        short_name: 'Oficinas Mesa',
-        description: 'Oficinas Mesa',
+        name: 'Portal Mesa',
+        short_name: 'Portal Mesa',
+        description: 'Portal Mesa',
         theme_color: '#0F1923',
         background_color: '#0F1923',
         display: 'standalone',

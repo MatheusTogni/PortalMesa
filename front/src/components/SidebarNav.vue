@@ -55,7 +55,7 @@ function handleLogout() {
   <div class="sidebar-nav">
     <div class="sidebar-brand">
       <span class="brand-logo"><i class="pi pi-heart-fill" /></span>
-      <span class="brand-name">Oficinas Mesa</span>
+      <span class="brand-name">Portal Mesa</span>
     </div>
 
     <nav class="nav-list">
@@ -104,7 +104,7 @@ function handleLogout() {
       <div class="system-info">
         <span class="brand-logo system-logo"><i class="pi pi-heart-fill" /></span>
         <div class="system-text">
-          <span class="system-nome">Oficinas Mesa</span>
+          <span class="system-nome">Portal Mesa</span>
           <span class="system-versao">Versão {{ versao }}</span>
         </div>
       </div>

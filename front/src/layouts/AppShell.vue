@@ -13,7 +13,7 @@ const auth = useAuthStore()
 const route = useRoute()
 
 const drawerOpen = ref(false)
-const pageTitle = computed(() => route.meta.title ?? 'Oficinas Mesa')
+const pageTitle = computed(() => route.meta.title ?? 'Portal Mesa')
 
 const navItems = computed(() => [
   auth.hasModulo('roupas') && {
