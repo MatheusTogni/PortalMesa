@@ -42,7 +42,9 @@ const dialog = computed({
 
 const loading = ref(false)
 const carregando = ref(false)
-const isEditing = computed(() => !!props.pessoa)
+// Começa com props.pessoa, mas muda quando o usuário escolhe uma pessoa já cadastrada no campo Nome.
+const pessoaAtual = ref(null)
+const isEditing = computed(() => !!pessoaAtual.value)
 const hoje = new Date()
 
 const bairros = [
@@ -205,8 +207,31 @@ function buscarFilho(event, filho) {
   const termo = event.query.toLowerCase()
   const usados = new Set(ficha.filhos.filter((f) => f !== filho && f.id).map((f) => f.id))
   sugestoesFilho.value = pessoasLista.value.filter((p) =>
-    p.id !== props.pessoa?.id && !usados.has(p.id) && p.nome.toLowerCase().includes(termo),
+    p.id !== pessoaAtual.value?.id && !usados.has(p.id) && p.nome.toLowerCase().includes(termo),
   )
+}
+
+const sugestoesNome = ref([])
+const normalizar = (s) => (s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
+
+function buscarNome(event) {
+  const termo = normalizar(event.query)
+  sugestoesNome.value = pessoasLista.value.filter((p) => normalizar(p.nome).includes(termo)).slice(0, 10)
+}
+
+async function selecionarExistente({ value }) {
+  if (!value?.id) return
+  carregando.value = true
+  try {
+    const { data } = await pessoasApi.get(value.id)
+    preencher(data)
+    pessoaAtual.value = data
+    documentosRemover.value = []
+  } catch {
+    notify('Erro ao carregar o cadastro selecionado', 'error')
+  } finally {
+    carregando.value = false
+  }
 }
 
 async function onNomeFilho(filho, valor) {
@@ -236,6 +261,7 @@ watch(
   () => props.modelValue,
   async (open) => {
     if (!open) return
+    pessoaAtual.value = props.pessoa
     Object.assign(ficha, fichaVazia())
     initialValues.value = { nome: '', telefone: '', endereco: '' }
     documentosAtuais.value = []
@@ -245,7 +271,7 @@ watch(
     carregando.value = true
     try {
       const [{ data }] = await Promise.all([
-        isEditing.value ? pessoasApi.get(props.pessoa.id) : Promise.resolve({ data: null }),
+        isEditing.value ? pessoasApi.get(pessoaAtual.value.id) : Promise.resolve({ data: null }),
         carregarOpcoes(),
       ])
       if (data) preencher(data)
@@ -314,15 +340,16 @@ async function handleSubmit({ valid, values }) {
 
   loading.value = true
   try {
+    const atual = pessoaAtual.value
     const nome = values.nome.trim()
     const telefone = values.telefone || undefined
-    const nomeMudou = !isEditing.value || nome.toLowerCase() !== (props.pessoa.nome ?? '').trim().toLowerCase()
-    const telefoneMudou = !isEditing.value || somenteDigitos(telefone) !== somenteDigitos(props.pessoa.telefone)
+    const nomeMudou = !atual || nome.toLowerCase() !== (atual.nome ?? '').trim().toLowerCase()
+    const telefoneMudou = !atual || somenteDigitos(telefone) !== somenteDigitos(atual.telefone)
     const { data: dup } = nomeMudou || (telefone && telefoneMudou)
       ? await pessoasApi.checkDuplicate(
           nomeMudou ? nome : undefined,
           telefoneMudou ? telefone : undefined,
-          isEditing.value ? props.pessoa.id : undefined,
+          atual?.id,
         )
       : { data: null }
     if (dup) {
@@ -369,8 +396,8 @@ async function handleSubmit({ valid, values }) {
       auxilio_ids: ficha.auxilio_ids,
     }
 
-    let { data: salva } = isEditing.value
-      ? await pessoasApi.update(props.pessoa.id, data)
+    let { data: salva } = atual
+      ? await pessoasApi.update(atual.id, data)
       : await pessoasApi.create(data)
 
     if (documentosNovos.value.length || documentosRemover.value.length) {
@@ -379,7 +406,7 @@ async function handleSubmit({ valid, values }) {
       salva = (await pessoasApi.get(salva.id)).data
     }
 
-    emit('saved', salva)
+    emit('saved', salva, !!atual)
     dialog.value = false
   } catch (err) {
     notify(err?.response?.data?.message ?? 'Erro ao salvar pessoa', 'error')
@@ -415,7 +442,32 @@ async function handleSubmit({ valid, values }) {
         <div class="grade">
           <div class="span-2">
             <FloatLabel variant="on">
-              <InputText id="nome" name="nome" fluid autofocus />
+              <InputText v-if="isEditing" id="nome" name="nome" fluid autofocus />
+              <AutoComplete
+                v-else
+                inputId="nome"
+                name="nome"
+                :suggestions="sugestoesNome"
+                optionLabel="nome"
+                :minLength="3"
+                :delay="200"
+                fluid
+                autofocus
+                @complete="buscarNome"
+                @option-select="selecionarExistente"
+              >
+                <template #header>
+                  <div class="sugestoes-titulo">Já cadastrado(s) — selecione para editar</div>
+                </template>
+                <template #option="{ option }">
+                  <div class="sugestao">
+                    <span>{{ option.nome }}</span>
+                    <small v-if="option.telefone || option.bairro" class="ajuda">
+                      {{ [option.telefone, option.bairro].filter(Boolean).join(' · ') }}
+                    </small>
+                  </div>
+                </template>
+              </AutoComplete>
               <label for="nome">Nome completo</label>
             </FloatLabel>
             <Message v-if="$form.nome?.invalid" severity="error" variant="simple" class="mt-1">
@@ -851,6 +903,18 @@ async function handleSubmit({ valid, values }) {
 
 .ajuda {
   color: var(--p-text-muted-color);
+}
+
+.sugestoes-titulo {
+  padding: 8px 12px 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--p-text-muted-color);
+}
+
+.sugestao {
+  display: flex;
+  flex-direction: column;
 }
 
 .docs-lista {

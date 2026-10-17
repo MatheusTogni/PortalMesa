@@ -69,9 +69,9 @@ function abrirEditarPessoa(pessoa) {
   pessoaFormOpen.value = true
 }
 
-function onPessoaSalva() {
-  notify(pessoaEditando.value ? 'Pessoa atualizada com sucesso!' : 'Pessoa cadastrada com sucesso!')
-  if (pessoaEditando.value) loadPessoas()
+function onPessoaSalva(_, editado) {
+  notify(editado ? 'Pessoa atualizada com sucesso!' : 'Pessoa cadastrada com sucesso!')
+  if (editado) loadPessoas()
   else loadUltimas()
 }
 
