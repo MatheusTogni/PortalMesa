@@ -56,7 +56,7 @@ watch(search, () => {
 })
 
 function abrirDetalhe(pessoa) {
-  router.push(`/roupas/pessoas/${pessoa.id}`)
+  router.push(`/social/pessoas/${pessoa.id}`)
 }
 
 function abrirNovaPessoa() {
@@ -70,6 +70,7 @@ function abrirEditarPessoa(pessoa) {
 }
 
 function onPessoaSalva() {
+  notify(pessoaEditando.value ? 'Pessoa atualizada com sucesso!' : 'Pessoa cadastrada com sucesso!')
   if (pessoaEditando.value) loadPessoas()
   else loadUltimas()
 }

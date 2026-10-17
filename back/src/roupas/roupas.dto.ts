@@ -37,6 +37,16 @@ export class CreateMovimentacaoDto {
   observacoes?: string;
 }
 
+export class ElegibilidadeQueryDto {
+  @IsOptional()
+  @IsDateString()
+  data?: string;
+
+  @IsOptional()
+  @IsUUID()
+  ignorar?: string;
+}
+
 export class UpdateMovimentacaoDto {
   @IsOptional()
   @IsIn(TIPOS_MOVIMENTACAO)

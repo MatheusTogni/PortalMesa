@@ -1,83 +1,100 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import type { PoolClient } from 'pg';
 import { DatabaseService } from '../database/database.service';
+import { PessoasService } from '../social/pessoas.service';
 import { CreateMovimentacaoDto, TipoMovimentacao, UpdateMovimentacaoDto } from './roupas.dto';
 
-const COLUNAS = 'id, pessoa_id, tipo, qtd_roupas, qtd_calcados, qtd_acessorios, valor, data_movimentacao, observacoes, created_at';
-const CATEGORIA_VENDA = 'Venda de Roupas';
+const COLUNAS = 'id, pessoa_id, tipo, qtd_roupas, qtd_calcados, qtd_acessorios, valor, credito_usado, data_movimentacao, observacoes, created_at';
 
-type MovimentacaoRow = {
-  id: string;
-  tipo: TipoMovimentacao;
-  fin_lancamento_id: string | null;
+// Vendas anteriores a esta data não contam para a exigência de cadastro completo:
+// toda pessoa tem uma primeira venda "de aviso" na regra nova, mesmo com a ficha incompleta.
+export const DATA_INICIO_REGRAS = '2026-10-16';
+
+type SituacaoVenda = {
+  vendaNoMes: boolean;
+  primeiraVenda: boolean;
+  pendencias: string[];
+  credito: number | null;
 };
+
+function hoje() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function mesPorExtenso(data: string) {
+  const [y, m] = data.split('-').map(Number);
+  return new Date(y, m - 1, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+}
 
 @Injectable()
 export class RoupasService {
-  constructor(private readonly db: DatabaseService) {}
+  constructor(
+    private readonly db: DatabaseService,
+    private readonly pessoasService: PessoasService,
+  ) {}
 
-  private valorPorTipo(tipo: TipoMovimentacao, valor: number | undefined): number | null {
+  private valorPorTipo(tipo: TipoMovimentacao, valor: number | null | undefined): number | null {
     if (tipo === 'doacao') return null;
     if (valor === undefined || valor === null) throw new BadRequestException('Informe o valor da venda');
     return valor;
   }
 
-  private async categoriaVendaId(client: PoolClient): Promise<string> {
-    const existente = await client.query<{ id: string }>(
-      `SELECT id FROM fin_categorias WHERE LOWER(nome) = LOWER($1) ORDER BY created_at LIMIT 1`,
-      [CATEGORIA_VENDA],
+  private async situacaoVenda(pessoaId: string, data: string, ignorarId?: string): Promise<SituacaoVenda> {
+    const pessoa = await this.pessoasService.findOne(pessoaId);
+    const row = await this.db.queryOne<{ venda_no_mes: boolean; ja_vendeu: boolean }>(
+      `SELECT
+         EXISTS (SELECT 1 FROM rou_movimentacoes
+                 WHERE pessoa_id = $1 AND tipo = 'venda' AND id IS DISTINCT FROM $3::uuid
+                   AND date_trunc('month', data_movimentacao) = date_trunc('month', $2::date)) AS venda_no_mes,
+         EXISTS (SELECT 1 FROM rou_movimentacoes
+                 WHERE pessoa_id = $1 AND tipo = 'venda' AND id IS DISTINCT FROM $3::uuid
+                   AND data_movimentacao >= $4::date) AS ja_vendeu`,
+      [pessoaId, data, ignorarId ?? null, DATA_INICIO_REGRAS],
     );
-    if (existente.rows[0]) return existente.rows[0].id;
-    const criada = await client.query<{ id: string }>(
-      `INSERT INTO fin_categorias (nome) VALUES ($1) RETURNING id`,
-      [CATEGORIA_VENDA],
-    );
-    return criada.rows[0].id;
+    return {
+      vendaNoMes: !!row?.venda_no_mes,
+      primeiraVenda: !row?.ja_vendeu,
+      pendencias: pessoa.pendencias,
+      credito: pessoa.credito_brecho != null ? Number(pessoa.credito_brecho) : null,
+    };
   }
 
-  // Mantém o lançamento de entrada do financeiro espelhando a venda: cria, atualiza ou apaga conforme o tipo.
-  private async sincronizarLancamento(client: PoolClient, mov: MovimentacaoRow) {
-    if (mov.tipo !== 'venda') {
-      if (mov.fin_lancamento_id) {
-        await client.query(`DELETE FROM fin_lancamentos WHERE id = $1`, [mov.fin_lancamento_id]);
-      }
-      return;
+  private motivosBloqueio(s: SituacaoVenda, data: string, checarCadastro = true): string[] {
+    const motivos: string[] = [];
+    if (s.vendaNoMes) motivos.push(`Esta pessoa já levou roupas em ${mesPorExtenso(data)} (limite de 1 vez por mês).`);
+    if (checarCadastro && !s.primeiraVenda && s.pendencias.length) {
+      motivos.push('Cadastro incompleto: complete a ficha e os documentos no módulo Social.');
     }
+    return motivos;
+  }
 
-    if (mov.fin_lancamento_id) {
-      const atualizado = await client.query(
-        `UPDATE fin_lancamentos l
-         SET valor = m.valor, data = m.data_movimentacao, descricao = 'Venda de roupas - ' || p.nome, updated_at = NOW()
-         FROM rou_movimentacoes m
-         JOIN rou_pessoas p ON p.id = m.pessoa_id
-         WHERE m.id = $1 AND l.id = m.fin_lancamento_id`,
-        [mov.id],
-      );
-      if (atualizado.rowCount) return;
-    }
+  async elegibilidade(pessoaId: string, data?: string, ignorarId?: string) {
+    const dataRef = data ?? hoje();
+    const s = await this.situacaoVenda(pessoaId, dataRef, ignorarId);
+    const motivos = this.motivosBloqueio(s, dataRef);
+    return {
+      pode: motivos.length === 0,
+      motivos,
+      pendencias: s.pendencias,
+      primeira_venda: s.primeiraVenda,
+      credito: s.credito,
+    };
+  }
 
-    const lancamento = await client.query<{ id: string }>(
-      `INSERT INTO fin_lancamentos (categoria_id, tipo, descricao, valor, data)
-       SELECT $2, 'entrada', 'Venda de roupas - ' || p.nome, m.valor, m.data_movimentacao
-       FROM rou_movimentacoes m
-       JOIN rou_pessoas p ON p.id = m.pessoa_id
-       WHERE m.id = $1
-       RETURNING id`,
-      [mov.id, await this.categoriaVendaId(client)],
-    );
-    await client.query(
-      `UPDATE rou_movimentacoes SET fin_lancamento_id = $2 WHERE id = $1`,
-      [mov.id, lancamento.rows[0].id],
-    );
+  private async assertPodeVender(pessoaId: string, data: string, ignorarId?: string, checarCadastro = true) {
+    const s = await this.situacaoVenda(pessoaId, data, ignorarId);
+    const motivos = this.motivosBloqueio(s, data, checarCadastro);
+    if (motivos.length) throw new BadRequestException(motivos.join(' '));
+    return s;
   }
 
   async findAll() {
     return this.db.query(
-      `SELECT m.id, m.tipo, m.qtd_roupas, m.qtd_calcados, m.qtd_acessorios, m.valor,
+      `SELECT m.id, m.tipo, m.qtd_roupas, m.qtd_calcados, m.qtd_acessorios, m.valor, m.credito_usado,
               m.data_movimentacao, m.observacoes, m.created_at,
               p.id AS pessoa_id, p.nome AS pessoa_nome
        FROM rou_movimentacoes m
-       JOIN rou_pessoas p ON p.id = m.pessoa_id
+       JOIN soc_pessoas p ON p.id = m.pessoa_id
        ORDER BY m.data_movimentacao DESC, p.nome`,
     );
   }
@@ -94,95 +111,119 @@ export class RoupasService {
 
   async totalByPessoa(pessoaId: string) {
     const row = await this.db.queryOne<{
-      doado_roupas: string;
-      doado_calcados: string;
-      doado_acessorios: string;
+      total_roupas: string;
+      total_calcados: string;
+      total_acessorios: string;
     }>(
       `SELECT
-         COALESCE(SUM(qtd_roupas),     0) AS doado_roupas,
-         COALESCE(SUM(qtd_calcados),   0) AS doado_calcados,
-         COALESCE(SUM(qtd_acessorios), 0) AS doado_acessorios
+         COALESCE(SUM(qtd_roupas),     0) AS total_roupas,
+         COALESCE(SUM(qtd_calcados),   0) AS total_calcados,
+         COALESCE(SUM(qtd_acessorios), 0) AS total_acessorios
        FROM rou_movimentacoes
-       WHERE pessoa_id = $1 AND tipo = 'doacao'`,
+       WHERE pessoa_id = $1`,
       [pessoaId],
     );
     return {
-      doado_roupas:       Number(row?.doado_roupas ?? 0),
-      doado_calcados:     Number(row?.doado_calcados ?? 0),
-      doado_acessorios:   Number(row?.doado_acessorios ?? 0),
+      total_roupas:     Number(row?.total_roupas ?? 0),
+      total_calcados:   Number(row?.total_calcados ?? 0),
+      total_acessorios: Number(row?.total_acessorios ?? 0),
     };
   }
 
   async create(dto: CreateMovimentacaoDto) {
-    const tipo = dto.tipo ?? 'doacao';
+    const tipo = dto.tipo ?? 'venda';
     const valor = this.valorPorTipo(tipo, dto.valor);
-    return this.db.withTransaction(async (client) => {
-      const { rows } = await client.query<MovimentacaoRow>(
-        `INSERT INTO rou_movimentacoes
-           (pessoa_id, tipo, qtd_roupas, qtd_calcados, qtd_acessorios, valor, data_movimentacao, observacoes)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-         RETURNING ${COLUNAS}, fin_lancamento_id`,
-        [
-          dto.pessoa_id,
-          tipo,
-          dto.qtd_roupas,
-          dto.qtd_calcados,
-          dto.qtd_acessorios,
-          valor,
-          dto.data_movimentacao ?? new Date().toISOString().split('T')[0],
-          dto.observacoes ?? null,
-        ],
-      );
-      const { fin_lancamento_id, ...mov } = rows[0];
-      await this.sincronizarLancamento(client, rows[0]);
-      return mov;
-    });
+    const data = dto.data_movimentacao ?? hoje();
+
+    let creditoUsado: number | null = null;
+    if (tipo === 'venda') {
+      const s = await this.assertPodeVender(dto.pessoa_id, data);
+      creditoUsado = Math.min(valor!, s.credito ?? 0);
+    }
+
+    return this.db.queryOne(
+      `INSERT INTO rou_movimentacoes
+         (pessoa_id, tipo, qtd_roupas, qtd_calcados, qtd_acessorios, valor, credito_usado, data_movimentacao, observacoes)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+       RETURNING ${COLUNAS}`,
+      [
+        dto.pessoa_id,
+        tipo,
+        dto.qtd_roupas,
+        dto.qtd_calcados,
+        dto.qtd_acessorios,
+        valor,
+        creditoUsado,
+        data,
+        dto.observacoes ?? null,
+      ],
+    );
   }
 
   async update(id: string, dto: UpdateMovimentacaoDto) {
-    const sets: string[] = []
-    const values: unknown[] = []
-    let i = 1
+    const atual = await this.db.queryOne<{
+      pessoa_id: string;
+      tipo: TipoMovimentacao;
+      valor: string | null;
+      credito_usado: string | null;
+      data: string;
+    }>(
+      `SELECT pessoa_id, tipo, valor, credito_usado, to_char(data_movimentacao, 'YYYY-MM-DD') AS data
+       FROM rou_movimentacoes WHERE id = $1`,
+      [id],
+    );
+    if (!atual) throw new NotFoundException('Movimentação não encontrada');
 
     if (dto.valor !== undefined && dto.tipo === undefined) {
-      throw new BadRequestException('Informe o tipo junto com o valor')
+      throw new BadRequestException('Informe o tipo junto com o valor');
     }
 
-    if (dto.tipo !== undefined) {
-      sets.push(`tipo = $${i++}`); values.push(dto.tipo)
-      sets.push(`valor = $${i++}`); values.push(this.valorPorTipo(dto.tipo, dto.valor))
+    const tipo = dto.tipo ?? atual.tipo;
+    const valor = dto.tipo !== undefined
+      ? this.valorPorTipo(tipo, dto.valor)
+      : (atual.valor != null ? Number(atual.valor) : null);
+    const data = dto.data_movimentacao ?? atual.data;
+
+    let creditoUsado: number | null = null;
+    if (tipo === 'venda') {
+      const virouVenda = atual.tipo !== 'venda';
+      const mudouValor = virouVenda || Number(atual.valor) !== valor;
+      const mudouMes = data.slice(0, 7) !== atual.data.slice(0, 7);
+      if (virouVenda || mudouMes || mudouValor) {
+        // Quem já era venda não é rebarrado pelo cadastro ao ser editado; só o limite do mês volta a valer.
+        const s = await this.assertPodeVender(atual.pessoa_id, data, id, virouVenda);
+        creditoUsado = mudouValor ? Math.min(valor!, s.credito ?? 0) : Number(atual.credito_usado ?? 0);
+      } else {
+        creditoUsado = atual.credito_usado != null ? Number(atual.credito_usado) : null;
+      }
     }
-    if (dto.qtd_roupas !== undefined)     { sets.push(`qtd_roupas = $${i++}`);     values.push(dto.qtd_roupas) }
-    if (dto.qtd_calcados !== undefined)   { sets.push(`qtd_calcados = $${i++}`);   values.push(dto.qtd_calcados) }
-    if (dto.qtd_acessorios !== undefined) { sets.push(`qtd_acessorios = $${i++}`); values.push(dto.qtd_acessorios) }
-    if (dto.data_movimentacao !== undefined) { sets.push(`data_movimentacao = $${i++}`); values.push(dto.data_movimentacao) }
-    if ('observacoes' in dto) { sets.push(`observacoes = $${i++}`); values.push(dto.observacoes ?? null) }
 
-    if (sets.length === 0) throw new BadRequestException('Nenhum campo para atualizar')
-
-    values.push(id)
-    return this.db.withTransaction(async (client) => {
-      const { rows } = await client.query<MovimentacaoRow>(
-        `UPDATE rou_movimentacoes SET ${sets.join(', ')} WHERE id = $${i} RETURNING ${COLUNAS}, fin_lancamento_id`,
-        values,
-      )
-      if (!rows[0]) throw new NotFoundException('Movimentação não encontrada')
-      const { fin_lancamento_id, ...mov } = rows[0]
-      await this.sincronizarLancamento(client, rows[0])
-      return mov
-    })
+    return this.db.queryOne(
+      `UPDATE rou_movimentacoes
+       SET tipo = $2, valor = $3, credito_usado = $4, data_movimentacao = $5,
+           qtd_roupas     = COALESCE($6, qtd_roupas),
+           qtd_calcados   = COALESCE($7, qtd_calcados),
+           qtd_acessorios = COALESCE($8, qtd_acessorios),
+           observacoes    = CASE WHEN $9 THEN $10 ELSE observacoes END
+       WHERE id = $1
+       RETURNING ${COLUNAS}`,
+      [
+        id,
+        tipo,
+        valor,
+        creditoUsado,
+        data,
+        dto.qtd_roupas ?? null,
+        dto.qtd_calcados ?? null,
+        dto.qtd_acessorios ?? null,
+        'observacoes' in dto,
+        dto.observacoes ?? null,
+      ],
+    );
   }
 
   async remove(id: string) {
-    await this.db.withTransaction(async (client) => {
-      const { rows } = await client.query<{ fin_lancamento_id: string | null }>(
-        `DELETE FROM rou_movimentacoes WHERE id = $1 RETURNING fin_lancamento_id`,
-        [id],
-      );
-      if (!rows[0]) throw new NotFoundException('Movimentação não encontrada');
-      if (rows[0].fin_lancamento_id) {
-        await client.query(`DELETE FROM fin_lancamentos WHERE id = $1`, [rows[0].fin_lancamento_id]);
-      }
-    });
+    const removida = await this.db.queryOne(`DELETE FROM rou_movimentacoes WHERE id = $1 RETURNING id`, [id]);
+    if (!removida) throw new NotFoundException('Movimentação não encontrada');
   }
 }

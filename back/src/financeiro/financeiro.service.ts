@@ -8,8 +8,7 @@ import {
 } from './financeiro.dto';
 
 const CAMPOS_LANCAMENTO = `l.id, l.categoria_id, c.nome AS categoria_nome, l.tipo, l.descricao, l.valor,
-                            l.data, l.observacoes, l.created_at, l.updated_at,
-                            EXISTS (SELECT 1 FROM rou_movimentacoes m WHERE m.fin_lancamento_id = l.id) AS gerado_por_venda`;
+                            l.data, l.observacoes, l.created_at, l.updated_at`;
 
 @Injectable()
 export class FinanceiroService {
@@ -129,15 +128,8 @@ export class FinanceiroService {
     return this.findOneLancamento(criado!.id);
   }
 
-  private async assertNaoGeradoPorVenda(id: string) {
-    const lancamento = await this.findOneLancamento(id);
-    if (lancamento.gerado_por_venda) {
-      throw new ConflictException('Lançamento gerado por venda de roupas: altere ou exclua pela movimentação');
-    }
-  }
-
   async updateLancamento(id: string, dto: UpdateFinanceiroLancamentoDto) {
-    await this.assertNaoGeradoPorVenda(id);
+    await this.findOneLancamento(id);
     if (dto.categoria_id) await this.assertCategoriaExiste(dto.categoria_id);
 
     await this.db.query(
@@ -164,7 +156,7 @@ export class FinanceiroService {
   }
 
   async removeLancamento(id: string) {
-    await this.assertNaoGeradoPorVenda(id);
+    await this.findOneLancamento(id);
     await this.db.query(`DELETE FROM fin_lancamentos WHERE id = $1`, [id]);
   }
 }

@@ -43,11 +43,16 @@ Backend (`back/`) é consumido pelo `front`.
 
 ### Módulos
 
-`front` tem 3 módulos:
+`front` tem 4 módulos:
 
-- `roupas` — doação de roupas para beneficiários (tabelas `rou_pessoas`, `rou_movimentacoes`). Menu: Dashboard (`/roupas`, KPIs de doações e vendas + gráficos calculados no front a partir de `roupasApi.list()`/`pessoasApi.list()`), Movimentações (`/roupas/movimentacoes`, lista de doações e vendas — `tipo` `doacao`/`venda`, `valor` obrigatório só em venda; registro e edição via `components/MovimentacaoFormDialog.vue`) e Pessoas (`/roupas/pessoas`)
+- `social` — cadastro de pessoas/beneficiários (ficha completa) e acompanhamento social. Menu: Pessoas (`/social/pessoas`, ficha em `/social/pessoas/:id` com abas Ficha/Documentos/Visitas/Brechó), Visitas (`/social/visitas`) e Oficinas (`/social/oficinas`). Tabelas `soc_pessoas` (dados pessoais, trabalho, `credito_brecho`; booleanos NULL = pergunta não respondida), `soc_filhos` (tabela própria ligada por `pessoa_id`; o form gera uma linha por `qtd_filhos`), `soc_oficinas` + `soc_pessoas_oficinas`, `soc_auxilios` + `soc_pessoas_auxilios`, `soc_areas_emprego`, `soc_escolas` (as três últimas são listas de opções com criação inline via `CadastroItemFormDialog.vue` / `POST /social/cadastros/:tipo`, que devolve o item existente se o nome já existir), `soc_documentos` e `soc_visitas`. **Só o módulo social cadastra/edita pessoas**; o `GET /social/pessoas` (lista) também é liberado para `roupas`.
+  - **Documentos**: upload via multer (`FileInterceptor` em `social/documentos.controller.ts`), salvos em `<UPLOADS_DIR>/pessoas/<pessoa_id>/<uuid>.<ext>` (padrão `back/uploads/`, fora do git), PDF/JPG/PNG/WEBP até 10 MB. O front envia `tipo` **antes** do arquivo no `FormData` (validado no `fileFilter`). Download só autenticado (`GET /social/documentos/:id/arquivo`), nunca servir a pasta como estática.
+  - **Cadastro completo** = `pendenciasCadastro()` em `social/pessoas.service.ts` (lista vazia), incluindo documentos `rg_cpf` e `comprovante_residencia`. O `GET /social/pessoas/:id` já devolve `pendencias`.
+- `roupas` — brechó (tabela `rou_movimentacoes`, pessoas vêm de `soc_pessoas`). Menu: Dashboard (`/roupas`, KPIs + gráficos calculados no front a partir de `roupasApi.list()`/`pessoasApi.list()`) e Movimentações (`/roupas/movimentacoes`; registro e edição via `components/MovimentacaoFormDialog.vue`, que não cadastra pessoa). **Venda é o padrão**; doação é exceção, livre de regras e sem valor.
+  - **Crédito**: `soc_pessoas.credito_brecho` é liberado a cada ida (não acumula). Na venda, `valor` = total das peças, `credito_usado` = min(valor, crédito) gravado na movimentação; a pagar = `valor - credito_usado`. Nunca bloqueia por passar do crédito.
+  - **Regras da venda** (bloqueio no back, `RoupasService.assertPodeVender`, e no front via `GET /roupas/pessoa/:id/elegibilidade`): no máximo 1 venda por mês do calendário; da 2ª venda em diante (contando só vendas a partir de `DATA_INICIO_REGRAS` em `roupas.service.ts`) exige cadastro completo. A primeira venda na regra nova é liberada com aviso das pendências.
 - `admin` — painel administrativo com relatórios consolidados (roupas) e gestão de usuários/permissões
-- `financeiro` — lançamentos de entrada/saída com categorias cadastráveis (tabelas `fin_categorias`, `fin_lancamentos`), sem vínculo com pessoas/famílias. **Venda de roupas gera automaticamente um lançamento de entrada** na categoria "Venda de Roupas" (`rou_movimentacoes.fin_lancamento_id`); `RoupasService` mantém o lançamento sincronizado (cria/atualiza/apaga na mesma transação) e o financeiro bloqueia editar/apagar esses lançamentos (`gerado_por_venda`)
+- `financeiro` — lançamentos de entrada/saída com categorias cadastráveis (tabelas `fin_categorias`, `fin_lancamentos`), sem vínculo com pessoas. **Não há mais integração com roupas** (vendas não geram lançamento).
 
 O módulo `familias` foi removido do front e do back, e suas tabelas não existem mais no schema.
 
@@ -60,22 +65,25 @@ Cada usuário pode ter acesso a **múltiplos módulos** (não é mais um único 
 - Backend: `back/src/auth/jwt.guard.ts` (`RequireModulo(...modulos)` checa se há interseção entre os módulos exigidos pela rota e `request.user.modulos`), `back/src/auth/auth.service.ts` (login monta `modulos` via join com `sis_usuarios_modulos`).
 - Frontend: `front/src/stores/auth.store.ts` expõe `hasModulo(modulo)`; o menu lateral (`AppShell.vue`) e o router guard filtram/bloqueiam rotas com base nisso.
 - SQL em `back/sql/000_schema_base.sql` — arquivo único com o schema completo atual + usuário admin inicial (sem framework de migration, rodado manualmente via psql).
-- **Prefixo obrigatório nas tabelas por módulo**: `sis_` (usuários/permissões, compartilhadas), `rou_` (roupas), `fin_` (financeiro). Tabelas de um módulo admin próprio usariam `adm_`. Sem repetir o módulo no restante do nome (`rou_pessoas`, não `rou_pessoas_roupas`).
+- **Prefixo obrigatório nas tabelas por módulo**: `sis_` (usuários/permissões, compartilhadas), `soc_` (social), `rou_` (roupas), `fin_` (financeiro). Tabelas de um módulo admin próprio usariam `adm_`. Sem repetir o módulo no restante do nome (`soc_pessoas`, não `soc_pessoas_social`).
+- Módulo negado pelo guard responde **403** (`ForbiddenException`); 401 fica só para token ausente/inválido (o interceptor do front desloga no 401).
 
-O usuário faz login e vê no menu lateral apenas os módulos aos quais tem acesso. Não há mais redirect fixo baseado em um único módulo — o primeiro módulo permitido (ordem de prioridade `roupas > admin`) é usado como destino pós-login.
+O usuário faz login e vê no menu lateral apenas os módulos aos quais tem acesso.
 
 ## Estrutura de arquivos relevante (`front`)
 
 ```
 front/src/
-  config/modulos.js          ← cores, ícones e labels por módulo (roupas/admin/financeiro)
+  config/modulos.js          ← cores, ícones e labels por módulo (roupas/social/admin/financeiro)
+  utils/social.js            ← opções e labels do cadastro social (estado civil, faixas de renda, tipos de documento)
   config/icon-map.js         ← referência mdi → pi (PrimeIcons)
   layouts/AppShell.vue        ← layout único responsivo: sidebar fixa (desktop) / Drawer overlay (mobile), Toast + ConfirmDialog globais
-  pages/roupas/               ← módulo de roupas
+  pages/roupas/               ← módulo de roupas (dashboard + movimentações)
+  pages/social/               ← módulo social (pessoas, ficha, visitas, oficinas)
   pages/admin/                ← módulo admin (gestão de usuários e permissões)
   pages/financeiro/           ← módulo financeiro (lançar + consultar, categorias cadastráveis inline)
   components/                 ← dialogs reutilizáveis + IconButton.vue
-  api/                        ← um arquivo .ts por domínio (pessoas, roupas, admin, financeiro) + index.ts (axios + interceptors)
+  api/                        ← um arquivo .ts por domínio (pessoas, social, roupas, admin, financeiro) + index.ts (axios + interceptors)
   router/index.ts             ← guard via auth.store + rotas aninhadas sob AppShell
   stores/auth.store.ts        ← token JWT + user (modulos: string[], nome, id, login)
   composables/useNotify.ts    ← wrapper de useToast()
@@ -83,13 +91,14 @@ front/src/
 back/src/
   database/database.service.ts  ← query(), queryOne() e withTransaction() — raw SQL, sem ORM
   atividades/                    ← alunos, chamadas, frequências (legado, não consumido pelo front)
-  pessoas/                       ← beneficiários do módulo roupas
-  roupas/                        ← movimentações de doação
+  social/                        ← pessoas (ficha + pendências), documentos (multer), visitas, oficinas e cadastros auxiliares (@RequireModulo('social'))
+  roupas/                        ← movimentações do brechó (crédito + regras de venda)
   admin/                         ← relatórios consolidados (roupas) e CRUD de usuários/permissões
   financeiro/                    ← CRUD de categorias e lançamentos (@RequireModulo('financeiro'))
   auth/                          ← login JWT com modulos: string[]
 
-back/sql/                        ← 000_schema_base.sql = schema completo atual (tabelas com prefixo sis_/rou_/fin_) + seed do admin
+back/sql/                        ← 000_schema_base.sql = schema completo atual (tabelas com prefixo sis_/fin_/soc_/rou_) + seed do admin
+back/uploads/                    ← arquivos enviados (documentos das pessoas), fora do git
 ```
 
 ## Backend
@@ -97,7 +106,7 @@ back/sql/                        ← 000_schema_base.sql = schema completo atual
 - Raw SQL em todos os serviços via `this.db.query()`, `this.db.queryOne()` e `this.db.withTransaction()` (para operações que tocam mais de uma tabela, como CRUD de usuário + `sis_usuarios_modulos`)
 - IDs são UUID (PostgreSQL)
 - Autenticação via `@RequireModulo('nome_do_modulo')` nos controllers — restringe acesso checando se o módulo exigido está presente no array `modulos` do usuário (JWT)
-- Variáveis de ambiente: `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASS`, `DB_NAME`, `JWT_SECRET`
+- Variáveis de ambiente: `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASS`, `DB_NAME`, `JWT_SECRET`, `UPLOADS_DIR` (opcional, padrão `<cwd>/uploads`)
 - **Sempre criar DTOs para toda entrada de dados** (create, update, query params), usando `class-validator` para validação (`@IsString()`, `@IsNotEmpty()`, `@IsOptional()`, `@IsArray()`, etc.)
 - **Não há framework de migration** — o `000_schema_base.sql` deve sempre refletir o schema atual e conter **somente `CREATE TABLE`** (mais o seed do admin): nunca `ALTER TABLE`, `INSERT` de dados auxiliares nem scripts de migração nele. Mudanças de schema são incorporadas direto no `CREATE TABLE` (reordenando seções se uma FK exigir), e os comandos para atualizar um banco já existente (`ALTER TABLE` etc.) são **enviados ao usuário no chat**, que os aplica manualmente via psql
 

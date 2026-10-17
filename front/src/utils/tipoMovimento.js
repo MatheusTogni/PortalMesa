@@ -5,8 +5,8 @@ export function getTipoTagProps(tipo) {
 }
 
 export const TIPOS_ROUPA = [
-  { label: 'Doação', value: 'doacao' },
   { label: 'Venda', value: 'venda' },
+  { label: 'Doação', value: 'doacao' },
 ]
 
 export function getTipoRoupaTagProps(tipo) {

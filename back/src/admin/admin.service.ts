@@ -21,7 +21,7 @@ export class AdminService {
   async getResumoRoupas() {
     const stats = await this.db.queryOne<any>(`
       SELECT
-        (SELECT COUNT(*)::int FROM rou_pessoas) AS total_pessoas,
+        (SELECT COUNT(*)::int FROM soc_pessoas) AS total_pessoas,
         (SELECT COUNT(*)::int FROM rou_movimentacoes) AS total_movimentacoes,
         (SELECT COUNT(*)::int FROM rou_movimentacoes WHERE tipo = 'doacao') AS total_doacoes,
         (SELECT COALESCE(SUM(qtd_roupas + qtd_calcados + qtd_acessorios), 0)::int FROM rou_movimentacoes WHERE tipo = 'doacao') AS total_pecas_doadas,
@@ -132,7 +132,7 @@ export class AdminService {
         mr.data_movimentacao AS data,
         'roupas' AS modulo
       FROM rou_movimentacoes mr
-      JOIN rou_pessoas p ON p.id = mr.pessoa_id
+      JOIN soc_pessoas p ON p.id = mr.pessoa_id
       ORDER BY mr.created_at DESC
       LIMIT 5
     `);

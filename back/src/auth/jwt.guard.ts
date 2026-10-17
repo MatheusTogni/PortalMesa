@@ -4,6 +4,7 @@ import {
   Injectable,
   SetMetadata,
   UnauthorizedException,
+  ForbiddenException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
@@ -56,7 +57,7 @@ export class JwtAuthGuard implements CanActivate {
       const userModulos: string[] = request.user?.modulos ?? [];
       const hasAccess = requiredModulos.some((m) => userModulos.includes(m));
       if (!hasAccess) {
-        throw new UnauthorizedException('Acesso negado para este módulo');
+        throw new ForbiddenException('Acesso negado para este módulo');
       }
     }
 

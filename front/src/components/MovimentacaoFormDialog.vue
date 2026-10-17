@@ -16,8 +16,7 @@ import IconButton from '@/components/IconButton.vue'
 import { roupasApi } from '@/api/roupas.api'
 import { pessoasApi } from '@/api/pessoas.api'
 import { useNotify } from '@/composables/useNotify'
-import PessoaFormDialog from '@/components/PessoaFormDialog.vue'
-import { formatDate } from '@/utils/date'
+import { formatDate, parseLocalDate, toISODate } from '@/utils/date'
 import { formatCurrency } from '@/utils/currency'
 import { TIPOS_ROUPA } from '@/utils/tipoMovimento'
 
@@ -40,31 +39,27 @@ const isEditing = computed(() => !!props.movimentacao)
 
 const loading = ref(false)
 const loadingPessoas = ref(false)
-const loadingUltimaMov = ref(false)
+const loadingEleg = ref(false)
 const pessoas = ref([])
 const pessoaSuggestions = ref([])
 const selectedPessoa = ref(null)
-const ultimaMov = ref(null)
-const pessoaFormOpen = ref(false)
-const pessoaSearchQuery = ref('')
+const elegibilidade = ref(null)
 const step = ref(1)
-const tipo = ref('doacao')
+const tipo = ref('venda')
 
 const isVenda = computed(() => tipo.value === 'venda')
 const tipoLabel = computed(() => (isVenda.value ? 'Venda' : 'Doação'))
+const credito = computed(() => elegibilidade.value?.credito ?? 0)
+const bloqueado = computed(() => isVenda.value && !isEditing.value && elegibilidade.value && !elegibilidade.value.pode)
+const avisoPrimeiraVenda = computed(() =>
+  isVenda.value && !isEditing.value && elegibilidade.value?.pode
+  && elegibilidade.value.primeira_venda && elegibilidade.value.pendencias.length > 0,
+)
 
-function dateToStr(d) {
-  if (!d) return ''
-  const yyyy = d.getFullYear()
-  const mm = String(d.getMonth() + 1).padStart(2, '0')
-  const dd = String(d.getDate()).padStart(2, '0')
-  return `${yyyy}-${mm}-${dd}`
-}
-
-function strToDate(s) {
-  if (!s) return null
-  const [y, m, d] = s.split('T')[0].split('-').map(Number)
-  return new Date(y, m - 1, d)
+function resumoCredito(valor) {
+  const total = Number(valor ?? 0)
+  const usado = Math.min(total, credito.value)
+  return { total, usado, aPagar: total - usado }
 }
 
 const initialValues = ref({
@@ -85,33 +80,36 @@ const baseSchema = z.object({
 })
 
 const vendaSchema = baseSchema.extend({
-  valor: z.number({ error: 'Informe o valor da venda' }).positive('Valor deve ser maior que zero'),
+  valor: z.number({ error: 'Informe o valor total das peças' }).positive('Valor deve ser maior que zero'),
 })
 
 const resolveDoacao = zodResolver(baseSchema)
 const resolveVenda = zodResolver(vendaSchema)
 const resolver = (options) => (isVenda.value ? resolveVenda(options) : resolveDoacao(options))
 
-async function onPessoaSelected(event) {
-  const pessoa = event.value
-  selectedPessoa.value = pessoa
-  ultimaMov.value = null
-  if (!pessoa?.id) return
-  loadingUltimaMov.value = true
+async function carregarElegibilidade(pessoaId) {
+  elegibilidade.value = null
+  if (!pessoaId) return
+  loadingEleg.value = true
   try {
-    const { data } = await roupasApi.listByPessoa(pessoa.id)
-    ultimaMov.value = data.find((m) => m.tipo === 'doacao') ?? null
+    const params = isEditing.value ? { ignorar: props.movimentacao.id } : {}
+    const { data } = await roupasApi.elegibilidade(pessoaId, params)
+    elegibilidade.value = data
   } catch {
-    notify('Erro ao carregar movimentações', 'error')
+    notify('Erro ao consultar a situação da pessoa', 'error')
   } finally {
-    loadingUltimaMov.value = false
+    loadingEleg.value = false
   }
+}
+
+function onPessoaSelected(event) {
+  selectedPessoa.value = event.value
+  carregarElegibilidade(event.value?.id)
 }
 
 function searchPessoas(event) {
   const termo = event.query.toLowerCase()
   pessoaSuggestions.value = pessoas.value.filter((p) => p.nome.toLowerCase().includes(termo))
-  pessoaSearchQuery.value = event.query
 }
 
 watch(
@@ -120,7 +118,7 @@ watch(
     if (!open) return
     step.value = 1
     selectedPessoa.value = null
-    ultimaMov.value = null
+    elegibilidade.value = null
 
     if (isEditing.value) {
       const mov = props.movimentacao
@@ -130,48 +128,43 @@ watch(
         qtd_calcados: mov.qtd_calcados,
         qtd_acessorios: mov.qtd_acessorios,
         valor: mov.valor != null ? Number(mov.valor) : null,
-        data_movimentacao: strToDate(mov.data_movimentacao),
+        data_movimentacao: parseLocalDate(mov.data_movimentacao),
         observacoes: mov.observacoes || '',
       }
-    } else {
-      tipo.value = 'doacao'
-      initialValues.value = {
-        qtd_roupas: 0,
-        qtd_calcados: 0,
-        qtd_acessorios: 0,
-        valor: null,
-        data_movimentacao: new Date(),
-        observacoes: '',
-      }
-      if (!props.pessoaId) {
-        loadingPessoas.value = true
-        try {
-          const { data } = await pessoasApi.list()
-          pessoas.value = data
-        } catch {
-          notify('Erro ao carregar pessoas', 'error')
-        } finally {
-          loadingPessoas.value = false
-        }
-      }
+      carregarElegibilidade(mov.pessoa_id)
+      return
+    }
+
+    tipo.value = 'venda'
+    initialValues.value = {
+      qtd_roupas: 0,
+      qtd_calcados: 0,
+      qtd_acessorios: 0,
+      valor: null,
+      data_movimentacao: new Date(),
+      observacoes: '',
+    }
+    if (props.pessoaId) {
+      carregarElegibilidade(props.pessoaId)
+      return
+    }
+    loadingPessoas.value = true
+    try {
+      const { data } = await pessoasApi.list()
+      pessoas.value = data
+    } catch {
+      notify('Erro ao carregar pessoas', 'error')
+    } finally {
+      loadingPessoas.value = false
     }
   },
 )
 
-async function onPessoaCriada(pessoa) {
-  const { data } = await pessoasApi.list()
-  pessoas.value = data
-  if (pessoa?.id) {
-    selectedPessoa.value = pessoa
-    onPessoaSelected({ value: pessoa })
-  }
-}
-
 const formValues = ref({})
 
 function goToConfirm({ valid, values }) {
-  if (!valid) return
-  if (!isEditing.value && !props.pessoaId && !selectedPessoa.value) return
+  if (!valid || bloqueado.value) return
+  if (!isEditing.value && !props.pessoaId && !selectedPessoa.value?.id) return
   formValues.value = values
   step.value = 2
 }
@@ -179,6 +172,8 @@ function goToConfirm({ valid, values }) {
 const totalItens = computed(() =>
   (formValues.value.qtd_roupas || 0) + (formValues.value.qtd_calcados || 0) + (formValues.value.qtd_acessorios || 0)
 )
+
+const resumoConfirmacao = computed(() => resumoCredito(formValues.value.valor))
 
 async function save() {
   loading.value = true
@@ -190,7 +185,7 @@ async function save() {
       qtd_roupas: values.qtd_roupas,
       qtd_calcados: values.qtd_calcados,
       qtd_acessorios: values.qtd_acessorios,
-      data_movimentacao: values.data_movimentacao ? dateToStr(values.data_movimentacao) : undefined,
+      data_movimentacao: toISODate(values.data_movimentacao) ?? undefined,
       observacoes: values.observacoes || undefined,
     }
     if (isEditing.value) {
@@ -201,8 +196,8 @@ async function save() {
     }
     emit('saved')
     dialog.value = false
-  } catch {
-    notify('Erro ao salvar movimentação', 'error')
+  } catch (err) {
+    notify(err?.response?.data?.message ?? 'Erro ao salvar movimentação', 'error')
   } finally {
     loading.value = false
   }
@@ -210,24 +205,17 @@ async function save() {
 </script>
 
 <template>
-  <PessoaFormDialog
-    v-model="pessoaFormOpen"
-    :pessoa="null"
-    :nome-inicial="pessoaSearchQuery"
-    @saved="onPessoaCriada"
-  />
-
-  <Dialog v-model:visible="dialog" modal :draggable="false" :style="{ width: '460px' }">
+  <Dialog v-model:visible="dialog" modal :draggable="false" :style="{ width: '460px' }" :breakpoints="{ '500px': '95vw' }">
     <template #header>
       <div class="header-row">
-        <IconButton v-if="step === 2" icon="pi pi-arrow-left" @click="step = 1" />
+        <IconButton v-if="step === 2" icon="pi pi-arrow-left" aria-label="Voltar" @click="step = 1" />
         <span class="font-bold">
           {{ step === 1 ? (isEditing ? 'Editar Movimentação' : 'Nova Movimentação') : 'Confirmar Registro' }}
         </span>
       </div>
     </template>
     <template #closebutton>
-      <IconButton icon="pi pi-times" @click="dialog = false" />
+      <IconButton icon="pi pi-times" aria-label="Fechar" @click="dialog = false" />
     </template>
 
     <Form v-if="step === 1" v-slot="$form" :resolver="resolver" :initialValues="initialValues" @submit="goToConfirm" class="mov-form">
@@ -255,13 +243,7 @@ async function save() {
           >
             <template #empty>
               <div class="no-data-box">
-                <p class="mb-2">Nenhuma pessoa encontrada</p>
-                <Button
-                  label="Cadastrar nova pessoa"
-                  severity="success"
-                  icon="pi pi-user-plus"
-                  @click="pessoaFormOpen = true"
-                />
+                Nenhuma pessoa encontrada. O cadastro de pessoas é feito no módulo Social.
               </div>
             </template>
           </AutoComplete>
@@ -272,15 +254,26 @@ async function save() {
       <div v-if="isEditing" class="mb-3 hint-text">
         <i class="pi pi-user" /> {{ movimentacao.pessoa_nome }}
       </div>
-      <template v-else-if="!isVenda">
-        <div v-if="ultimaMov" class="mb-3 hint-text warn">
-          <i class="pi pi-arrow-up" />
-          Última doação em {{ formatDate(ultimaMov.data_movimentacao) }}
+
+      <div v-if="loadingEleg" class="mb-3 hint-text"><i class="pi pi-spin pi-spinner" /> Consultando situação...</div>
+
+      <Message v-if="bloqueado" severity="error" class="mb-3">
+        <div class="msg-lista">
+          <strong>Não é possível registrar a venda:</strong>
+          <span v-for="motivo in elegibilidade.motivos" :key="motivo">{{ motivo }}</span>
+          <span v-if="elegibilidade.pendencias.length && !elegibilidade.primeira_venda">
+            Falta: {{ elegibilidade.pendencias.join(', ') }}.
+          </span>
         </div>
-        <div v-else-if="selectedPessoa && !loadingUltimaMov" class="mb-3 hint-text">
-          Sem doações anteriores
+      </Message>
+
+      <Message v-if="avisoPrimeiraVenda" severity="warn" class="mb-3">
+        <div class="msg-lista">
+          <strong>Primeira vez na regra nova: liberado, mas avise a pessoa.</strong>
+          <span>Na próxima vinda será obrigatório estar com o cadastro completo. Falta: {{ elegibilidade.pendencias.join(', ') }}.</span>
         </div>
-      </template>
+      </Message>
+
       <FloatLabel variant="on" class="mb-3">
         <InputNumber id="qtd_roupas" name="qtd_roupas" fluid :min="0" showButtons />
         <label for="qtd_roupas">Roupas</label>
@@ -295,13 +288,23 @@ async function save() {
       </FloatLabel>
 
       <template v-if="isVenda">
-        <FloatLabel variant="on" class="mb-3">
+        <FloatLabel variant="on" class="mb-1">
           <InputNumber id="valor" name="valor" fluid mode="currency" currency="BRL" locale="pt-BR" />
-          <label for="valor">Valor da venda</label>
+          <label for="valor">Valor total das peças</label>
         </FloatLabel>
-        <Message v-if="$form.valor?.invalid" severity="error" variant="simple" class="mb-3">
+        <Message v-if="$form.valor?.invalid" severity="error" variant="simple" class="mb-1">
           {{ $form.valor.error?.message }}
         </Message>
+        <div v-if="elegibilidade" class="credito-box mb-3">
+          <span>Crédito da pessoa: <strong>{{ formatCurrency(credito) }}</strong></span>
+          <span
+            v-if="resumoCredito($form.valor?.value).aPagar > 0"
+            class="a-pagar"
+          >
+            A pagar: {{ formatCurrency(resumoCredito($form.valor?.value).aPagar) }}
+          </span>
+          <span v-else-if="$form.valor?.value" class="pago-credito">Coberto pelo crédito</span>
+        </div>
       </template>
 
       <FloatLabel variant="on" class="mb-3">
@@ -316,7 +319,7 @@ async function save() {
 
       <div class="actions-row">
         <Button label="Cancelar" severity="secondary" class="flex-1 btn-soft" @click="dialog = false" />
-        <Button type="submit" label="Revisar" severity="success" class="flex-1" />
+        <Button type="submit" label="Revisar" severity="success" :disabled="bloqueado || loadingEleg" class="flex-1" />
       </div>
     </Form>
 
@@ -333,7 +336,7 @@ async function save() {
       <div class="confirm-divider" />
       <div class="confirm-row">
         <span class="confirm-label">Data</span>
-        <span class="confirm-value">{{ dateToStr(formValues.data_movimentacao) ? formatDate(dateToStr(formValues.data_movimentacao)) : '' }}</span>
+        <span class="confirm-value">{{ formatDate(toISODate(formValues.data_movimentacao)) }}</span>
       </div>
       <div class="confirm-divider" />
       <div class="confirm-row align-start">
@@ -348,8 +351,20 @@ async function save() {
       <template v-if="isVenda">
         <div class="confirm-divider" />
         <div class="confirm-row">
-          <span class="confirm-label">Valor</span>
-          <span class="confirm-value">{{ formatCurrency(formValues.valor) }}</span>
+          <span class="confirm-label">Valor total</span>
+          <span class="confirm-value">{{ formatCurrency(resumoConfirmacao.total) }}</span>
+        </div>
+        <div class="confirm-divider" />
+        <div class="confirm-row">
+          <span class="confirm-label">Crédito usado</span>
+          <span class="confirm-value">{{ formatCurrency(resumoConfirmacao.usado) }}</span>
+        </div>
+        <div class="confirm-divider" />
+        <div class="confirm-row">
+          <span class="confirm-label">A pagar</span>
+          <span class="confirm-value" :class="resumoConfirmacao.aPagar > 0 ? 'a-pagar' : 'pago-credito'">
+            {{ formatCurrency(resumoConfirmacao.aPagar) }}
+          </span>
         </div>
       </template>
       <template v-if="formValues.observacoes">
@@ -388,23 +403,41 @@ async function save() {
   flex: 1;
 }
 
-.section-label {
-  font-size: 16px;
-  color: var(--p-text-muted-color);
-}
-
 .hint-text {
   font-size: 16px;
   color: var(--p-text-muted-color);
 }
 
-.hint-text.warn {
-  color: var(--p-red-400);
-}
-
 .no-data-box {
   padding: 12px;
   text-align: center;
+}
+
+.msg-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.credito-box {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--p-content-hover-background);
+  font-size: 15px;
+}
+
+.a-pagar {
+  color: var(--p-red-600);
+  font-weight: 700;
+}
+
+.pago-credito {
+  color: var(--p-green-600);
+  font-weight: 600;
 }
 
 .actions-row {

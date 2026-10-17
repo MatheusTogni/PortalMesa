@@ -8,11 +8,72 @@ export interface Pessoa {
   bairro?: string
   qtd_filhos?: number
   created_at: string
-  updated_at?: string
 }
 
-export type CreatePessoaData = Pick<Pessoa, 'nome'> & Partial<Pick<Pessoa, 'telefone' | 'endereco' | 'bairro' | 'qtd_filhos'>>
-export type UpdatePessoaData = Partial<CreatePessoaData>
+export interface ItemCadastro {
+  id: string
+  nome: string
+}
+
+export interface Filho {
+  id?: string
+  nome: string
+  data_nascimento?: string | null
+  escola_id?: string | null
+  escola_nome?: string | null
+}
+
+export interface Documento {
+  id: string
+  tipo: 'rg_cpf' | 'comprovante_residencia' | 'outro'
+  nome_original: string
+  mime_type: string
+  tamanho: number
+  created_at: string
+}
+
+export interface PessoaFicha extends Pessoa {
+  data_nascimento: string | null
+  estado_civil: string | null
+  trabalha: boolean | null
+  local_trabalho: string | null
+  faixa_renda: string | null
+  desempregado_desde: string | null
+  procura_emprego: boolean | null
+  area_emprego_id: string | null
+  area_emprego_nome: string | null
+  participa_oficina: boolean | null
+  recebe_auxilio: boolean | null
+  credito_brecho: string | null
+  updated_at: string
+  filhos: Filho[]
+  oficinas: ItemCadastro[]
+  auxilios: ItemCadastro[]
+  documentos: Documento[]
+  pendencias: string[]
+}
+
+export interface SalvarPessoaData {
+  nome: string
+  telefone?: string | null
+  endereco?: string | null
+  bairro?: string | null
+  qtd_filhos: number
+  data_nascimento?: string | null
+  estado_civil?: string | null
+  trabalha?: boolean | null
+  local_trabalho?: string | null
+  faixa_renda?: string | null
+  desempregado_desde?: string | null
+  procura_emprego?: boolean | null
+  area_emprego_id?: string | null
+  participa_oficina?: boolean | null
+  recebe_auxilio?: boolean | null
+  credito_brecho?: number | null
+  filhos: Filho[]
+  oficina_ids: string[]
+  auxilio_ids: string[]
+}
 
 export interface DuplicateResult {
   campo: string
@@ -21,20 +82,20 @@ export interface DuplicateResult {
 
 export const pessoasApi = {
   list: (search?: string, limit?: number) =>
-    api.get<Pessoa[]>('/pessoas', { params: { ...(search ? { search } : {}), ...(limit ? { limit } : {}) } }),
+    api.get<Pessoa[]>('/social/pessoas', { params: { ...(search ? { search } : {}), ...(limit ? { limit } : {}) } }),
 
   get: (id: string) =>
-    api.get<Pessoa>(`/pessoas/${id}`),
+    api.get<PessoaFicha>(`/social/pessoas/${id}`),
 
-  create: (data: CreatePessoaData) =>
-    api.post<Pessoa>('/pessoas', data),
+  create: (data: SalvarPessoaData) =>
+    api.post<PessoaFicha>('/social/pessoas', data),
 
-  update: (id: string, data: UpdatePessoaData) =>
-    api.put<Pessoa>(`/pessoas/${id}`, data),
+  update: (id: string, data: SalvarPessoaData) =>
+    api.put<PessoaFicha>(`/social/pessoas/${id}`, data),
 
   remove: (id: string) =>
-    api.delete(`/pessoas/${id}`),
+    api.delete(`/social/pessoas/${id}`),
 
   checkDuplicate: (nome?: string, telefone?: string, excludeId?: string) =>
-    api.post<DuplicateResult | null>('/pessoas/check-duplicate', { nome, telefone, excludeId }),
+    api.post<DuplicateResult | null>('/social/pessoas/check-duplicate', { nome, telefone, excludeId }),
 }

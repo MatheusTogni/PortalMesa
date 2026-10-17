@@ -11,15 +11,24 @@ export interface Movimentacao {
   qtd_calcados: number
   qtd_acessorios: number
   valor: string | null
+  credito_usado: string | null
   data_movimentacao: string
   observacoes?: string
   created_at: string
 }
 
 export interface TotalPessoa {
-  doado_roupas: number
-  doado_calcados: number
-  doado_acessorios: number
+  total_roupas: number
+  total_calcados: number
+  total_acessorios: number
+}
+
+export interface Elegibilidade {
+  pode: boolean
+  motivos: string[]
+  pendencias: string[]
+  primeira_venda: boolean
+  credito: number | null
 }
 
 export type CreateMovimentacaoData = {
@@ -42,6 +51,9 @@ export const roupasApi = {
 
   totalByPessoa: (pessoaId: string) =>
     api.get<TotalPessoa>(`/roupas/pessoa/${pessoaId}/total`),
+
+  elegibilidade: (pessoaId: string, params: { data?: string; ignorar?: string } = {}) =>
+    api.get<Elegibilidade>(`/roupas/pessoa/${pessoaId}/elegibilidade`, { params }),
 
   create: (data: CreateMovimentacaoData) =>
     api.post<Movimentacao>('/roupas', data),

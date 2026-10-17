@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule } from '@nestjs/config';
 import { DatabaseModule } from './database/database.module';
-import { PessoasModule } from './pessoas/pessoas.module';
+import { SocialModule } from './social/social.module';
 import { RoupasModule } from './roupas/roupas.module';
 import { AtividadesModule } from './atividades/atividades.module';
 import { AdminModule } from './admin/admin.module';
@@ -15,7 +15,7 @@ import { JwtAuthGuard } from './auth/jwt.guard';
     ConfigModule.forRoot({ isGlobal: true }),
     DatabaseModule,
     AuthModule,
-    PessoasModule,
+    SocialModule,
     RoupasModule,
     AtividadesModule,
     AdminModule,

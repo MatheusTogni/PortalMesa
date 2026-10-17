@@ -7,6 +7,7 @@ import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
 import { roupasApi } from '@/api/roupas.api'
 import { pessoasApi } from '@/api/pessoas.api'
+import { useAuthStore } from '@/stores/auth.store'
 import { parseLocalDate, formatDate } from '@/utils/date'
 import { formatCurrency } from '@/utils/currency'
 import { useNotify } from '@/composables/useNotify'
@@ -14,6 +15,7 @@ import EmptyState from '@/components/EmptyState.vue'
 
 const { notify } = useNotify()
 const router = useRouter()
+const auth = useAuthStore()
 
 const loading = ref(false)
 const movements = ref([])
@@ -78,6 +80,7 @@ const kpis = computed(() => {
   const vendas = vendasPeriodo.value
   const itensVendidos = vendas.reduce((acc, m) => acc + totalItens(m), 0)
   const totalVendido = vendas.reduce((acc, m) => acc + Number(m.valor ?? 0), 0)
+  const totalCredito = vendas.reduce((acc, m) => acc + Number(m.credito_usado ?? 0), 0)
   return [
     { label: 'Doações', valor: fmt(list.length), icon: 'pi pi-heart', sub: 'registradas no período' },
     {
@@ -92,7 +95,9 @@ const kpis = computed(() => {
       label: 'Total vendido',
       valor: formatCurrency(totalVendido),
       icon: 'pi pi-wallet',
-      sub: vendas.length ? `${formatCurrency(totalVendido / vendas.length)} por venda` : 'nenhuma venda',
+      sub: vendas.length
+        ? `${formatCurrency(totalCredito)} em crédito · ${formatCurrency(totalVendido - totalCredito)} pago`
+        : 'nenhuma venda',
     },
     { label: 'Pessoas cadastradas', valor: fmt(pessoas.value.length), icon: 'pi pi-users', sub: `${fmt(novas)} novas no período` },
   ]
@@ -315,7 +320,7 @@ const topVisitas = computed(() => {
 })
 
 function abrirPessoa(e) {
-  router.push(`/roupas/pessoas/${e.data.pessoa_id}`)
+  if (auth.hasModulo('social')) router.push(`/social/pessoas/${e.data.pessoa_id}`)
 }
 
 async function loadData() {

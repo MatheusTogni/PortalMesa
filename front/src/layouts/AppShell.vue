@@ -24,7 +24,17 @@ const navItems = computed(() => [
     submenus: [
       { label: 'Dashboard', icon: 'pi pi-chart-bar', to: '/roupas' },
       { label: 'Movimentações', icon: 'pi pi-arrow-right-arrow-left', to: '/roupas/movimentacoes' },
-      { label: 'Pessoas', icon: 'pi pi-users', to: '/roupas/pessoas' },
+    ],
+  },
+  auth.hasModulo('social') && {
+    modulo: 'social',
+    label: modulosConfig.social.label,
+    icon: modulosConfig.social.icone,
+    to: '/social/pessoas',
+    submenus: [
+      { label: 'Pessoas', icon: 'pi pi-users', to: '/social/pessoas' },
+      { label: 'Visitas', icon: 'pi pi-home', to: '/social/visitas' },
+      { label: 'Oficinas', icon: 'pi pi-palette', to: '/social/oficinas' },
     ],
   },
   auth.hasModulo('admin') && { modulo: 'admin', label: modulosConfig.admin.label, icon: modulosConfig.admin.icone, to: '/admin' },

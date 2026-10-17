@@ -11,6 +11,7 @@ import { parseLocalDate, formatDate } from '@/utils/date'
 import { getTipoRoupaTagProps } from '@/utils/tipoMovimento'
 import { formatCurrency } from '@/utils/currency'
 import { useNotify } from '@/composables/useNotify'
+import { useAuthStore } from '@/stores/auth.store'
 import FiltroDataDialog from '@/components/FiltroDataDialog.vue'
 import MovimentacaoFormDialog from '@/components/MovimentacaoFormDialog.vue'
 import ListToolbar from '@/components/ListToolbar.vue'
@@ -18,6 +19,7 @@ import EmptyState from '@/components/EmptyState.vue'
 
 const { notify } = useNotify()
 const router = useRouter()
+const auth = useAuthStore()
 
 const loading = ref(false)
 const movements = ref([])
@@ -109,8 +111,14 @@ async function loadData() {
   }
 }
 
+const veSocial = auth.hasModulo('social')
+
 function openPessoaDetalhe(event) {
-  router.push(`/roupas/pessoas/${event.data.pessoa_id}`)
+  if (veSocial) router.push(`/social/pessoas/${event.data.pessoa_id}`)
+}
+
+function aPagar(mov) {
+  return Math.max(0, Number(mov.valor ?? 0) - Number(mov.credito_usado ?? 0))
 }
 
 function onMovSalva() {
@@ -150,7 +158,7 @@ onMounted(loadData)
       </template>
     </EmptyState>
 
-    <DataTable v-else :value="filteredMovements" dataKey="id" class="movs-table" @row-click="openPessoaDetalhe">
+    <DataTable v-else :value="filteredMovements" dataKey="id" class="movs-table" :class="{ clicavel: veSocial }" @row-click="openPessoaDetalhe">
       <Column field="pessoa_nome" header="Pessoa" />
       <Column header="Tipo">
         <template #body="{ data }">
@@ -165,6 +173,15 @@ onMounted(loadData)
       <Column field="qtd_acessorios" header="Acessórios" />
       <Column header="Valor">
         <template #body="{ data }">{{ data.valor != null ? formatCurrency(data.valor) : "—" }}</template>
+      </Column>
+      <Column header="Crédito usado">
+        <template #body="{ data }">{{ data.credito_usado != null ? formatCurrency(data.credito_usado) : "—" }}</template>
+      </Column>
+      <Column header="Pago">
+        <template #body="{ data }">
+          <span v-if="data.tipo === 'venda'" :class="{ 'a-pagar': aPagar(data) > 0 }">{{ formatCurrency(aPagar(data)) }}</span>
+          <template v-else>—</template>
+        </template>
       </Column>
     </DataTable>
 
@@ -192,7 +209,12 @@ onMounted(loadData)
   margin-bottom: 16px;
 }
 
-.movs-table :deep(.p-datatable-tbody > tr) {
+.movs-table.clicavel :deep(.p-datatable-tbody > tr) {
   cursor: pointer;
+}
+
+.a-pagar {
+  color: var(--p-red-600);
+  font-weight: 700;
 }
 </style>
