@@ -10,7 +10,7 @@ const COLUNAS = 'id, pessoa_id, tipo, qtd_roupas, qtd_calcados, qtd_acessorios, 
 export const DATA_INICIO_REGRAS = '2026-10-16';
 
 type SituacaoVenda = {
-  vendaNoMes: boolean;
+  retiradaNoMes: boolean;
   primeiraVenda: boolean;
   pendencias: string[];
   credito: number | null;
@@ -41,37 +41,37 @@ export class RoupasService {
 
   private async situacaoVenda(pessoaId: string, data: string, ignorarId?: string): Promise<SituacaoVenda> {
     const pessoa = await this.pessoasService.findOne(pessoaId);
-    const row = await this.db.queryOne<{ venda_no_mes: boolean; ja_vendeu: boolean }>(
+    const row = await this.db.queryOne<{ retirada_no_mes: boolean; ja_vendeu: boolean }>(
       `SELECT
          EXISTS (SELECT 1 FROM rou_movimentacoes
-                 WHERE pessoa_id = $1 AND tipo = 'venda' AND id IS DISTINCT FROM $3::uuid
-                   AND date_trunc('month', data_movimentacao) = date_trunc('month', $2::date)) AS venda_no_mes,
+                 WHERE pessoa_id = $1 AND id IS DISTINCT FROM $3::uuid
+                   AND date_trunc('month', data_movimentacao) = date_trunc('month', $2::date)) AS retirada_no_mes,
          EXISTS (SELECT 1 FROM rou_movimentacoes
                  WHERE pessoa_id = $1 AND tipo = 'venda' AND id IS DISTINCT FROM $3::uuid
                    AND data_movimentacao >= $4::date) AS ja_vendeu`,
       [pessoaId, data, ignorarId ?? null, DATA_INICIO_REGRAS],
     );
     return {
-      vendaNoMes: !!row?.venda_no_mes,
+      retiradaNoMes: !!row?.retirada_no_mes,
       primeiraVenda: !row?.ja_vendeu,
       pendencias: pessoa.pendencias,
       credito: pessoa.credito_brecho != null ? Number(pessoa.credito_brecho) : null,
     };
   }
 
-  private motivosBloqueio(s: SituacaoVenda, data: string): string[] {
+  private motivosBloqueio(s: SituacaoVenda, data: string, tipo: TipoMovimentacao): string[] {
     const motivos: string[] = [];
-    if (s.vendaNoMes) motivos.push(`Esta pessoa já levou roupas em ${mesPorExtenso(data)} (limite de 1 vez por mês).`);
-    if (!s.primeiraVenda && s.pendencias.length) {
+    if (s.retiradaNoMes) motivos.push(`Esta pessoa já levou roupas em ${mesPorExtenso(data)} (limite de 1 vez por mês).`);
+    if (tipo === 'venda' && !s.primeiraVenda && s.pendencias.length) {
       motivos.push('Cadastro incompleto: complete a ficha e os documentos no módulo Social.');
     }
     return motivos;
   }
 
-  async elegibilidade(pessoaId: string, data?: string, ignorarId?: string) {
+  async elegibilidade(pessoaId: string, data?: string, ignorarId?: string, tipo: TipoMovimentacao = 'venda') {
     const dataRef = data ?? hoje();
     const s = await this.situacaoVenda(pessoaId, dataRef, ignorarId);
-    const motivos = this.motivosBloqueio(s, dataRef);
+    const motivos = this.motivosBloqueio(s, dataRef, tipo);
     const ultima = await this.db.queryOne<{ tipo: TipoMovimentacao; data_movimentacao: string }>(
       `SELECT tipo, to_char(data_movimentacao, 'YYYY-MM-DD') AS data_movimentacao
        FROM rou_movimentacoes

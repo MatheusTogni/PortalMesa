@@ -52,7 +52,7 @@ const tipo = ref('venda')
 const isVenda = computed(() => tipo.value === 'venda')
 const tipoLabel = computed(() => (isVenda.value ? 'Venda' : 'Doação'))
 const credito = computed(() => elegibilidade.value?.credito ?? 0)
-const naoApta = computed(() => isVenda.value && !isEditing.value && elegibilidade.value && !elegibilidade.value.pode)
+const naoApta = computed(() => !isEditing.value && elegibilidade.value && !elegibilidade.value.pode)
 const avisoPrimeiraVenda = computed(() =>
   isVenda.value && !isEditing.value && elegibilidade.value?.pode
   && elegibilidade.value.primeira_venda && elegibilidade.value.pendencias.length > 0,
@@ -95,7 +95,7 @@ async function carregarElegibilidade(pessoaId) {
   if (!pessoaId) return
   loadingEleg.value = true
   try {
-    const params = { data: toISODate(dataMovimentacao.value) ?? undefined }
+    const params = { data: toISODate(dataMovimentacao.value) ?? undefined, tipo: tipo.value }
     if (isEditing.value) params.ignorar = props.movimentacao.id
     const { data } = await roupasApi.elegibilidade(pessoaId, params)
     if (pessoaIdAtual() === pessoaId) elegibilidade.value = data
@@ -117,6 +117,10 @@ watch(
     carregarElegibilidade(pessoaIdAtual())
   },
 )
+
+watch(tipo, () => {
+  if (props.modelValue && elegibilidade.value) carregarElegibilidade(pessoaIdAtual())
+})
 
 function onPessoaSelected(event) {
   selectedPessoa.value = event.value
@@ -295,7 +299,7 @@ async function save() {
         <div class="msg-lista">
           <strong>Pessoa não apta para retirar roupas (é possível continuar mesmo assim):</strong>
           <span v-for="motivo in elegibilidade.motivos" :key="motivo">{{ motivo }}</span>
-          <span v-if="elegibilidade.pendencias.length && !elegibilidade.primeira_venda">
+          <span v-if="isVenda && elegibilidade.pendencias.length && !elegibilidade.primeira_venda">
             Falta: {{ elegibilidade.pendencias.join(', ') }}.
           </span>
         </div>

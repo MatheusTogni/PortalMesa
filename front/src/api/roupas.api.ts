@@ -53,7 +53,7 @@ export const roupasApi = {
   totalByPessoa: (pessoaId: string) =>
     api.get<TotalPessoa>(`/roupas/pessoa/${pessoaId}/total`),
 
-  elegibilidade: (pessoaId: string, params: { data?: string; ignorar?: string } = {}) =>
+  elegibilidade: (pessoaId: string, params: { data?: string; ignorar?: string; tipo?: TipoMovimentacao } = {}) =>
     api.get<Elegibilidade>(`/roupas/pessoa/${pessoaId}/elegibilidade`, { params }),
 
   create: (data: CreateMovimentacaoData) =>

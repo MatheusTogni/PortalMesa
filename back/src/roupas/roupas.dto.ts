@@ -45,6 +45,10 @@ export class ElegibilidadeQueryDto {
   @IsOptional()
   @IsUUID()
   ignorar?: string;
+
+  @IsOptional()
+  @IsIn(TIPOS_MOVIMENTACAO)
+  tipo?: TipoMovimentacao;
 }
 
 export class UpdateMovimentacaoDto {
