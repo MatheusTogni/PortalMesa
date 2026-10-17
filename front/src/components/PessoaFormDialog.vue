@@ -797,6 +797,12 @@ async function handleSubmit({ valid, values }) {
   flex-direction: column;
 }
 
+/* Anula o margin-top global do 1º campo do diálogo (style.css): aqui cada seção/grade tem
+   seu próprio "primeiro campo" e a margem desalinhava os campos lado a lado. */
+.pessoa-form .secao :deep(.p-floatlabel:first-child) {
+  margin-top: 0;
+}
+
 .span-2 {
   grid-column: span 2;
 }

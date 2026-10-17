@@ -29,6 +29,13 @@ body {
   margin-top: 12px;
 }
 
+/* O rótulo do Select/MultiSelect herdava o line-height de 145% do :root e ficava ~4px mais alto
+   que InputText, DatePicker e botões; com line-height normal todos os campos têm a mesma altura. */
+.p-select-label,
+.p-multiselect-label {
+  line-height: normal;
+}
+
 .p-button:not(.p-button-outlined):not(.p-button-text):not(.btn-soft) {
   color: #ffffff;
 }
