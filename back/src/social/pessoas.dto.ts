@@ -7,7 +7,13 @@ import {
 export const ESTADOS_CIVIS = ['solteiro', 'casado', 'uniao_estavel', 'separado', 'viuvo'] as const;
 export const FAIXAS_RENDA = ['ate_500', '500_1000', '1000_1500', '1500_2000', '2000_3000', 'acima_3000'] as const;
 
+// Filho é uma pessoa (soc_pessoas) ligada ao responsável por soc_pessoas_responsaveis.
+// Com `id`, atualiza/vincula a pessoa existente; sem `id`, cria uma nova.
 export class FilhoDto {
+  @IsOptional()
+  @IsUUID()
+  id?: string;
+
   @IsString()
   @IsNotEmpty()
   @MaxLength(150)
@@ -20,6 +26,11 @@ export class FilhoDto {
   @IsOptional()
   @IsUUID()
   escola_id?: string | null;
+
+  @IsOptional()
+  @IsArray()
+  @IsUUID('all', { each: true })
+  oficina_ids?: string[];
 }
 
 // PUT substitui a ficha inteira: campos ausentes/null são gravados como NULL.
@@ -56,6 +67,10 @@ export class SalvarPessoaDto {
   @IsOptional()
   @IsIn(ESTADOS_CIVIS)
   estado_civil?: string | null;
+
+  @IsOptional()
+  @IsUUID()
+  escola_id?: string | null;
 
   @IsOptional()
   @IsBoolean()

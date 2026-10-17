@@ -84,6 +84,7 @@ CREATE TABLE soc_pessoas (
   qtd_filhos          INTEGER NOT NULL DEFAULT 0,
   data_nascimento     DATE,
   estado_civil        TEXT CHECK (estado_civil IN ('solteiro', 'casado', 'uniao_estavel', 'separado', 'viuvo')),
+  escola_id           UUID REFERENCES soc_escolas(id) ON DELETE SET NULL, -- onde estuda (usado sobretudo pelos filhos)
   trabalha            BOOLEAN,
   local_trabalho      TEXT,
   faixa_renda         TEXT CHECK (faixa_renda IN ('ate_500', '500_1000', '1000_1500', '1500_2000', '2000_3000', 'acima_3000')),
@@ -97,13 +98,13 @@ CREATE TABLE soc_pessoas (
   updated_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE soc_filhos (
-  id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  pessoa_id       UUID NOT NULL REFERENCES soc_pessoas(id) ON DELETE CASCADE,
-  nome            TEXT NOT NULL,
-  data_nascimento DATE,
-  escola_id       UUID REFERENCES soc_escolas(id) ON DELETE SET NULL,
-  created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+-- Filhos também são pessoas (soc_pessoas); este vínculo diz quem é responsável por quem.
+-- Um filho pode ter mais de um responsável (mãe e pai cadastrados).
+CREATE TABLE soc_pessoas_responsaveis (
+  pessoa_id      UUID NOT NULL REFERENCES soc_pessoas(id) ON DELETE CASCADE, -- o filho
+  responsavel_id UUID NOT NULL REFERENCES soc_pessoas(id) ON DELETE CASCADE,
+  PRIMARY KEY (pessoa_id, responsavel_id),
+  CHECK (pessoa_id <> responsavel_id)
 );
 
 CREATE TABLE soc_pessoas_oficinas (

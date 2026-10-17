@@ -6,6 +6,8 @@ import { zodResolver } from '@primevue/forms/resolvers/zod'
 import Dialog from 'primevue/dialog'
 import InputText from 'primevue/inputtext'
 import InputNumber from 'primevue/inputnumber'
+import AutoComplete from 'primevue/autocomplete'
+import Tag from 'primevue/tag'
 import Select from 'primevue/select'
 import MultiSelect from 'primevue/multiselect'
 import SelectButton from 'primevue/selectbutton'
@@ -57,6 +59,8 @@ const bairros = [
 ]
 
 const opcoes = reactive({ areas: [], escolas: [], auxilios: [], oficinas: [] })
+const pessoasLista = ref([])
+const sugestoesFilho = ref([])
 
 const initialValues = ref({ nome: '', telefone: '', endereco: '' })
 
@@ -72,6 +76,7 @@ function fichaVazia() {
     bairroOutro: '',
     data_nascimento: null,
     estado_civil: null,
+    escola_id: null,
     qtd_filhos: 0,
     filhos: [],
     trabalha: null,
@@ -92,6 +97,8 @@ const ficha = reactive(fichaVazia())
 
 const toDate = (s) => (s ? parseLocalDate(s) : null)
 
+const filhoVazio = () => ({ id: null, nome: '', data_nascimento: null, escola_id: null, oficina_ids: [] })
+
 function preencher(p) {
   const isBairroLista = bairros.includes(p.bairro ?? '')
   Object.assign(ficha, {
@@ -99,8 +106,15 @@ function preencher(p) {
     bairroOutro: p.bairro && !isBairroLista ? p.bairro : '',
     data_nascimento: toDate(p.data_nascimento),
     estado_civil: p.estado_civil,
-    qtd_filhos: p.qtd_filhos ?? 0,
-    filhos: p.filhos.map((f) => ({ nome: f.nome, data_nascimento: toDate(f.data_nascimento), escola_id: f.escola_id })),
+    escola_id: p.escola_id,
+    qtd_filhos: Math.max(p.qtd_filhos ?? 0, p.filhos.length),
+    filhos: p.filhos.map((f) => ({
+      id: f.id,
+      nome: f.nome,
+      data_nascimento: toDate(f.data_nascimento),
+      escola_id: f.escola_id,
+      oficina_ids: f.oficinas.map((o) => o.id),
+    })),
     trabalha: p.trabalha,
     local_trabalho: p.local_trabalho ?? '',
     faixa_renda: p.faixa_renda,
@@ -117,13 +131,47 @@ function preencher(p) {
 }
 
 async function carregarOpcoes() {
-  const [areas, escolas, auxilios, oficinas] = await Promise.all([
+  const [areas, escolas, auxilios, oficinas, pessoas] = await Promise.all([
     socialApi.listCadastro('areas-emprego'),
     socialApi.listCadastro('escolas'),
     socialApi.listCadastro('auxilios'),
     socialApi.listOficinas(),
+    pessoasApi.list(),
   ])
   Object.assign(opcoes, { areas: areas.data, escolas: escolas.data, auxilios: auxilios.data, oficinas: oficinas.data })
+  pessoasLista.value = pessoas.data
+}
+
+// Sugere pessoas já cadastradas, para pai e mãe apontarem para o mesmo filho em vez de duplicar.
+function buscarFilho(event, filho) {
+  const termo = event.query.toLowerCase()
+  const usados = new Set(ficha.filhos.filter((f) => f !== filho && f.id).map((f) => f.id))
+  sugestoesFilho.value = pessoasLista.value.filter((p) =>
+    p.id !== props.pessoa?.id && !usados.has(p.id) && p.nome.toLowerCase().includes(termo),
+  )
+}
+
+async function onNomeFilho(filho, valor) {
+  if (typeof valor === 'string') {
+    filho.nome = valor
+    return
+  }
+  if (!valor?.id) return
+  Object.assign(filho, { ...filhoVazio(), id: valor.id, nome: valor.nome })
+  try {
+    const { data } = await pessoasApi.get(valor.id)
+    Object.assign(filho, {
+      data_nascimento: toDate(data.data_nascimento),
+      escola_id: data.escola_id,
+      oficina_ids: data.oficinas.map((o) => o.id),
+    })
+  } catch {
+    notify('Erro ao carregar o cadastro selecionado', 'error')
+  }
+}
+
+function limparFilho(filho) {
+  Object.assign(filho, filhoVazio())
 }
 
 watch(
@@ -153,7 +201,7 @@ watch(
   () => ficha.qtd_filhos,
   (qtd) => {
     const n = Math.max(0, Math.min(qtd ?? 0, 30))
-    while (ficha.filhos.length < n) ficha.filhos.push({ nome: '', data_nascimento: null, escola_id: null })
+    while (ficha.filhos.length < n) ficha.filhos.push(filhoVazio())
     if (ficha.filhos.length > n) ficha.filhos.splice(n)
   },
 )
@@ -178,10 +226,10 @@ function novaArea() {
   })
 }
 
-function novaEscola(filho) {
+function novaEscola(alvo) {
   novoItem('escolas', 'Nova escola', 'Nome da escola', (item) => {
     adicionarOpcao(opcoes.escolas, item)
-    filho.escola_id = item.id
+    alvo.escola_id = item.id
   })
 }
 
@@ -230,6 +278,7 @@ async function handleSubmit({ valid, values }) {
       qtd_filhos: ficha.qtd_filhos ?? 0,
       data_nascimento: toISODate(ficha.data_nascimento),
       estado_civil: ficha.estado_civil,
+      escola_id: ficha.escola_id,
       trabalha: ficha.trabalha,
       local_trabalho: ficha.local_trabalho.trim() || null,
       faixa_renda: ficha.faixa_renda,
@@ -242,7 +291,13 @@ async function handleSubmit({ valid, values }) {
       // Filho sem nome não é gravado; fica como pendência do cadastro.
       filhos: ficha.filhos
         .filter((f) => f.nome.trim())
-        .map((f) => ({ nome: f.nome.trim(), data_nascimento: toISODate(f.data_nascimento), escola_id: f.escola_id })),
+        .map((f) => ({
+          id: f.id ?? undefined,
+          nome: f.nome.trim(),
+          data_nascimento: toISODate(f.data_nascimento),
+          escola_id: f.escola_id,
+          oficina_ids: f.oficina_ids,
+        })),
       oficina_ids: ficha.oficina_ids,
       auxilio_ids: ficha.auxilio_ids,
     }
@@ -340,6 +395,23 @@ async function handleSubmit({ valid, values }) {
             <InputText id="endereco" name="endereco" fluid />
             <label for="endereco">Endereço</label>
           </FloatLabel>
+
+          <div class="com-botao span-2">
+            <FloatLabel variant="on" class="flex-1">
+              <Select
+                v-model="ficha.escola_id"
+                inputId="escola"
+                :options="opcoes.escolas"
+                optionLabel="nome"
+                optionValue="id"
+                filter
+                showClear
+                fluid
+              />
+              <label for="escola">Onde estuda (se estuda)</label>
+            </FloatLabel>
+            <IconButton icon="pi pi-plus" aria-label="Outra escola (cadastrar)" @click="novaEscola(ficha)" />
+          </div>
         </div>
       </section>
 
@@ -420,11 +492,24 @@ async function handleSubmit({ valid, values }) {
         </div>
 
         <div v-for="(filho, i) in ficha.filhos" :key="i" class="filho-card">
-          <span class="filho-numero">Filho {{ i + 1 }}</span>
+          <div class="filho-header">
+            <span class="filho-numero">Filho {{ i + 1 }}</span>
+            <Tag v-if="filho.id" value="Já cadastrado(a)" severity="secondary" />
+            <span class="flex-1" />
+            <IconButton v-if="filho.id || filho.nome" icon="pi pi-times" aria-label="Limpar este filho" @click="limparFilho(filho)" />
+          </div>
           <div class="grade">
             <FloatLabel variant="on" class="span-2">
-              <InputText :id="`filho-nome-${i}`" v-model="filho.nome" fluid />
-              <label :for="`filho-nome-${i}`">Nome</label>
+              <AutoComplete
+                :modelValue="filho.nome"
+                :inputId="`filho-nome-${i}`"
+                :suggestions="sugestoesFilho"
+                optionLabel="nome"
+                fluid
+                @complete="buscarFilho($event, filho)"
+                @update:modelValue="onNomeFilho(filho, $event)"
+              />
+              <label :for="`filho-nome-${i}`">Nome (digite para buscar se já tem cadastro)</label>
             </FloatLabel>
             <FloatLabel variant="on">
               <DatePicker
@@ -454,6 +539,20 @@ async function handleSubmit({ valid, values }) {
               </FloatLabel>
               <IconButton icon="pi pi-plus" aria-label="Outra escola (cadastrar)" @click="novaEscola(filho)" />
             </div>
+            <FloatLabel variant="on" class="span-2">
+              <MultiSelect
+                v-model="filho.oficina_ids"
+                :inputId="`filho-oficinas-${i}`"
+                :options="opcoes.oficinas"
+                optionLabel="nome"
+                optionValue="id"
+                display="chip"
+                filter
+                fluid
+                emptyMessage="Nenhuma oficina cadastrada (menu Social > Oficinas)"
+              />
+              <label :for="`filho-oficinas-${i}`">Oficinas que participa</label>
+            </FloatLabel>
           </div>
         </div>
       </section>
@@ -616,6 +715,13 @@ async function handleSubmit({ valid, values }) {
   border: 1px solid var(--p-content-border-color);
   border-radius: 12px;
   background: var(--p-content-hover-background);
+}
+
+.filho-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
 }
 
 .filho-numero {

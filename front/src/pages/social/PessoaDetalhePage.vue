@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useConfirm } from 'primevue/useconfirm'
 import Button from 'primevue/button'
@@ -226,6 +226,14 @@ function onMovSalva() {
 }
 
 onMounted(loadData)
+
+// Navegar entre fichas (mãe → filho) reaproveita o componente; recarrega ao trocar o id.
+watch(pessoaId, (novo) => {
+  if (!novo) return
+  loading.value = true
+  aba.value = 'ficha'
+  loadData()
+})
 </script>
 
 <template>
@@ -279,6 +287,19 @@ onMounted(loadData)
                 <dd>{{ pessoa.data_nascimento ? formatDate(pessoa.data_nascimento) : '—' }}</dd>
                 <dt>Estado civil</dt>
                 <dd>{{ labelDe(ESTADOS_CIVIS, pessoa.estado_civil) }}</dd>
+                <template v-if="pessoa.escola_nome">
+                  <dt>Estuda em</dt>
+                  <dd>{{ pessoa.escola_nome }}</dd>
+                </template>
+                <template v-if="pessoa.responsaveis.length">
+                  <dt>Filho(a) de</dt>
+                  <dd>
+                    <template v-for="(r, i) in pessoa.responsaveis" :key="r.id">
+                      <router-link :to="`/social/pessoas/${r.id}`" class="link">{{ r.nome }}</router-link>
+                      <span v-if="i < pessoa.responsaveis.length - 1">, </span>
+                    </template>
+                  </dd>
+                </template>
               </dl>
             </section>
 
@@ -316,9 +337,12 @@ onMounted(loadData)
               <p v-if="!pessoa.filhos.length" class="vazio">Nenhum filho cadastrado com nome.</p>
               <ul v-else class="lista-filhos">
                 <li v-for="filho in pessoa.filhos" :key="filho.id">
-                  <strong>{{ filho.nome }}</strong>
+                  <router-link :to="`/social/pessoas/${filho.id}`" class="link">{{ filho.nome }}</router-link>
                   <span v-if="filho.data_nascimento"> · {{ idade(filho.data_nascimento) }} anos</span>
                   <span class="muted"> · {{ filho.escola_nome || 'escola não informada' }}</span>
+                  <div v-if="filho.oficinas.length" class="muted">
+                    <i class="pi pi-palette" /> {{ filho.oficinas.map((o) => o.nome).join(', ') }}
+                  </div>
                 </li>
               </ul>
             </section>
@@ -562,6 +586,16 @@ onMounted(loadData)
   margin: 0;
   font-weight: 500;
   overflow-wrap: anywhere;
+}
+
+.link {
+  color: var(--brand);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.link:hover {
+  text-decoration: underline;
 }
 
 .lista-filhos {
