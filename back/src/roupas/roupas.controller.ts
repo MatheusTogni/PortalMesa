@@ -27,6 +27,7 @@ export class RoupasController {
   }
 
   @Get('pessoa/:pessoaId/elegibilidade')
+  @RequireModulo('roupas', 'social')
   elegibilidade(@Param('pessoaId', ParseUUIDPipe) pessoaId: string, @Query() query: ElegibilidadeQueryDto) {
     return this.roupasService.elegibilidade(pessoaId, query.data, query.ignorar);
   }

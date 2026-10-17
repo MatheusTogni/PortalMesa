@@ -29,6 +29,7 @@ export interface Elegibilidade {
   pendencias: string[]
   primeira_venda: boolean
   credito: number | null
+  ultima_retirada: { tipo: TipoMovimentacao; data: string } | null
 }
 
 export type CreateMovimentacaoData = {

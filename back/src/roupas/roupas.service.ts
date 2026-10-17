@@ -72,12 +72,21 @@ export class RoupasService {
     const dataRef = data ?? hoje();
     const s = await this.situacaoVenda(pessoaId, dataRef, ignorarId);
     const motivos = this.motivosBloqueio(s, dataRef);
+    const ultima = await this.db.queryOne<{ tipo: TipoMovimentacao; data_movimentacao: string }>(
+      `SELECT tipo, to_char(data_movimentacao, 'YYYY-MM-DD') AS data_movimentacao
+       FROM rou_movimentacoes
+       WHERE pessoa_id = $1 AND id IS DISTINCT FROM $2::uuid
+       ORDER BY data_movimentacao DESC, created_at DESC
+       LIMIT 1`,
+      [pessoaId, ignorarId ?? null],
+    );
     return {
       pode: motivos.length === 0,
       motivos,
       pendencias: s.pendencias,
       primeira_venda: s.primeiraVenda,
       credito: s.credito,
+      ultima_retirada: ultima ? { tipo: ultima.tipo, data: ultima.data_movimentacao } : null,
     };
   }
 

@@ -414,6 +414,11 @@ async function handleSubmit({ valid, values }) {
     loading.value = false
   }
 }
+
+function bloquearEnter(event) {
+  const tag = event.target?.tagName
+  if (tag !== 'TEXTAREA' && tag !== 'BUTTON') event.preventDefault()
+}
 </script>
 
 <template>
@@ -435,7 +440,7 @@ async function handleSubmit({ valid, values }) {
       <i class="pi pi-spin pi-spinner" />
     </div>
 
-    <Form v-else v-slot="$form" :resolver="resolver" :initialValues="initialValues" @submit="handleSubmit" class="pessoa-form">
+    <Form v-else v-slot="$form" :resolver="resolver" :initialValues="initialValues" @submit="handleSubmit" @keydown.enter="bloquearEnter" class="pessoa-form">
 
       <section class="secao">
         <h3 class="secao-titulo"><i class="pi pi-user" /> Dados pessoais</h3>

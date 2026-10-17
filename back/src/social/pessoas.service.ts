@@ -8,7 +8,9 @@ import { pastaPessoa } from './uploads';
 const SEM_ACENTO = (expr: string) =>
   `TRANSLATE(LOWER(${expr}), 'áàâãäéèêëíìîïóòôõöúùûüç', 'aaaaaeeeeiiiiooooouuuuc')`;
 
-const CAMPOS_LISTA = 'id, nome, telefone, endereco, bairro, qtd_filhos, created_at';
+const CAMPOS_LISTA = `id, nome, telefone, endereco, bairro, qtd_filhos, created_at,
+  (SELECT to_char(MAX(m.data_movimentacao), 'YYYY-MM-DD') FROM rou_movimentacoes m
+   WHERE m.pessoa_id = soc_pessoas.id) AS ultima_movimentacao`;
 
 const CAMPOS_FICHA = `p.id, p.nome, p.telefone, p.endereco, p.bairro, p.qtd_filhos, p.data_nascimento,
   p.estado_civil, p.escola_id, e.nome AS escola_nome, p.trabalha, p.local_trabalho, p.faixa_renda, p.desempregado_desde, p.procura_emprego,

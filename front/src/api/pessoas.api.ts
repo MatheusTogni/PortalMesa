@@ -8,6 +8,7 @@ export interface Pessoa {
   bairro?: string
   qtd_filhos?: number
   created_at: string
+  ultima_movimentacao?: string | null
 }
 
 export interface ItemCadastro {
