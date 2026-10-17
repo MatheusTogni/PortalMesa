@@ -4,7 +4,6 @@ import { useRoute, useRouter } from 'vue-router'
 import Button from 'primevue/button'
 import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
-import Message from 'primevue/message'
 import { pessoasApi } from '@/api/pessoas.api'
 import { roupasApi } from '@/api/roupas.api'
 import { useNotify } from '@/composables/useNotify'
@@ -12,6 +11,7 @@ import ListToolbar from '@/components/ListToolbar.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import PessoaFormDialog from '@/components/PessoaFormDialog.vue'
 import IconButton from '@/components/IconButton.vue'
+import SituacaoBrechoMessage from '@/components/SituacaoBrechoMessage.vue'
 import { formatDate, formatDateTime } from '@/utils/date'
 
 const route = useRoute()
@@ -78,12 +78,6 @@ async function selecionarPessoa({ data: pessoa }) {
   }
 }
 
-function textoUltimaRetirada(situacao) {
-  const ultima = situacao.ultima_retirada
-  if (!ultima) return 'Nunca retirou no brechó.'
-  return `Última retirada no brechó: ${formatDate(ultima.data)} (${ultima.tipo === 'venda' ? 'venda' : 'doação'}).`
-}
-
 function abrirDetalhe(pessoa) {
   router.push(`/social/pessoas/${pessoa.id}`)
 }
@@ -123,15 +117,11 @@ onMounted(loadPessoas)
       <Column header="Nome">
         <template #body="{ data }">
           {{ data.nome }}
-          <Message
+          <SituacaoBrechoMessage
             v-if="pessoaSelecionadaId === data.id && situacoesBrecho[data.id]"
-            :severity="situacoesBrecho[data.id].pode ? 'success' : 'error'"
+            :situacao="situacoesBrecho[data.id]"
             class="situacao-brecho"
-          >
-            <div>{{ textoUltimaRetirada(situacoesBrecho[data.id]) }}</div>
-            <div v-if="situacoesBrecho[data.id].pode">Apta para retirar no brechó este mês.</div>
-            <div v-for="motivo in situacoesBrecho[data.id].motivos" v-else :key="motivo">{{ motivo }}</div>
-          </Message>
+          />
         </template>
       </Column>
       <Column field="telefone" header="Telefone" />

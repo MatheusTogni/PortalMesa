@@ -12,6 +12,7 @@ import FloatLabel from 'primevue/floatlabel'
 import Message from 'primevue/message'
 import SelectButton from 'primevue/selectbutton'
 import Button from 'primevue/button'
+import { useConfirm } from 'primevue/useconfirm'
 import IconButton from '@/components/IconButton.vue'
 import { roupasApi } from '@/api/roupas.api'
 import { pessoasApi } from '@/api/pessoas.api'
@@ -21,6 +22,7 @@ import { formatCurrency } from '@/utils/currency'
 import { TIPOS_ROUPA } from '@/utils/tipoMovimento'
 
 const { notify } = useNotify()
+const confirm = useConfirm()
 
 const props = defineProps({
   modelValue: Boolean,
@@ -50,7 +52,7 @@ const tipo = ref('venda')
 const isVenda = computed(() => tipo.value === 'venda')
 const tipoLabel = computed(() => (isVenda.value ? 'Venda' : 'Doação'))
 const credito = computed(() => elegibilidade.value?.credito ?? 0)
-const bloqueado = computed(() => isVenda.value && !isEditing.value && elegibilidade.value && !elegibilidade.value.pode)
+const naoApta = computed(() => isVenda.value && !isEditing.value && elegibilidade.value && !elegibilidade.value.pode)
 const avisoPrimeiraVenda = computed(() =>
   isVenda.value && !isEditing.value && elegibilidade.value?.pode
   && elegibilidade.value.primeira_venda && elegibilidade.value.pendencias.length > 0,
@@ -93,15 +95,28 @@ async function carregarElegibilidade(pessoaId) {
   if (!pessoaId) return
   loadingEleg.value = true
   try {
-    const params = isEditing.value ? { ignorar: props.movimentacao.id } : {}
+    const params = { data: toISODate(dataMovimentacao.value) ?? undefined }
+    if (isEditing.value) params.ignorar = props.movimentacao.id
     const { data } = await roupasApi.elegibilidade(pessoaId, params)
-    elegibilidade.value = data
+    if (pessoaIdAtual() === pessoaId) elegibilidade.value = data
   } catch {
     notify('Erro ao consultar a situação da pessoa', 'error')
   } finally {
     loadingEleg.value = false
   }
 }
+
+function pessoaIdAtual() {
+  return props.movimentacao?.pessoa_id ?? props.pessoaId ?? selectedPessoa.value?.id
+}
+
+watch(
+  () => toISODate(dataMovimentacao.value),
+  (nova, antiga) => {
+    if (!props.modelValue || !antiga || nova?.slice(0, 7) === antiga.slice(0, 7)) return
+    carregarElegibilidade(pessoaIdAtual())
+  },
+)
 
 function onPessoaSelected(event) {
   selectedPessoa.value = event.value
@@ -164,14 +179,28 @@ watch(
 const formValues = ref({})
 
 function goToConfirm({ valid, values }) {
-  if (!valid || bloqueado.value) return
+  if (!valid) return
   if (!isEditing.value && !props.pessoaId && !selectedPessoa.value?.id) return
   if (!dataMovimentacao.value) {
     notify('Informe a data', 'info')
     return
   }
-  formValues.value = { ...values, data_movimentacao: dataMovimentacao.value }
-  step.value = 2
+  const avancar = () => {
+    formValues.value = { ...values, data_movimentacao: dataMovimentacao.value }
+    step.value = 2
+  }
+  if (!naoApta.value) {
+    avancar()
+    return
+  }
+  confirm.require({
+    header: 'Pessoa não apta',
+    message: `${elegibilidade.value.motivos.join(' ')} Deseja continuar mesmo assim?`,
+    icon: 'pi pi-exclamation-triangle',
+    acceptProps: { label: 'Continuar', severity: 'success' },
+    rejectProps: { label: 'Cancelar', severity: 'secondary', class: 'btn-soft' },
+    accept: avancar,
+  })
 }
 
 const totalItens = computed(() =>
@@ -262,9 +291,9 @@ async function save() {
 
       <div v-if="loadingEleg" class="mb-3 hint-text"><i class="pi pi-spin pi-spinner" /> Consultando situação...</div>
 
-      <Message v-if="bloqueado" severity="error" class="mb-3">
+      <Message v-if="naoApta" severity="error" class="mb-3">
         <div class="msg-lista">
-          <strong>Não é possível registrar a venda:</strong>
+          <strong>Pessoa não apta para retirar roupas (é possível continuar mesmo assim):</strong>
           <span v-for="motivo in elegibilidade.motivos" :key="motivo">{{ motivo }}</span>
           <span v-if="elegibilidade.pendencias.length && !elegibilidade.primeira_venda">
             Falta: {{ elegibilidade.pendencias.join(', ') }}.
@@ -324,7 +353,7 @@ async function save() {
 
       <div class="actions-row">
         <Button label="Cancelar" severity="secondary" class="flex-1 btn-soft" @click="dialog = false" />
-        <Button type="submit" label="Revisar" severity="success" :disabled="bloqueado || loadingEleg" class="flex-1" />
+        <Button type="submit" label="Revisar" severity="success" :disabled="loadingEleg" class="flex-1" />
       </div>
     </Form>
 

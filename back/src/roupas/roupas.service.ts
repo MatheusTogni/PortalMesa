@@ -59,10 +59,10 @@ export class RoupasService {
     };
   }
 
-  private motivosBloqueio(s: SituacaoVenda, data: string, checarCadastro = true): string[] {
+  private motivosBloqueio(s: SituacaoVenda, data: string): string[] {
     const motivos: string[] = [];
     if (s.vendaNoMes) motivos.push(`Esta pessoa já levou roupas em ${mesPorExtenso(data)} (limite de 1 vez por mês).`);
-    if (checarCadastro && !s.primeiraVenda && s.pendencias.length) {
+    if (!s.primeiraVenda && s.pendencias.length) {
       motivos.push('Cadastro incompleto: complete a ficha e os documentos no módulo Social.');
     }
     return motivos;
@@ -90,11 +90,13 @@ export class RoupasService {
     };
   }
 
-  private async assertPodeVender(pessoaId: string, data: string, ignorarId?: string, checarCadastro = true) {
-    const s = await this.situacaoVenda(pessoaId, data, ignorarId);
-    const motivos = this.motivosBloqueio(s, data, checarCadastro);
-    if (motivos.length) throw new BadRequestException(motivos.join(' '));
-    return s;
+  private async creditoDaPessoa(pessoaId: string): Promise<number> {
+    const row = await this.db.queryOne<{ credito_brecho: string | null }>(
+      `SELECT credito_brecho FROM soc_pessoas WHERE id = $1`,
+      [pessoaId],
+    );
+    if (!row) throw new NotFoundException('Pessoa não encontrada');
+    return Number(row.credito_brecho ?? 0);
   }
 
   async findAll() {
@@ -146,8 +148,7 @@ export class RoupasService {
 
     let creditoUsado: number | null = null;
     if (tipo === 'venda') {
-      const s = await this.assertPodeVender(dto.pessoa_id, data);
-      creditoUsado = Math.min(valor!, s.credito ?? 0);
+      creditoUsado = Math.min(valor!, await this.creditoDaPessoa(dto.pessoa_id));
     }
 
     return this.db.queryOne(
@@ -195,13 +196,9 @@ export class RoupasService {
 
     let creditoUsado: number | null = null;
     if (tipo === 'venda') {
-      const virouVenda = atual.tipo !== 'venda';
-      const mudouValor = virouVenda || Number(atual.valor) !== valor;
-      const mudouMes = data.slice(0, 7) !== atual.data.slice(0, 7);
-      if (virouVenda || mudouMes || mudouValor) {
-        // Quem já era venda não é rebarrado pelo cadastro ao ser editado; só o limite do mês volta a valer.
-        const s = await this.assertPodeVender(atual.pessoa_id, data, id, virouVenda);
-        creditoUsado = mudouValor ? Math.min(valor!, s.credito ?? 0) : Number(atual.credito_usado ?? 0);
+      const mudouValor = atual.tipo !== 'venda' || Number(atual.valor) !== valor;
+      if (mudouValor) {
+        creditoUsado = Math.min(valor!, await this.creditoDaPessoa(atual.pessoa_id));
       } else {
         creditoUsado = atual.credito_usado != null ? Number(atual.credito_usado) : null;
       }

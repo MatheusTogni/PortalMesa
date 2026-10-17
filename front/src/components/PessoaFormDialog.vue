@@ -17,7 +17,9 @@ import Message from 'primevue/message'
 import Button from 'primevue/button'
 import IconButton from '@/components/IconButton.vue'
 import CadastroItemFormDialog from '@/components/CadastroItemFormDialog.vue'
+import SituacaoBrechoMessage from '@/components/SituacaoBrechoMessage.vue'
 import { pessoasApi } from '@/api/pessoas.api'
+import { roupasApi } from '@/api/roupas.api'
 import { socialApi } from '@/api/social.api'
 import { useNotify } from '@/composables/useNotify'
 import { parseLocalDate, toISODate } from '@/utils/date'
@@ -219,6 +221,18 @@ function buscarNome(event) {
   sugestoesNome.value = pessoasLista.value.filter((p) => normalizar(p.nome).includes(termo)).slice(0, 10)
 }
 
+const situacaoBrecho = ref(null)
+
+async function carregarSituacaoBrecho(pessoaId) {
+  situacaoBrecho.value = null
+  try {
+    const { data } = await roupasApi.elegibilidade(pessoaId)
+    if (pessoaAtual.value?.id === pessoaId) situacaoBrecho.value = data
+  } catch {
+    notify('Erro ao consultar situação no brechó', 'error')
+  }
+}
+
 async function selecionarExistente({ value }) {
   if (!value?.id) return
   carregando.value = true
@@ -227,6 +241,7 @@ async function selecionarExistente({ value }) {
     preencher(data)
     pessoaAtual.value = data
     documentosRemover.value = []
+    carregarSituacaoBrecho(data.id)
   } catch {
     notify('Erro ao carregar o cadastro selecionado', 'error')
   } finally {
@@ -262,6 +277,8 @@ watch(
   async (open) => {
     if (!open) return
     pessoaAtual.value = props.pessoa
+    situacaoBrecho.value = null
+    if (props.pessoa?.id) carregarSituacaoBrecho(props.pessoa.id)
     Object.assign(ficha, fichaVazia())
     initialValues.value = { nome: '', telefone: '', endereco: '' }
     documentosAtuais.value = []
@@ -478,6 +495,7 @@ function bloquearEnter(event) {
             <Message v-if="$form.nome?.invalid" severity="error" variant="simple" class="mt-1">
               {{ $form.nome.error?.message }}
             </Message>
+            <SituacaoBrechoMessage v-if="situacaoBrecho" :situacao="situacaoBrecho" class="mt-2" />
           </div>
 
           <FloatLabel variant="on">
