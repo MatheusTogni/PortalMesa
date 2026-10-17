@@ -67,15 +67,16 @@ const initialValues = ref({
   qtd_calcados: 0,
   qtd_acessorios: 0,
   valor: null,
-  data_movimentacao: new Date(),
   observacoes: '',
 })
+
+// Fora do Form: o DatePicker só exibe o valor recebido por v-model, ignorando o initialValues do Form.
+const dataMovimentacao = ref(new Date())
 
 const baseSchema = z.object({
   qtd_roupas: z.number().min(0, 'Mín. 0'),
   qtd_calcados: z.number().min(0, 'Mín. 0'),
   qtd_acessorios: z.number().min(0, 'Mín. 0'),
-  data_movimentacao: z.date(),
   observacoes: z.string().optional(),
 })
 
@@ -128,9 +129,9 @@ watch(
         qtd_calcados: mov.qtd_calcados,
         qtd_acessorios: mov.qtd_acessorios,
         valor: mov.valor != null ? Number(mov.valor) : null,
-        data_movimentacao: parseLocalDate(mov.data_movimentacao),
         observacoes: mov.observacoes || '',
       }
+      dataMovimentacao.value = parseLocalDate(mov.data_movimentacao)
       carregarElegibilidade(mov.pessoa_id)
       return
     }
@@ -141,9 +142,9 @@ watch(
       qtd_calcados: 0,
       qtd_acessorios: 0,
       valor: null,
-      data_movimentacao: new Date(),
       observacoes: '',
     }
+    dataMovimentacao.value = new Date()
     if (props.pessoaId) {
       carregarElegibilidade(props.pessoaId)
       return
@@ -165,7 +166,11 @@ const formValues = ref({})
 function goToConfirm({ valid, values }) {
   if (!valid || bloqueado.value) return
   if (!isEditing.value && !props.pessoaId && !selectedPessoa.value?.id) return
-  formValues.value = values
+  if (!dataMovimentacao.value) {
+    notify('Informe a data', 'info')
+    return
+  }
+  formValues.value = { ...values, data_movimentacao: dataMovimentacao.value }
   step.value = 2
 }
 
@@ -308,7 +313,7 @@ async function save() {
       </template>
 
       <FloatLabel variant="on" class="mb-3">
-        <DatePicker id="data_movimentacao" name="data_movimentacao" fluid dateFormat="dd/mm/yy" />
+        <DatePicker v-model="dataMovimentacao" inputId="data_movimentacao" fluid dateFormat="dd/mm/yy" />
         <label for="data_movimentacao">Data</label>
       </FloatLabel>
 
