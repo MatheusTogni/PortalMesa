@@ -35,3 +35,15 @@ export function simNao(valor) {
   if (valor === false) return 'Não'
   return 'Não informado'
 }
+
+export const TAMANHO_MAX_DOCUMENTO = 10 * 1024 * 1024
+export const ACCEPT_DOCUMENTO = 'application/pdf,image/jpeg,image/png,image/webp'
+
+export function iconeDocumento(mimeType) {
+  return mimeType === 'application/pdf' ? 'pi pi-file-pdf' : 'pi pi-image'
+}
+
+export function tamanhoArquivo(bytes) {
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`
+  return `${(bytes / (1024 * 1024)).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} MB`
+}

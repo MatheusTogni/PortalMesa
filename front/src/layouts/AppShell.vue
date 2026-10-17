@@ -65,7 +65,7 @@ const navItems = computed(() => [
       <router-view />
     </main>
 
-    <Toast />
+    <Toast position="top-right" />
     <ConfirmDialog :draggable="false" :style="{ width: '420px' }" />
   </div>
 </template>

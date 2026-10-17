@@ -26,7 +26,7 @@ const { notify } = useNotify()
 const loading = ref(false)
 
 const modulosOptions = [
-  { label: 'Roupas', value: 'roupas' },
+  { label: 'Brechó', value: 'roupas' },
   { label: 'Social', value: 'social' },
   { label: 'Administração', value: 'admin' },
   { label: 'Financeiro', value: 'financeiro' },

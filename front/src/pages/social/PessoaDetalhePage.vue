@@ -22,7 +22,10 @@ import MovimentacaoFormDialog from '@/components/MovimentacaoFormDialog.vue'
 import VisitaFormDialog from '@/components/VisitaFormDialog.vue'
 import { formatDate, formatDateTime, formatMonthYear, idade, tempoDesde } from '@/utils/date'
 import { formatCurrency } from '@/utils/currency'
-import { ESTADOS_CIVIS, FAIXAS_RENDA, TIPOS_DOCUMENTO, labelDe, simNao } from '@/utils/social'
+import {
+  ESTADOS_CIVIS, FAIXAS_RENDA, TIPOS_DOCUMENTO, TAMANHO_MAX_DOCUMENTO, ACCEPT_DOCUMENTO,
+  labelDe, simNao, iconeDocumento, tamanhoArquivo,
+} from '@/utils/social'
 
 const route = useRoute()
 const router = useRouter()
@@ -84,6 +87,12 @@ async function loadData() {
   }
 }
 
+// Volta para onde veio (lista, visitas, ficha do responsável...); aberta por link direto, cai na lista.
+function voltar() {
+  if (window.history.state?.back) router.back()
+  else router.push('/social/pessoas')
+}
+
 function confirmDeletePessoa() {
   confirm.require({
     message: 'Tem certeza? Todos os dados, documentos, visitas e histórico desta pessoa serão excluídos permanentemente.',
@@ -112,7 +121,7 @@ async function onArquivoSelecionado(event) {
   const arquivo = event.target.files?.[0]
   event.target.value = ''
   if (!arquivo) return
-  if (arquivo.size > 10 * 1024 * 1024) {
+  if (arquivo.size > TAMANHO_MAX_DOCUMENTO) {
     notify('Arquivo maior que 10 MB', 'error')
     return
   }
@@ -155,15 +164,6 @@ function confirmDeleteDocumento(doc) {
       await loadPessoa()
     },
   })
-}
-
-function iconeDocumento(doc) {
-  return doc.mime_type === 'application/pdf' ? 'pi pi-file-pdf' : 'pi pi-image'
-}
-
-function tamanho(bytes) {
-  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`
-  return `${(bytes / (1024 * 1024)).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} MB`
 }
 
 function abrirNovaVisita() {
@@ -250,7 +250,10 @@ watch(pessoaId, (novo) => {
   <div v-else-if="pessoa" class="detalhe-page">
     <div class="header-card">
       <div class="header-info">
-        <h2 class="pessoa-nome">{{ pessoa.nome }}</h2>
+        <div class="titulo-row">
+          <IconButton icon="pi pi-arrow-left" aria-label="Voltar" @click="voltar" />
+          <h2 class="pessoa-nome">{{ pessoa.nome }}</h2>
+        </div>
         <div v-if="idadePessoa !== null" class="header-detail"><i class="pi pi-calendar" /> {{ idadePessoa }} anos</div>
         <div v-if="pessoa.telefone" class="header-detail"><i class="pi pi-phone" /> {{ pessoa.telefone }}</div>
         <div v-if="pessoa.bairro" class="header-detail"><i class="pi pi-map-marker" /> {{ pessoa.bairro }}</div>
@@ -382,7 +385,7 @@ watch(pessoaId, (novo) => {
               <label for="tipo-doc">Tipo do documento</label>
             </FloatLabel>
             <Button label="Anexar arquivo" icon="pi pi-upload" severity="success" :loading="enviando" @click="escolherArquivo" />
-            <input ref="inputArquivo" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" hidden @change="onArquivoSelecionado" />
+            <input ref="inputArquivo" type="file" :accept="ACCEPT_DOCUMENTO" hidden @change="onArquivoSelecionado" />
           </div>
           <small class="ajuda">PDF, JPG, PNG ou WEBP, até 10 MB. No celular dá para tirar a foto na hora.</small>
 
@@ -392,10 +395,10 @@ watch(pessoaId, (novo) => {
           </div>
           <div v-else class="lista">
             <div v-for="doc in pessoa.documentos" :key="doc.id" class="item-row">
-              <i :class="iconeDocumento(doc)" class="item-icone" />
+              <i :class="iconeDocumento(doc.mime_type)" class="item-icone" />
               <div class="item-info">
                 <strong>{{ labelDe(TIPOS_DOCUMENTO, doc.tipo) }}</strong>
-                <span class="muted">{{ doc.nome_original }} · {{ tamanho(doc.tamanho) }} · {{ formatDate(doc.created_at) }}</span>
+                <span class="muted">{{ doc.nome_original }} · {{ tamanhoArquivo(doc.tamanho) }} · {{ formatDate(doc.created_at) }}</span>
               </div>
               <IconButton icon="pi pi-download" aria-label="Baixar" @click="baixarDocumento(doc)" />
               <IconButton icon="pi pi-trash" aria-label="Excluir" @click="confirmDeleteDocumento(doc)" />
@@ -517,12 +520,19 @@ watch(pessoaId, (novo) => {
   gap: 12px;
 }
 
+.titulo-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: -6px 0 8px -10px;
+}
+
 .pessoa-nome {
   font-family: var(--font-heading);
   font-size: 22px;
   font-weight: 800;
   color: var(--text-h);
-  margin: 0 0 8px;
+  margin: 0;
   overflow-wrap: anywhere;
 }
 

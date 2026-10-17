@@ -21,7 +21,10 @@ import { pessoasApi } from '@/api/pessoas.api'
 import { socialApi } from '@/api/social.api'
 import { useNotify } from '@/composables/useNotify'
 import { parseLocalDate, toISODate } from '@/utils/date'
-import { ESTADOS_CIVIS, FAIXAS_RENDA, SIM_NAO } from '@/utils/social'
+import {
+  ESTADOS_CIVIS, FAIXAS_RENDA, SIM_NAO, TIPOS_DOCUMENTO, TAMANHO_MAX_DOCUMENTO, ACCEPT_DOCUMENTO,
+  labelDe, iconeDocumento, tamanhoArquivo,
+} from '@/utils/social'
 
 const props = defineProps({
   modelValue: Boolean,
@@ -40,7 +43,6 @@ const dialog = computed({
 const loading = ref(false)
 const carregando = ref(false)
 const isEditing = computed(() => !!props.pessoa)
-const duplicateError = ref('')
 const hoje = new Date()
 
 const bairros = [
@@ -61,6 +63,61 @@ const bairros = [
 const opcoes = reactive({ areas: [], escolas: [], auxilios: [], oficinas: [] })
 const pessoasLista = ref([])
 const sugestoesFilho = ref([])
+
+// Documentos só são enviados/removidos ao salvar: na criação a pessoa ainda não tem id,
+// e na edição o Cancelar descarta o que foi feito.
+const documentosAtuais = ref([])
+const documentosRemover = ref([])
+const documentosNovos = ref([])
+const tipoDocumento = ref('rg_cpf')
+const inputArquivo = ref(null)
+
+const documentosVisiveis = computed(() =>
+  documentosAtuais.value.filter((d) => !documentosRemover.value.includes(d.id)),
+)
+
+function escolherArquivo() {
+  inputArquivo.value?.click()
+}
+
+function onArquivoSelecionado(event) {
+  const arquivos = [...(event.target.files ?? [])]
+  event.target.value = ''
+  for (const arquivo of arquivos) {
+    if (arquivo.size > TAMANHO_MAX_DOCUMENTO) {
+      notify(`"${arquivo.name}" é maior que 10 MB`, 'error')
+      continue
+    }
+    documentosNovos.value.push({ tipo: tipoDocumento.value, arquivo })
+  }
+}
+
+function removerDocumentoNovo(doc) {
+  documentosNovos.value = documentosNovos.value.filter((d) => d !== doc)
+}
+
+function removerDocumentoAtual(doc) {
+  documentosRemover.value = [...documentosRemover.value, doc.id]
+}
+
+async function sincronizarDocumentos(pessoaId) {
+  const falhas = []
+  for (const id of documentosRemover.value) {
+    try {
+      await socialApi.removeDocumento(id)
+    } catch {
+      falhas.push('remover documento')
+    }
+  }
+  for (const doc of documentosNovos.value) {
+    try {
+      await socialApi.uploadDocumento(pessoaId, doc.tipo, doc.arquivo)
+    } catch (err) {
+      falhas.push(`${doc.arquivo.name} (${err?.response?.data?.message ?? 'erro no envio'})`)
+    }
+  }
+  return falhas
+}
 
 const initialValues = ref({ nome: '', telefone: '', endereco: '' })
 
@@ -128,6 +185,7 @@ function preencher(p) {
     credito_brecho: p.credito_brecho != null ? Number(p.credito_brecho) : null,
   })
   initialValues.value = { nome: p.nome, telefone: p.telefone ?? '', endereco: p.endereco ?? '' }
+  documentosAtuais.value = p.documentos
 }
 
 async function carregarOpcoes() {
@@ -178,9 +236,12 @@ watch(
   () => props.modelValue,
   async (open) => {
     if (!open) return
-    duplicateError.value = ''
     Object.assign(ficha, fichaVazia())
     initialValues.value = { nome: '', telefone: '', endereco: '' }
+    documentosAtuais.value = []
+    documentosRemover.value = []
+    documentosNovos.value = []
+    tipoDocumento.value = 'rg_cpf'
     carregando.value = true
     try {
       const [{ data }] = await Promise.all([
@@ -244,9 +305,12 @@ function somenteDigitos(valor) {
   return (valor ?? '').replace(/\D/g, '')
 }
 
+// Avisos do envio vão em toast: o form é longo e uma mensagem no topo some ao rolar até o botão.
 async function handleSubmit({ valid, values }) {
-  duplicateError.value = ''
-  if (!valid) return
+  if (!valid) {
+    notify('Informe o nome completo da pessoa', 'info')
+    return
+  }
 
   loading.value = true
   try {
@@ -262,9 +326,12 @@ async function handleSubmit({ valid, values }) {
         )
       : { data: null }
     if (dup) {
-      duplicateError.value = dup.campo === 'nome'
-        ? `Já existe uma pessoa cadastrada com o nome "${dup.nome}".`
-        : `Este telefone já está cadastrado para "${dup.nome}".`
+      notify(
+        dup.campo === 'nome'
+          ? `Já existe uma pessoa cadastrada com o nome "${dup.nome}".`
+          : `Este telefone já está cadastrado para "${dup.nome}".`,
+        'info',
+      )
       return
     }
 
@@ -302,9 +369,16 @@ async function handleSubmit({ valid, values }) {
       auxilio_ids: ficha.auxilio_ids,
     }
 
-    const { data: salva } = isEditing.value
+    let { data: salva } = isEditing.value
       ? await pessoasApi.update(props.pessoa.id, data)
       : await pessoasApi.create(data)
+
+    if (documentosNovos.value.length || documentosRemover.value.length) {
+      const falhas = await sincronizarDocumentos(salva.id)
+      if (falhas.length) notify(`Pessoa salva, mas houve erro nos documentos: ${falhas.join('; ')}`, 'error')
+      salva = (await pessoasApi.get(salva.id)).data
+    }
+
     emit('saved', salva)
     dialog.value = false
   } catch (err) {
@@ -335,7 +409,6 @@ async function handleSubmit({ valid, values }) {
     </div>
 
     <Form v-else v-slot="$form" :resolver="resolver" :initialValues="initialValues" @submit="handleSubmit" class="pessoa-form">
-      <Message v-if="duplicateError" severity="error">{{ duplicateError }}</Message>
 
       <section class="secao">
         <h3 class="secao-titulo"><i class="pi pi-user" /> Dados pessoais</h3>
@@ -601,6 +674,38 @@ async function handleSubmit({ valid, values }) {
       </section>
 
       <section class="secao">
+        <h3 class="secao-titulo"><i class="pi pi-paperclip" /> Documentos</h3>
+        <div class="com-botao">
+          <FloatLabel variant="on" class="flex-1">
+            <Select v-model="tipoDocumento" inputId="tipo-doc" :options="TIPOS_DOCUMENTO" optionLabel="label" optionValue="value" fluid />
+            <label for="tipo-doc">Tipo do documento</label>
+          </FloatLabel>
+          <Button label="Anexar arquivo" icon="pi pi-upload" severity="success" class="btn-soft" @click="escolherArquivo" />
+          <input ref="inputArquivo" type="file" :accept="ACCEPT_DOCUMENTO" multiple hidden @change="onArquivoSelecionado" />
+        </div>
+        <small class="ajuda">PDF, JPG, PNG ou WEBP, até 10 MB. Os arquivos são enviados ao salvar.</small>
+
+        <div v-if="documentosVisiveis.length || documentosNovos.length" class="docs-lista">
+          <div v-for="doc in documentosVisiveis" :key="doc.id" class="doc-item">
+            <i :class="iconeDocumento(doc.mime_type)" class="doc-icone" />
+            <div class="doc-info">
+              <strong>{{ labelDe(TIPOS_DOCUMENTO, doc.tipo) }}</strong>
+              <span class="ajuda">{{ doc.nome_original }} · {{ tamanhoArquivo(doc.tamanho) }}</span>
+            </div>
+            <IconButton icon="pi pi-trash" aria-label="Remover documento" @click="removerDocumentoAtual(doc)" />
+          </div>
+          <div v-for="(doc, i) in documentosNovos" :key="`novo-${i}`" class="doc-item novo">
+            <i :class="iconeDocumento(doc.arquivo.type)" class="doc-icone" />
+            <div class="doc-info">
+              <strong>{{ labelDe(TIPOS_DOCUMENTO, doc.tipo) }} <Tag value="Novo" severity="success" /></strong>
+              <span class="ajuda">{{ doc.arquivo.name }} · {{ tamanhoArquivo(doc.arquivo.size) }}</span>
+            </div>
+            <IconButton icon="pi pi-times" aria-label="Tirar da lista" @click="removerDocumentoNovo(doc)" />
+          </div>
+        </div>
+      </section>
+
+      <section class="secao">
         <h3 class="secao-titulo"><i class="pi pi-shopping-bag" /> Brechó</h3>
         <div class="grade">
           <FloatLabel variant="on">
@@ -681,7 +786,15 @@ async function handleSubmit({ valid, values }) {
 .grade {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
   gap: 12px;
+}
+
+/* Input (inline) e Select/DatePicker (inline-flex) alinham pela linha de base dentro do FloatLabel,
+   o que desloca os campos lado a lado; como itens de flex ficam todos no topo, com a mesma altura. */
+.pessoa-form :deep(.p-floatlabel) {
+  display: flex;
+  flex-direction: column;
 }
 
 .span-2 {
@@ -732,6 +845,38 @@ async function handleSubmit({ valid, values }) {
 
 .ajuda {
   color: var(--p-text-muted-color);
+}
+
+.docs-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.doc-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 8px 8px 12px;
+  border: 1px solid var(--p-content-border-color);
+  border-radius: 10px;
+}
+
+.doc-item.novo {
+  border-style: dashed;
+}
+
+.doc-icone {
+  font-size: 1.3rem;
+  color: var(--brand);
+}
+
+.doc-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
 }
 
 .actions-row {
