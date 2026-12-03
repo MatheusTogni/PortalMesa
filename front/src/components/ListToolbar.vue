@@ -82,6 +82,15 @@ const emit = defineEmits(['search-enter'])
     flex: 1 1 auto;
   }
 
+  /* Filtro que é campo (Select etc.), e não botão: desce para uma linha própria, com a largura toda. */
+  .toolbar-search-row {
+    flex-wrap: wrap;
+  }
+
+  .toolbar-filters:has(.p-floatlabel) {
+    flex: 1 1 100%;
+  }
+
   .toolbar-filters :deep(.p-button-label) {
     display: none;
   }

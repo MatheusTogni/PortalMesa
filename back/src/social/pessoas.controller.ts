@@ -1,8 +1,8 @@
 import {
   Controller, Get, Post, Put, Delete,
-  Param, Body, Query, HttpCode, HttpStatus, ParseUUIDPipe,
+  Param, Body, Query, HttpCode, HttpStatus, ParseUUIDPipe, ParseEnumPipe,
 } from '@nestjs/common';
-import { PessoasService } from './pessoas.service';
+import { PessoasService, type SituacaoRetirada } from './pessoas.service';
 import { SalvarPessoaDto, CheckDuplicateDto } from './pessoas.dto';
 import { RequireModulo } from '../auth/jwt.guard';
 
@@ -14,8 +14,13 @@ export class PessoasController {
   // Roupas só lê a lista (busca de pessoa na movimentação e dashboard).
   @Get()
   @RequireModulo('social', 'roupas')
-  findAll(@Query('search') search?: string, @Query('limit') limit?: string) {
-    return this.pessoasService.findAll(search, limit ? parseInt(limit, 10) : undefined);
+  findAll(
+    @Query('search') search?: string,
+    @Query('limit') limit?: string,
+    @Query('situacao', new ParseEnumPipe({ pode: 'pode', nao_pode: 'nao_pode' }, { optional: true }))
+    situacao?: SituacaoRetirada,
+  ) {
+    return this.pessoasService.findAll(search, limit ? parseInt(limit, 10) : undefined, situacao);
   }
 
   @Get(':id')

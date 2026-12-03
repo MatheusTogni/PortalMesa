@@ -9,7 +9,10 @@ export interface Pessoa {
   qtd_filhos?: number
   created_at: string
   ultima_movimentacao?: string | null
+  retirou_no_mes?: boolean
 }
+
+export type SituacaoRetirada = 'pode' | 'nao_pode'
 
 export interface ItemCadastro {
   id: string
@@ -88,8 +91,11 @@ export interface DuplicateResult {
 }
 
 export const pessoasApi = {
-  list: (search?: string, limit?: number) =>
-    api.get<Pessoa[]>('/social/pessoas', { params: { ...(search ? { search } : {}), ...(limit ? { limit } : {}) } }),
+  // situacao: 'pode' = não retirou no brechó este mês; 'nao_pode' = já retirou.
+  list: (search?: string, limit?: number, situacao?: SituacaoRetirada) =>
+    api.get<Pessoa[]>('/social/pessoas', {
+      params: { ...(search ? { search } : {}), ...(limit ? { limit } : {}), ...(situacao ? { situacao } : {}) },
+    }),
 
   get: (id: string) =>
     api.get<PessoaFicha>(`/social/pessoas/${id}`),

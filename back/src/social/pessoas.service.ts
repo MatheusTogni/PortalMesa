@@ -9,9 +9,19 @@ import { oficinasAtivasJson } from '../oficinas/inscricoes';
 const SEM_ACENTO = (expr: string) =>
   `TRANSLATE(LOWER(${expr}), 'áàâãäéèêëíìîïóòôõöúùûüç', 'aaaaaeeeeiiiiooooouuuuc')`;
 
+// Regra do brechó: no máximo 1 retirada (venda ou doação) por mês do calendário.
+const RETIROU_NO_MES = `EXISTS (
+  SELECT 1 FROM rou_movimentacoes m
+  WHERE m.pessoa_id = soc_pessoas.id
+    AND m.data_movimentacao >= date_trunc('month', CURRENT_DATE)
+    AND m.data_movimentacao < date_trunc('month', CURRENT_DATE) + INTERVAL '1 month')`;
+
+export type SituacaoRetirada = 'pode' | 'nao_pode';
+
 const CAMPOS_LISTA = `id, nome, telefone, endereco, bairro, qtd_filhos, created_at,
   (SELECT to_char(MAX(m.data_movimentacao), 'YYYY-MM-DD') FROM rou_movimentacoes m
-   WHERE m.pessoa_id = soc_pessoas.id) AS ultima_movimentacao`;
+   WHERE m.pessoa_id = soc_pessoas.id) AS ultima_movimentacao,
+  ${RETIROU_NO_MES} AS retirou_no_mes`;
 
 const CAMPOS_FICHA = `p.id, p.nome, p.telefone, p.endereco, p.bairro, p.qtd_filhos, p.data_nascimento,
   p.estado_civil, p.trabalha, p.local_trabalho, p.faixa_renda, p.desempregado_desde, p.procura_emprego,
@@ -64,26 +74,25 @@ export function pendenciasCadastro(p: Omit<PessoaFicha, 'pendencias'>): string[]
 export class PessoasService {
   constructor(private readonly db: DatabaseService) {}
 
-  async findAll(search?: string, limit?: number) {
-    if (search) {
+  async findAll(search?: string, limit?: number, situacao?: SituacaoRetirada) {
+    const condicoes: string[] = [];
+    const params: unknown[] = [];
+    if (search?.trim()) {
+      params.push(`%${search.trim()}%`);
+      condicoes.push(`${SEM_ACENTO('nome')} LIKE ${SEM_ACENTO(`$${params.length}`)}`);
+    }
+    if (situacao) condicoes.push(situacao === 'pode' ? `NOT ${RETIROU_NO_MES}` : RETIROU_NO_MES);
+    const where = condicoes.length ? `WHERE ${condicoes.join(' AND ')}` : '';
+
+    // Sem busca nem filtro, a tela mostra só os cadastros mais recentes.
+    if (!condicoes.length && limit && limit > 0) {
+      params.push(limit);
       return this.db.query(
-        `SELECT ${CAMPOS_LISTA}
-         FROM soc_pessoas
-         WHERE ${SEM_ACENTO('nome')} LIKE ${SEM_ACENTO('$1')}
-         ORDER BY nome`,
-        [`%${search.trim()}%`],
+        `SELECT ${CAMPOS_LISTA} FROM soc_pessoas ORDER BY created_at DESC LIMIT $${params.length}`,
+        params,
       );
     }
-    if (limit && limit > 0) {
-      return this.db.query(
-        `SELECT ${CAMPOS_LISTA}
-         FROM soc_pessoas
-         ORDER BY created_at DESC
-         LIMIT $1`,
-        [limit],
-      );
-    }
-    return this.db.query(`SELECT ${CAMPOS_LISTA} FROM soc_pessoas ORDER BY nome`);
+    return this.db.query(`SELECT ${CAMPOS_LISTA} FROM soc_pessoas ${where} ORDER BY nome`, params);
   }
 
   async findOne(id: string): Promise<PessoaFicha> {
