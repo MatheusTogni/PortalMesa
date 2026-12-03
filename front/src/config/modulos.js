@@ -20,6 +20,13 @@ export const modulosConfig = {
     avatarGradient: 'linear-gradient(135deg, #DB2777, #BE185D)',
     icone: 'pi pi-palette',
   },
+  eventos: {
+    label: 'Eventos',
+    cor: '#EA580C',
+    corRgb: '234,88,12',
+    avatarGradient: 'linear-gradient(135deg, #EA580C, #C2410C)',
+    icone: 'pi pi-ticket',
+  },
   admin: {
     label: 'Configurações',
     cor: '#B91C1C',

@@ -90,6 +90,21 @@ const router = createRouter({
           component: () => import('@/pages/admin/CadastrosPage.vue'),
           meta: { modulo: 'admin', title: 'Cadastros Auxiliares' },
         },
+        {
+          path: 'admin/eventos',
+          component: () => import('@/pages/admin/EventosAdminPage.vue'),
+          meta: { modulo: 'admin', title: 'Eventos e Produtos' },
+        },
+        {
+          path: 'eventos',
+          component: () => import('@/pages/eventos/EventosAbertosPage.vue'),
+          meta: { modulos: ['eventos', 'admin'], title: 'Eventos' },
+        },
+        {
+          path: 'eventos/:id',
+          component: () => import('@/pages/eventos/EventoVendaPage.vue'),
+          meta: { modulos: ['eventos', 'admin'], title: 'Venda no Evento' },
+        },
       ],
     },
     { path: '/:pathMatch(.*)*', redirect: '/' },
@@ -101,6 +116,8 @@ router.beforeEach((to) => {
 
   if (!to.meta.public && !auth.isAuthenticated) return '/login'
   if (to.path === '/login' && auth.isAuthenticated) return '/'
+  // Vendedor de evento (só esse módulo) vai direto para a tela de venda.
+  if (to.path === '/' && auth.user?.modulos?.length === 1 && auth.hasModulo('eventos')) return '/eventos'
   if (to.meta.modulo && !auth.hasModulo(to.meta.modulo)) return '/'
   if (to.meta.modulos && !to.meta.modulos.some((m) => auth.hasModulo(m))) return '/'
 })

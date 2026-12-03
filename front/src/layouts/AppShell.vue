@@ -50,6 +50,12 @@ const navItems = computed(() => [
       { label: 'Frequência', icon: 'pi pi-chart-line', to: '/oficinas/frequencia' },
     ].filter(Boolean),
   },
+  (auth.hasModulo('eventos') || auth.hasModulo('admin')) && {
+    modulo: 'eventos',
+    label: modulosConfig.eventos.label,
+    icon: modulosConfig.eventos.icone,
+    to: '/eventos',
+  },
   auth.hasModulo('admin') && {
     modulo: 'admin',
     label: modulosConfig.admin.label,
@@ -58,6 +64,7 @@ const navItems = computed(() => [
     submenus: [
       { label: 'Usuários', icon: 'pi pi-user-edit', to: '/admin/usuarios' },
       { label: 'Cadastros Auxiliares', icon: 'pi pi-list', to: '/admin/cadastros' },
+      { label: 'Eventos e Produtos', icon: 'pi pi-ticket', to: '/admin/eventos' },
     ],
   },
 ].filter(Boolean))

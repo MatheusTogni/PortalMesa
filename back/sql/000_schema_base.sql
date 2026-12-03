@@ -15,7 +15,7 @@ CREATE TABLE sis_usuarios (
   created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- modulo aceito hoje pela API: 'roupas' | 'social' | 'oficinas' | 'admin' (back/src/admin/admin.dto.ts)
+-- modulo aceito hoje pela API: 'roupas' | 'social' | 'oficinas' | 'eventos' | 'admin' (back/src/admin/admin.dto.ts)
 CREATE TABLE sis_usuarios_modulos (
   usuario_id UUID NOT NULL REFERENCES sis_usuarios(id) ON DELETE CASCADE,
   modulo     VARCHAR(30) NOT NULL,
@@ -191,6 +191,40 @@ CREATE TABLE ofi_presencas (
 );
 
 -- ============================================================================
+-- EVENTOS (módulo `eventos`) — o admin cadastra produtos e eventos e abre/fecha; o vendedor registra
+-- ============================================================================
+
+-- Cardápio único: todo produto ativo aparece em todo evento.
+CREATE TABLE eve_produtos (
+  id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  nome       TEXT NOT NULL,
+  valor      NUMERIC(12,2) NOT NULL CHECK (valor >= 0),
+  tipo       TEXT NOT NULL CHECK (tipo IN ('comida', 'bebida')),
+  ativo      BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE eve_eventos (
+  id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  nome       TEXT NOT NULL,
+  data       DATE NOT NULL DEFAULT CURRENT_DATE,
+  aberto     BOOLEAN NOT NULL DEFAULT FALSE, -- só evento aberto aceita registro do vendedor
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- Cada "Registrar" grava uma linha por produto; o resumo soma tudo (não há pedido).
+-- valor_unitario guarda o preço do momento; quantidade negativa = ajuste feito pelo admin.
+CREATE TABLE eve_lancamentos (
+  id             UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  evento_id      UUID NOT NULL REFERENCES eve_eventos(id) ON DELETE CASCADE,
+  produto_id     UUID NOT NULL REFERENCES eve_produtos(id) ON DELETE RESTRICT,
+  quantidade     INTEGER NOT NULL CHECK (quantidade <> 0),
+  valor_unitario NUMERIC(12,2) NOT NULL CHECK (valor_unitario >= 0),
+  usuario_id     UUID REFERENCES sis_usuarios(id) ON DELETE SET NULL, -- quem registrou
+  created_at     TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- ============================================================================
 -- USUÁRIO INICIAL — acesso a todos os módulos, para o primeiro login.
 -- Troque a senha antes de rodar, ou pela UI (admin > usuários) depois.
 -- ============================================================================
@@ -202,4 +236,4 @@ WITH novo_usuario AS (
 )
 INSERT INTO sis_usuarios_modulos (usuario_id, modulo)
 SELECT id, modulo
-FROM novo_usuario, unnest(ARRAY['roupas', 'social', 'oficinas', 'admin']) AS modulo;
+FROM novo_usuario, unnest(ARRAY['roupas', 'social', 'oficinas', 'eventos', 'admin']) AS modulo;

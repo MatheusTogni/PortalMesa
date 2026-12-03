@@ -31,6 +31,7 @@ const modulosOptions = [
   { label: 'Brechó', value: 'roupas' },
   { label: 'Social', value: 'social' },
   { label: 'Oficinas (professor: chamada)', value: 'oficinas' },
+  { label: 'Eventos (vendedor)', value: 'eventos' },
   { label: 'Configurações', value: 'admin' },
 ]
 

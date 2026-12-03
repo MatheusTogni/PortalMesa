@@ -31,5 +31,7 @@ export const ICONES_CAMPO = {
   nome_item: 'pi pi-tag', // nome de categoria/escola/auxílio etc.
   categoria: 'pi pi-tag',
   oficina: 'pi pi-palette',
+  evento: 'pi pi-ticket',
+  produto: 'pi pi-box',
   situacao_brecho: 'pi pi-filter', // filtro "pode / já retirou no brechó este mês"
 }

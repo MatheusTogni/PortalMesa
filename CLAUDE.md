@@ -39,7 +39,7 @@ Após cada melhoria ou atualização no projeto, revisar este arquivo e verifica
 - **Confirmação de exclusão via `useConfirm()`** (PrimeVue `ConfirmationService`), nunca dialog customizado — `confirm.require({ message, header, icon, acceptProps, rejectProps, accept })`.
 - **Notificações via `useNotify()`** (`src/composables/useNotify.ts`, wrapper sobre `useToast()`), chamado como `notify(mensagem, tipo)`.
 - **Gráficos via `primevue/chart`** (Chart.js). Cores de série fixas por categoria: roupas `#2a78d6`, calçados `#eb6834`, acessórios `#1baf7a`.
-- Ícones usam PrimeIcons (`pi pi-*`). Mapeamento de referência de ícones antigos (mdi) em `src/config/icon-map.js`.
+- Ícones usam PrimeIcons (`pi pi-*`). Exceção: comida/bebida do módulo `eventos` usam `components/ComidaBebidaIcone.vue` (SVG do Lucide em traço, com `currentColor`; PrimeIcons não tem esses ícones). Não usar emoji como ícone. Mapeamento de referência de ícones antigos (mdi) em `src/config/icon-map.js`.
 
 ## Como o projeto funciona
 
@@ -51,7 +51,7 @@ Backend (`back/`) é consumido pelo `front`.
 
 ### Módulos
 
-`front` tem 4 módulos, mais a página **Início** (`/`, `pages/InicioPage.vue`: oficinas sem chamada hoje, números rápidos por módulo, atalhos e favoritos):
+`front` tem 5 módulos, mais a página **Início** (`/`, `pages/InicioPage.vue`: oficinas sem chamada hoje, números rápidos por módulo, atalhos e favoritos):
 
 - `social` — cadastro de adultos atendidos e das crianças, e acompanhamento social. Menu: Pessoas (`/social/pessoas`, ficha em `/social/pessoas/:id` com abas Ficha/Documentos/Visitas/Brechó), Crianças (`/social/criancas`; `?editar=<id>` abre o cadastro direto) e Visitas (`/social/visitas`).
   - **Adultos e crianças são tabelas separadas.** `soc_pessoas` = adultos (brechó, visitas, ficha completa; booleanos NULL = pergunta não respondida). `soc_criancas` = filhos **e** alunos das oficinas (o mesmo cadastro serve aos dois), com escola, observações e, quando a família não tem ficha, `responsavel_nome`/`responsavel_telefone`. `soc_criancas_responsaveis` (N:N) liga a criança aos responsáveis com ficha (mãe e pai). A API exige ao menos um responsável com ficha **ou** o nome do responsável.
@@ -67,7 +67,12 @@ Backend (`back/`) é consumido pelo `front`.
   - **Quem faz o quê**: o `social` cadastra oficinas, vincula professores (`ofi_oficinas_professores`) e inscreve alunos. O módulo `oficinas` é a permissão do **professor**: só vê Chamada e Frequência das oficinas em que está vinculado (filtro em `OficinasService` via `professorDe()`/`garantirAcesso()`). Quem tem `social` vê todas.
   - `ofi_inscricoes`: aluno é criança (`crianca_id`) **ou** adulto (`pessoa_id`), exatamente um. `data_fim` preenchida = saiu. No máximo uma inscrição ativa por aluno e oficina (garantido na API). Remover inscrição sem chamada apaga; com histórico, só encerra (`encerrarInscricoes` em `oficinas/inscricoes.ts`, também usado pelo cadastro de criança via `sincronizarInscricoes`).
   - `ofi_aulas` (uma por oficina e data) + `ofi_presencas`. A chamada lista os inscritos ativos na data; salvar é upsert (reabrir a data permite corrigir); não aceita data futura. Frequência: % = presenças / (presenças + faltas) e alerta a partir de 3 faltas seguidas.
-- `admin` — aparece no menu como **Configurações**: Usuários (`/admin/usuarios`) e Cadastros Auxiliares (`/admin/cadastros`: escolas, auxílios, áreas de emprego)
+- `eventos` — registro do que foi vendido em eventos (ex.: venda de espetinhos), tabelas `eve_*`, backend em `back/src/eventos/`. Sem pagamento e sem pedido: tudo é somado por evento e produto.
+  - **Quem faz o quê**: o `admin` cadastra produtos (nome, valor, comida/bebida, ativo) e eventos e abre/fecha o evento em Configurações > Eventos e Produtos (`/admin/eventos`). O módulo `eventos` é a permissão do **vendedor**: só vê eventos abertos (`/eventos`; se houver um só, entra direto) e registra em `/eventos/:id`. Usuário só com `eventos` cai direto em `/eventos` ao entrar (guard do router).
+  - **Cardápio único**: todo produto ativo aparece em todo evento. Tela de venda pensada para celular/tablet, sem digitação: botões Comidas/Bebidas, cartões de produto com −/+, rodapé com total e "Registrar" (abre a conferência antes de gravar).
+  - `eve_lancamentos`: cada registro grava uma linha por produto com `valor_unitario` do momento; o resumo (`GET /eventos/:id/resumo`) agrupa por produto. **O vendedor não corrige**; o admin ajusta pelo resumo (−/+ grava linha com quantidade negativa/positiva, `POST /eventos/:id/ajustes`). Registro em evento fechado é recusado (400).
+  - Produto já vendido não pode ser excluído (409): desativar.
+- `admin` — aparece no menu como **Configurações**: Usuários (`/admin/usuarios`), Cadastros Auxiliares (`/admin/cadastros`: escolas, auxílios, áreas de emprego) e Eventos e Produtos (`/admin/eventos`)
 
 O módulo `financeiro` (lançamentos e categorias, tabelas `fin_*`) foi removido do front e do back, e suas tabelas não existem mais no schema.
 
@@ -82,7 +87,7 @@ Cada usuário pode ter acesso a **múltiplos módulos** (não é mais um único 
 - Backend: `back/src/auth/jwt.guard.ts` (`RequireModulo(...modulos)` checa se há interseção entre os módulos exigidos pela rota e `request.user.modulos`), `back/src/auth/auth.service.ts` (login monta `modulos` via join com `sis_usuarios_modulos`).
 - Frontend: `front/src/stores/auth.store.ts` expõe `hasModulo(modulo)`; o menu lateral (`AppShell.vue`) e o router guard filtram/bloqueiam rotas com base nisso.
 - SQL em `back/sql/000_schema_base.sql` — arquivo único com o schema completo atual + usuário admin inicial (sem framework de migration, rodado manualmente via psql).
-- **Prefixo obrigatório nas tabelas por módulo**: `sis_` (usuários/permissões, compartilhadas), `soc_` (social), `rou_` (roupas), `ofi_` (oficinas). Tabelas de um módulo admin próprio usariam `adm_`. Sem repetir o módulo no restante do nome (`soc_pessoas`, não `soc_pessoas_social`).
+- **Prefixo obrigatório nas tabelas por módulo**: `sis_` (usuários/permissões, compartilhadas), `soc_` (social), `rou_` (roupas), `ofi_` (oficinas), `eve_` (eventos). Tabelas de um módulo admin próprio usariam `adm_`. Sem repetir o módulo no restante do nome (`soc_pessoas`, não `soc_pessoas_social`).
 - Módulo negado pelo guard responde **403** (`ForbiddenException`); 401 fica só para token ausente/inválido (o interceptor do front desloga no 401).
 
 O usuário faz login e vê no menu lateral apenas os módulos aos quais tem acesso.
@@ -91,7 +96,7 @@ O usuário faz login e vê no menu lateral apenas os módulos aos quais tem aces
 
 ```
 front/src/
-  config/modulos.js          ← cores, ícones e labels por módulo (roupas/social/oficinas/admin)
+  config/modulos.js          ← cores, ícones e labels por módulo (roupas/social/oficinas/eventos/admin)
   utils/social.js            ← opções e labels do cadastro social (estado civil, faixas de renda, tipos de documento)
   config/icon-map.js         ← referência mdi → pi (PrimeIcons)
   layouts/AppShell.vue        ← layout único responsivo: sidebar fixa (desktop) / Drawer overlay (mobile), Toast + ConfirmDialog globais
@@ -99,9 +104,10 @@ front/src/
   pages/roupas/               ← módulo de roupas (movimentações + indicadores)
   pages/social/               ← módulo social (pessoas, ficha, crianças, visitas)
   pages/oficinas/             ← oficinas, detalhe com inscritos, chamada, frequência
-  pages/admin/                ← Configurações (usuários + cadastros auxiliares)
+  pages/eventos/              ← venda no evento (lista de abertos + tela de registro)
+  pages/admin/                ← Configurações (usuários, cadastros auxiliares, eventos e produtos)
   components/                 ← dialogs reutilizáveis + IconButton.vue
-  api/                        ← um arquivo .ts por domínio (pessoas, criancas, social, oficinas, roupas, admin) + index.ts (axios + interceptors)
+  api/                        ← um arquivo .ts por domínio (pessoas, criancas, social, oficinas, roupas, eventos, admin) + index.ts (axios + interceptors)
   router/index.ts             ← guard via auth.store (`meta.modulo` exige um módulo; `meta.modulos` aceita qualquer um da lista) + rotas aninhadas sob AppShell
   stores/auth.store.ts        ← token JWT + user (modulos: string[], nome, id, login)
   composables/useNotify.ts    ← wrapper de useToast()
@@ -111,10 +117,11 @@ back/src/
   social/                        ← pessoas (ficha + pendências), crianças, documentos (multer), visitas e cadastros auxiliares (@RequireModulo('social'))
   oficinas/                      ← oficinas, professores, inscrições, chamada e frequência (social gerencia; `oficinas` = professor)
   roupas/                        ← movimentações do brechó (crédito + regras de venda)
+  eventos/                       ← produtos, eventos, registro de vendas e ajustes (admin gerencia; `eventos` = vendedor)
   admin/                         ← CRUD de usuários/permissões
   auth/                          ← login JWT com modulos: string[]
 
-back/sql/                        ← 000_schema_base.sql = schema completo atual (tabelas com prefixo sis_/soc_/rou_/ofi_) + seed do admin
+back/sql/                        ← 000_schema_base.sql = schema completo atual (tabelas com prefixo sis_/soc_/rou_/ofi_/eve_) + seed do admin
 back/uploads/                    ← arquivos enviados (documentos das pessoas), fora do git
 ```
 

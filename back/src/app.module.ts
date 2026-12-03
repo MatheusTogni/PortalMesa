@@ -5,6 +5,7 @@ import { DatabaseModule } from './database/database.module';
 import { SocialModule } from './social/social.module';
 import { RoupasModule } from './roupas/roupas.module';
 import { OficinasModule } from './oficinas/oficinas.module';
+import { EventosModule } from './eventos/eventos.module';
 import { AdminModule } from './admin/admin.module';
 import { AuthModule } from './auth/auth.module';
 import { JwtAuthGuard } from './auth/jwt.guard';
@@ -17,6 +18,7 @@ import { JwtAuthGuard } from './auth/jwt.guard';
     SocialModule,
     RoupasModule,
     OficinasModule,
+    EventosModule,
     AdminModule,
   ],
   providers: [
