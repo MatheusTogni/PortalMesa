@@ -95,8 +95,16 @@ body {
 /* ---- Botões: mesmo visual do "Entrar" do login, cada um na cor da sua ação ----
    Sólido = degradê da cor + brilho; suave (btn-soft) = mesma forma, sem degradê.
    `btn-plano` deixa um botão fora disso (ex.: "Sair" transparente do menu). */
-.p-button:not(.p-button-icon-only):not(.p-button-sm):not(.p-button-text) {
-  min-height: 2.7rem; /* mesma altura dos campos com rótulo interno */
+/* Altura única de campos e botões (44px), com ou sem rótulo interno. Textarea e botões pequenos/de ícone ficam de fora. */
+:root {
+  --altura-controle: 2.75rem;
+}
+
+.p-button:not(.p-button-icon-only):not(.p-button-sm):not(.p-button-text),
+.p-inputtext,
+.p-select,
+.p-multiselect {
+  min-height: var(--altura-controle);
 }
 
 .p-button:not(.p-button-text):not(.p-button-link) {

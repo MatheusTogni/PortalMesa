@@ -204,7 +204,7 @@ function goToConfirm({ valid, values }) {
     message: `${elegibilidade.value.motivos.join(' ')} Deseja continuar mesmo assim?`,
     icon: 'pi pi-exclamation-triangle',
     acceptProps: { label: 'Continuar', severity: 'success' },
-    rejectProps: { label: 'Cancelar', severity: 'secondary', class: 'btn-soft' },
+    rejectProps: { label: 'Cancelar', severity: 'danger', class: 'btn-soft' },
     accept: avancar,
   })
 }
@@ -339,18 +339,18 @@ async function save() {
         <label for="qtd_acessorios">Acessórios</label>
       </FloatLabel>
 
-      <template v-if="isVenda">
-        <FloatLabel variant="in" class="mb-1">
+      <div v-if="isVenda" class="bloco-valor mb-3">
+        <FloatLabel variant="in">
           <IconField>
             <CampoIcone campo="valor" />
             <InputNumber id="valor" name="valor" fluid mode="currency" currency="BRL" locale="pt-BR" />
           </IconField>
           <label for="valor">Valor total das peças</label>
         </FloatLabel>
-        <Message v-if="$form.valor?.invalid" severity="error" variant="simple" class="mb-1">
+        <Message v-if="$form.valor?.invalid" severity="error" variant="simple">
           {{ $form.valor.error?.message }}
         </Message>
-        <div v-if="elegibilidade" class="credito-box mb-3">
+        <div v-if="elegibilidade" class="credito-box">
           <span>Crédito da pessoa: <strong>{{ formatCurrency(credito) }}</strong></span>
           <span
             v-if="resumoCredito($form.valor?.value).aPagar > 0"
@@ -360,7 +360,7 @@ async function save() {
           </span>
           <span v-else-if="$form.valor?.value" class="pago-credito">Coberto pelo crédito</span>
         </div>
-      </template>
+      </div>
 
       <FloatLabel variant="in" class="mb-3">
         <IconField>
@@ -379,7 +379,7 @@ async function save() {
       </FloatLabel>
 
       <div class="actions-row">
-        <Button label="Cancelar" severity="secondary" class="flex-1 btn-soft" @click="dialog = false" />
+        <Button label="Cancelar" severity="danger" class="flex-1 btn-soft" @click="dialog = false" />
         <Button type="submit" label="Revisar" severity="success" :disabled="loadingEleg" class="flex-1" />
       </div>
     </Form>
@@ -437,7 +437,7 @@ async function save() {
       </template>
 
       <div class="actions-row">
-        <Button label="Cancelar" severity="secondary" class="flex-1 btn-soft" @click="dialog = false" />
+        <Button label="Cancelar" severity="danger" class="flex-1 btn-soft" @click="dialog = false" />
         <Button label="Confirmar" severity="success" :loading="loading" class="flex-1" @click="save" />
       </div>
     </div>
@@ -458,6 +458,13 @@ async function save() {
 
 .tipo-select {
   display: flex;
+}
+
+/* Valor + erro + crédito ficam juntos; o espaço até o próximo campo é o mesmo dos demais (mb-3). */
+.bloco-valor {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .tipo-select :deep(.p-togglebutton) {

@@ -18,12 +18,12 @@ Após cada melhoria ou atualização no projeto, revisar este arquivo e verifica
 - **Cor do botão = tipo da ação; intensidade = importância:**
   - Verde (`severity="success"`): grava — inserir/alterar (Nova Doação, Cadastrar, Salvar, Registrar, Confirmar, Revisar, Editar).
   - Azul (sem `severity`, primary da marca): consulta — relatórios, filtros, buscar, entrar.
-  - Vermelho (`severity="danger"`): excluir.
-  - Cinza (`severity="secondary"`): neutro — Cancelar, Fechar, Voltar.
+  - Vermelho (`severity="danger"`): excluir e **Cancelar / Fechar / Voltar** (vermelho suave, `btn-soft`, nos formulários e em confirmações que não são de exclusão; na confirmação de exclusão o Cancelar é cinza).
+  - Cinza (`severity="secondary"`): só o Cancelar da confirmação de exclusão.
   - **Sólido** = ação principal da tela/diálogo (normalmente uma só). **Suave** (classe `btn-soft`, definida em `style.css`: fundo claro + texto escuro da mesma cor) = ações secundárias. Nunca usar `outlined` em botões com label nem `warn`/`info`/`help` como cor de ação.
   - Botão de filtro: sempre `btn-soft` azul (o label já mostra o período ativo).
   - **Formato** (global em `style.css`, igual ao "Entrar" do login): botão sólido = degradê da própria cor (`--btn-de` → `--btn-ate`, definidos por severidade) + brilho + negrito, altura igual à dos campos. Não estilizar botão por tela; para um botão fora desse visual (ex.: "Sair" transparente do menu) usar a classe `btn-plano`.
-  - Confirmação de exclusão: `acceptProps: { severity: 'danger' }`, `rejectProps: { severity: 'secondary', class: 'btn-soft' }`.
+  - Confirmação de exclusão: `acceptProps: { severity: 'danger' }`, `rejectProps: { label: 'Cancelar', severity: 'secondary', class: 'btn-soft' }` (cinza, para não ficar dois vermelhos lado a lado).
 - **Campos de formulário sempre com rótulo dentro do campo + ícone à esquerda**, nunca label separado acima do campo. Padrão: `<FloatLabel variant="in"><IconField><CampoIcone campo="telefone" /><InputText id="x" name="x" fluid /></IconField><label for="x">Label</label></FloatLabel>`. Vale também para Select, MultiSelect, DatePicker, AutoComplete, InputNumber e Textarea (o recuo do ícone nesses fica em `style.css`).
 - **Ícone do campo vem de `src/config/icones-campo.js`** via `components/CampoIcone.vue` (`campo="pessoa" | "telefone" | "data" | "texto" | ...`): o mesmo tipo de campo usa o mesmo ícone em todas as telas. Nunca escolher um `pi-*` solto num campo; se o tipo não existir no mapa, adicionar lá.
 - **Foco** = borda azul (`primary.500`) + anel suave, e o ícone do campo fica azul (`style.css`).
@@ -32,7 +32,7 @@ Após cada melhoria ou atualização no projeto, revisar este arquivo e verifica
 - **Barra de listagem via `components/ListToolbar.vue`**: `v-model:search` + `search-placeholder`, slot `#filters` (botão de filtro, fica ao lado da busca e vira só ícone em telas ≤640px) e slot `#actions` (botões de criar; no mobile ocupam a largura toda numa linha abaixo).
 - **DataTable** é zebrado globalmente (`style.css`): linhas pares em azul bem fraco, hover um pouco mais forte. Não sobrescrever por tela.
 - **Datas exibidas sempre via `formatDate()` de `src/utils/date.js`** (formato `dd/mm/aaaa`), nunca `toLocaleDateString` direto nem helper local.
-- **Altura dos campos** vem do preset em `main.ts` (`formField.paddingY` e `floatlabel.in.input`, ~43px com o rótulo interno) — não sobrescrever por tela.
+- **Altura de campos e botões** é uma só: `--altura-controle` (44px) em `style.css`, aplicada como `min-height` a InputText, Select, MultiSelect e botões com label (o preset em `main.ts` só posiciona o rótulo interno). Não sobrescrever por tela.
 - **Confirmação de exclusão via `useConfirm()`** (PrimeVue `ConfirmationService`), nunca dialog customizado — `confirm.require({ message, header, icon, acceptProps, rejectProps, accept })`.
 - **Notificações via `useNotify()`** (`src/composables/useNotify.ts`, wrapper sobre `useToast()`), chamado como `notify(mensagem, tipo)`.
 - **Gráficos via `primevue/chart`** (Chart.js). Cores de série fixas por categoria: roupas `#2a78d6`, calçados `#eb6834`, acessórios `#1baf7a`.

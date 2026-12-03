@@ -172,7 +172,7 @@ onMounted(load)
           <p v-if="oficina.descricao" class="descricao">{{ oficina.descricao }}</p>
         </div>
         <div class="cabecalho-acoes">
-          <Button label="Voltar" icon="pi pi-arrow-left" severity="secondary" class="btn-soft" @click="router.push('/oficinas')" />
+          <Button label="Voltar" icon="pi pi-arrow-left" severity="danger" class="btn-soft" @click="router.push('/oficinas')" />
           <Button label="Editar" icon="pi pi-pencil" severity="success" class="btn-soft" @click="formOpen = true" />
           <Button label="Chamada" icon="pi pi-check-square" class="btn-soft" @click="router.push({ path: '/oficinas/chamada', query: { oficina: oficina.id } })" />
         </div>
@@ -253,7 +253,7 @@ onMounted(load)
           </router-link>.
         </p>
         <div class="actions-row">
-          <Button label="Fechar" severity="secondary" class="flex-1 btn-soft" @click="inscreverOpen = false" />
+          <Button label="Fechar" severity="danger" class="flex-1 btn-soft" @click="inscreverOpen = false" />
           <Button label="Inscrever" severity="success" class="flex-1" :loading="inscrevendo" @click="confirmarInscricao" />
         </div>
       </div>

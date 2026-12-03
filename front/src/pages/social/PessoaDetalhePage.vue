@@ -246,7 +246,7 @@ watch(pessoaId, (novo) => {
   <div v-else-if="error" class="state-center">
     <i class="pi pi-exclamation-circle" style="font-size: 3rem; color: var(--p-red-400)" />
     <p>Pessoa não encontrada</p>
-    <Button label="Voltar" icon="pi pi-arrow-left" severity="secondary" class="btn-soft" @click="router.push('/social/pessoas')" />
+    <Button label="Voltar" icon="pi pi-arrow-left" severity="danger" class="btn-soft" @click="router.push('/social/pessoas')" />
   </div>
 
   <div v-else-if="pessoa" class="detalhe-page">
