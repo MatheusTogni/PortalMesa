@@ -194,12 +194,6 @@ async function handleSubmit({ valid, values }) {
   gap: 4px;
 }
 
-/* Mantém o fundo do campo quando o navegador preenche usuário/senha automaticamente. */
-.campo :deep(.p-inputtext:-webkit-autofill) {
-  -webkit-box-shadow: 0 0 0 40px var(--surface) inset;
-  -webkit-text-fill-color: var(--p-text-color);
-}
-
 .olho {
   cursor: pointer;
 }
@@ -211,16 +205,6 @@ async function handleSubmit({ valid, values }) {
 .btn-entrar {
   height: 48px;
   margin-top: 4px;
-  font-weight: 700;
-  border: none;
-  background: linear-gradient(135deg, var(--p-primary-700), var(--p-primary-500));
-  box-shadow: 0 10px 24px -8px color-mix(in srgb, var(--brand) 60%, transparent);
-  transition: filter 0.15s, box-shadow 0.15s;
-}
-
-.btn-entrar:not(:disabled):hover {
-  filter: brightness(1.08);
-  background: linear-gradient(135deg, var(--p-primary-700), var(--p-primary-500));
 }
 
 .rodape {

@@ -4,7 +4,6 @@ import { useRoute, useRouter } from 'vue-router'
 import Button from 'primevue/button'
 import { useAuthStore } from '@/stores/auth.store'
 import { useFavoritos } from '@/composables/useFavoritos'
-import TemaToggle from '@/components/TemaToggle.vue'
 
 const props = defineProps({
   navItems: { type: Array, required: true },
@@ -112,9 +111,8 @@ function handleLogout() {
           <span class="system-nome">Portal Mesa</span>
           <span class="system-versao">Versão {{ versao }}</span>
         </div>
-        <TemaToggle class="btn-tema" />
       </div>
-      <Button label="Sair" icon="pi pi-sign-out" severity="secondary" size="small" fluid class="btn-logout" @click="handleLogout" />
+      <Button label="Sair" icon="pi pi-sign-out" severity="secondary" size="small" fluid class="btn-logout btn-plano" @click="handleLogout" />
     </div>
   </div>
 </template>
@@ -414,14 +412,6 @@ function handleLogout() {
 
 .system-logo {
   flex-shrink: 0;
-}
-
-.sidebar-footer :deep(.btn-tema) {
-  margin-left: auto;
-  --p-button-text-secondary-color: rgba(255, 255, 255, 0.8);
-  --p-button-text-secondary-hover-color: #ffffff;
-  --p-button-text-secondary-hover-background: rgba(255, 255, 255, 0.12);
-  --p-button-text-secondary-active-background: rgba(255, 255, 255, 0.2);
 }
 
 .system-text {

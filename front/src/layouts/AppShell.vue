@@ -6,6 +6,7 @@ import Toast from 'primevue/toast'
 import ConfirmDialog from 'primevue/confirmdialog'
 import IconButton from '@/components/IconButton.vue'
 import SidebarNav from '@/components/SidebarNav.vue'
+import TemaToggle from '@/components/TemaToggle.vue'
 import { useAuthStore } from '@/stores/auth.store'
 import { modulosConfig } from '@/config/modulos.js'
 
@@ -76,6 +77,7 @@ const navItems = computed(() => [
     <header class="topbar">
       <IconButton icon="pi pi-bars" aria-label="Abrir menu" class="btn-topbar" @click="drawerOpen = true" />
       <span class="topbar-title">{{ pageTitle }}</span>
+      <TemaToggle class="btn-topbar btn-tema" />
     </header>
 
     <Drawer v-model:visible="drawerOpen" class="app-drawer" :show-close-icon="false">
@@ -114,6 +116,10 @@ const navItems = computed(() => [
   font-size: 19px;
   font-weight: 700;
   color: #ffffff;
+}
+
+.topbar :deep(.btn-tema) {
+  margin-left: auto;
 }
 
 .topbar :deep(.btn-topbar) {

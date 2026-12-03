@@ -92,6 +92,58 @@ body {
   color: #ffffff;
 }
 
+/* ---- Botões: mesmo visual do "Entrar" do login, cada um na cor da sua ação ----
+   Sólido = degradê da cor + brilho; suave (btn-soft) = mesma forma, sem degradê.
+   `btn-plano` deixa um botão fora disso (ex.: "Sair" transparente do menu). */
+.p-button:not(.p-button-icon-only):not(.p-button-sm):not(.p-button-text) {
+  min-height: 2.7rem; /* mesma altura dos campos com rótulo interno */
+}
+
+.p-button:not(.p-button-text):not(.p-button-link) {
+  font-weight: 700;
+}
+
+.p-button {
+  --btn-de: var(--p-primary-700);
+  --btn-ate: var(--p-primary-500);
+}
+
+.p-button:not(.p-button-text):not(.p-button-outlined):not(.p-button-link):not(.btn-soft):not(.btn-plano) {
+  border: none;
+  background: linear-gradient(135deg, var(--btn-de), var(--btn-ate));
+  box-shadow: 0 10px 24px -8px color-mix(in srgb, var(--btn-ate) 60%, transparent);
+  transition: filter 0.15s, box-shadow 0.15s;
+}
+
+.p-button-success {
+  --btn-de: var(--p-green-700);
+  --btn-ate: var(--p-green-500);
+}
+
+.p-button-danger {
+  --btn-de: var(--p-red-700);
+  --btn-ate: var(--p-red-500);
+}
+
+.p-button-secondary {
+  --btn-de: var(--p-surface-600);
+  --btn-ate: var(--p-surface-500);
+}
+
+.p-button:not(.p-button-text):not(.p-button-outlined):not(.p-button-link):not(.btn-soft):not(.btn-plano):not(:disabled):hover {
+  filter: brightness(1.08);
+}
+
+.p-button.btn-soft {
+  border: none;
+}
+
+/* Mantém o fundo do campo quando o navegador preenche usuário/senha automaticamente. */
+.p-inputtext:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 40px var(--surface) inset;
+  -webkit-text-fill-color: var(--p-text-color);
+}
+
 /* Variante "suave" (ações secundárias): fundo claro + texto escuro da mesma cor */
 .p-button.btn-soft {
   --p-button-primary-background: var(--p-primary-100);
@@ -208,8 +260,13 @@ h2 {
   background: var(--surface);
 }
 
+/* Zebrado: linhas pares com um azul bem fraco; o hover fica um pouco mais forte para se destacar das duas. */
+.p-datatable .p-datatable-tbody > tr:nth-child(even) {
+  background: color-mix(in srgb, var(--brand) 5%, var(--surface));
+}
+
 .p-datatable .p-datatable-tbody > tr:hover {
-  background: color-mix(in srgb, var(--brand) 6%, var(--surface));
+  background: color-mix(in srgb, var(--brand) 11%, var(--surface));
 }
 
 .p-datatable .p-datatable-tbody > tr > td {
