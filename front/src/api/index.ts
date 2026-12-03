@@ -1,7 +1,8 @@
 import axios from 'axios'
 
 export const api = axios.create({
-  baseURL: `${import.meta.env.VITE_API_URL ?? 'https://oficina.mesaumlugarparatodos.com'}/api`,
+  // Em produção a API fica no mesmo domínio do front (nginx → /api), então qualquer domínio apontado funciona.
+  baseURL: `${import.meta.env.VITE_API_URL ?? ''}/api`,
   timeout: 10000,
 })
 
