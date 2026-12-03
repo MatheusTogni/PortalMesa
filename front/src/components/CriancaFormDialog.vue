@@ -8,6 +8,7 @@ import InputText from 'primevue/inputtext'
 import Textarea from 'primevue/textarea'
 import Select from 'primevue/select'
 import MultiSelect from 'primevue/multiselect'
+import AutoComplete from 'primevue/autocomplete'
 import DatePicker from 'primevue/datepicker'
 import FloatLabel from 'primevue/floatlabel'
 import IconField from 'primevue/iconfield'
@@ -21,6 +22,7 @@ import { pessoasApi } from '@/api/pessoas.api'
 import { oficinasApi } from '@/api/oficinas.api'
 import { socialApi } from '@/api/social.api'
 import { useNotify } from '@/composables/useNotify'
+import { useBuscaRemota } from '@/composables/useBuscaRemota'
 import { parseLocalDate, toISODate } from '@/utils/date'
 
 const props = defineProps({
@@ -41,24 +43,23 @@ const isEditing = computed(() => !!props.crianca)
 const loading = ref(false)
 const hoje = new Date()
 
-const opcoes = reactive({ escolas: [], pessoas: [], oficinas: [] })
+const opcoes = reactive({ escolas: [], oficinas: [] })
 const dados = reactive({
   data_nascimento: null,
   escola_id: null,
-  responsavel_ids: [],
+  responsaveis: [], // [{ id, nome }]
   oficina_ids: [],
 })
 const initialValues = ref({ nome: '', responsavel_nome: '', responsavel_telefone: '', observacoes: '' })
 const novaEscolaOpen = ref(false)
 
-const semFicha = computed(() => dados.responsavel_ids.length === 0)
+const semFicha = computed(() => dados.responsaveis.length === 0)
 
-const resolver = zodResolver(z.object({
-  nome: z.string().trim().min(1, 'Nome é obrigatório'),
-  responsavel_nome: z.string().optional(),
-  responsavel_telefone: z.string().optional(),
-  observacoes: z.string().optional(),
-}))
+// Busca no servidor só o que foi digitado, sem quem já foi escolhido (com mais de mil cadastros, carregar tudo travava a tela).
+const { sugestoes: sugestoesResponsavel, onComplete: buscarResponsavel, limpar: limparSugestoes } = useBuscaRemota(
+  (termo, limite) => pessoasApi.list(termo, limite),
+  { ignorar: () => dados.responsaveis.map((r) => r.id) },
+)
 
 watch(
   () => props.modelValue,
@@ -74,17 +75,16 @@ watch(
     Object.assign(dados, {
       data_nascimento: c?.data_nascimento ? parseLocalDate(c.data_nascimento) : null,
       escola_id: c?.escola_id ?? null,
-      responsavel_ids: c?.responsaveis?.map((r) => r.id) ?? [],
+      responsaveis: c?.responsaveis?.map((r) => ({ id: r.id, nome: r.nome })) ?? [],
       oficina_ids: c?.oficinas?.map((o) => o.id) ?? [],
     })
+    limparSugestoes()
     try {
-      const [escolas, pessoas, oficinas] = await Promise.all([
+      const [escolas, oficinas] = await Promise.all([
         socialApi.listCadastro('escolas'),
-        pessoasApi.list(),
         oficinasApi.list(),
       ])
       opcoes.escolas = escolas.data
-      opcoes.pessoas = pessoas.data
       // Oficina encerrada só aparece se a criança ainda estiver nela.
       opcoes.oficinas = oficinas.data.filter((o) => o.ativa || dados.oficina_ids.includes(o.id))
     } catch {
@@ -113,7 +113,7 @@ async function handleSubmit({ valid, values }) {
       nome: values.nome.trim(),
       data_nascimento: toISODate(dados.data_nascimento),
       escola_id: dados.escola_id,
-      responsavel_ids: dados.responsavel_ids,
+      responsavel_ids: dados.responsaveis.map((r) => r.id),
       responsavel_nome: semFicha.value ? values.responsavel_nome?.trim() || null : null,
       responsavel_telefone: semFicha.value ? values.responsavel_telefone?.trim() || null : null,
       observacoes: values.observacoes?.trim() || null,
@@ -196,20 +196,21 @@ async function handleSubmit({ valid, values }) {
       <FloatLabel variant="in">
         <IconField>
           <CampoIcone campo="responsaveis" />
-          <MultiSelect
-            v-model="dados.responsavel_ids"
+          <AutoComplete
+            v-model="dados.responsaveis"
             inputId="crianca-responsaveis"
-            :options="opcoes.pessoas"
+            :suggestions="sugestoesResponsavel"
             optionLabel="nome"
-            optionValue="id"
-            display="chip"
-            filter
-            :selectionLimit="5"
+            multiple
+            :minLength="2"
+            :delay="350"
+            forceSelection
             fluid
-            emptyFilterMessage="Ninguém com esse nome. Se a família não tem ficha, deixe vazio e preencha abaixo"
+            emptySearchMessage="Ninguém com esse nome. Se a família não tem ficha, deixe vazio e preencha abaixo"
+            @complete="buscarResponsavel"
           />
         </IconField>
-        <label for="crianca-responsaveis">Responsável com ficha no social (mãe, pai...)</label>
+        <label for="crianca-responsaveis">Responsável com ficha (digite o nome)</label>
       </FloatLabel>
 
       <template v-if="semFicha">
@@ -260,7 +261,7 @@ async function handleSubmit({ valid, values }) {
       </FloatLabel>
 
       <div class="actions-row">
-        <Button label="Cancelar" severity="danger" class="flex-1 btn-soft" @click="dialog = false" />
+        <Button label="Cancelar" severity="danger" class="flex-1" @click="dialog = false" />
         <Button type="submit" :label="isEditing ? 'Salvar' : 'Cadastrar'" severity="success" :loading="loading" class="flex-1" />
       </div>
     </Form>

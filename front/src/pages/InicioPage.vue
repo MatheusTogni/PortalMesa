@@ -6,10 +6,8 @@ import { useFavoritos } from '@/composables/useFavoritos'
 import { modulosConfig } from '@/config/modulos.js'
 import { roupasApi } from '@/api/roupas.api'
 import { pessoasApi } from '@/api/pessoas.api'
-import { criancasApi } from '@/api/criancas.api'
 import { oficinasApi } from '@/api/oficinas.api'
 import ListItemCard from '@/components/ListItemCard.vue'
-import { parseLocalDate } from '@/utils/date'
 
 const router = useRouter()
 const auth = useAuthStore()
@@ -35,26 +33,18 @@ const numeros = ref([])
 const semChamada = ref([])
 
 async function carregarNumeros() {
-  const hoje = new Date()
-  const doMes = (iso) => {
-    const d = parseLocalDate(iso)
-    return d.getMonth() === hoje.getMonth() && d.getFullYear() === hoje.getFullYear()
-  }
   const tarefas = []
 
   if (auth.hasModulo('roupas')) {
-    tarefas.push(roupasApi.list().then(({ data }) => {
-      const mes = data.filter((m) => doMes(m.data_movimentacao))
-      return [
-        { modulo: 'roupas', label: 'Vendas no mês', valor: mes.filter((m) => m.tipo === 'venda').length, to: '/roupas' },
-        { modulo: 'roupas', label: 'Doações no mês', valor: mes.filter((m) => m.tipo === 'doacao').length, to: '/roupas' },
-      ]
-    }))
+    tarefas.push(roupasApi.resumoMes().then(({ data }) => [
+      { modulo: 'roupas', label: 'Vendas no mês', valor: data.vendas, to: '/roupas' },
+      { modulo: 'roupas', label: 'Doações no mês', valor: data.doacoes, to: '/roupas' },
+    ]))
   }
   if (auth.hasModulo('social')) {
-    tarefas.push(Promise.all([pessoasApi.list(), criancasApi.list()]).then(([pessoas, criancas]) => [
-      { modulo: 'social', label: 'Pessoas cadastradas', valor: pessoas.data.length, to: '/social/pessoas' },
-      { modulo: 'social', label: 'Crianças cadastradas', valor: criancas.data.length, to: '/social/criancas' },
+    tarefas.push(pessoasApi.contagem().then(({ data }) => [
+      { modulo: 'social', label: 'Pessoas cadastradas', valor: data.pessoas, to: '/social/pessoas' },
+      { modulo: 'social', label: 'Crianças cadastradas', valor: data.criancas, to: '/social/criancas' },
     ]))
   }
   if (auth.hasModulo('social') || auth.hasModulo('oficinas')) {

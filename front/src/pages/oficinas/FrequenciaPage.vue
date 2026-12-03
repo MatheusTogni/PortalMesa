@@ -107,7 +107,7 @@ onMounted(async () => {
 
         <EmptyState v-if="resultado.alunos.length === 0" icon="pi pi-users" message="Nenhum aluno inscrito no período" />
 
-        <DataTable v-else :value="resultado.alunos" dataKey="id" sortMode="single">
+        <DataTable v-else :value="resultado.alunos" :paginator="resultado.alunos.length > 20" :rows="20" dataKey="id" sortMode="single">
           <Column field="nome" header="Aluno" sortable>
             <template #body="{ data }">
               {{ data.nome }}

@@ -17,6 +17,7 @@ import { oficinasApi } from '@/api/oficinas.api'
 import { criancasApi } from '@/api/criancas.api'
 import { pessoasApi } from '@/api/pessoas.api'
 import { useNotify } from '@/composables/useNotify'
+import { useBuscaRemota } from '@/composables/useBuscaRemota'
 import ListToolbar from '@/components/ListToolbar.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import IconButton from '@/components/IconButton.vue'
@@ -75,40 +76,30 @@ const TIPOS_ALUNO = [
 const inscreverOpen = ref(false)
 const tipoAluno = ref('crianca')
 const alunoBusca = ref(null)
-const sugestoes = ref([])
 const inscrevendo = ref(false)
-const candidatos = { crianca: [], adulto: [] }
 
-async function abrirInscrever() {
+// Busca no servidor só o que foi digitado, criança ou adulto conforme o tipo, sem quem já está inscrito.
+const { sugestoes, onComplete: buscarAluno, limpar: limparSugestoes } = useBuscaRemota(
+  (termo, limite) => (tipoAluno.value === 'crianca' ? criancasApi.list(termo, limite) : pessoasApi.list(termo, limite)),
+  {
+    ignorar: () =>
+      inscricoes.value
+        .filter((i) => !i.data_fim)
+        .map((i) => (tipoAluno.value === 'crianca' ? i.crianca_id : i.pessoa_id)),
+  },
+)
+
+function abrirInscrever() {
   tipoAluno.value = 'crianca'
   alunoBusca.value = null
+  limparSugestoes()
   inscreverOpen.value = true
-  try {
-    const [criancas, pessoas] = await Promise.all([criancasApi.list(), pessoasApi.list()])
-    candidatos.crianca = criancas.data
-    candidatos.adulto = pessoas.data
-  } catch {
-    notify('Erro ao carregar cadastros', 'error')
-  }
 }
 
 watch(tipoAluno, () => {
   alunoBusca.value = null
+  limparSugestoes()
 })
-
-const normalizar = (s) => (s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
-
-function buscarAluno(event) {
-  const termo = normalizar(event.query)
-  const inscritos = new Set(
-    inscricoes.value
-      .filter((i) => !i.data_fim)
-      .map((i) => (tipoAluno.value === 'crianca' ? i.crianca_id : i.pessoa_id)),
-  )
-  sugestoes.value = candidatos[tipoAluno.value]
-    .filter((c) => !inscritos.has(c.id) && normalizar(c.nome).includes(termo))
-    .slice(0, 15)
-}
 
 async function confirmarInscricao() {
   const aluno = alunoBusca.value
@@ -172,7 +163,7 @@ onMounted(load)
           <p v-if="oficina.descricao" class="descricao">{{ oficina.descricao }}</p>
         </div>
         <div class="cabecalho-acoes">
-          <Button label="Voltar" icon="pi pi-arrow-left" severity="danger" class="btn-soft" @click="router.push('/oficinas')" />
+          <Button label="Voltar" icon="pi pi-arrow-left" severity="danger" @click="router.push('/oficinas')" />
           <Button label="Editar" icon="pi pi-pencil" severity="success" class="btn-soft" @click="formOpen = true" />
           <Button label="Chamada" icon="pi pi-check-square" class="btn-soft" @click="router.push({ path: '/oficinas/chamada', query: { oficina: oficina.id } })" />
         </div>
@@ -192,7 +183,7 @@ onMounted(load)
 
       <EmptyState v-if="filtradas.length === 0" icon="pi pi-users" message="Nenhum inscrito nesta oficina" />
 
-      <DataTable v-else :value="filtradas" dataKey="id">
+      <DataTable v-else :value="filtradas" :paginator="filtradas.length > 20" :rows="20" dataKey="id">
         <Column header="Nome">
           <template #body="{ data }">
             {{ data.nome }}
@@ -239,6 +230,8 @@ onMounted(load)
               inputId="aluno-busca"
               :suggestions="sugestoes"
               optionLabel="nome"
+              :minLength="2"
+              :delay="350"
               forceSelection
               fluid
               @complete="buscarAluno"
@@ -253,7 +246,7 @@ onMounted(load)
           </router-link>.
         </p>
         <div class="actions-row">
-          <Button label="Fechar" severity="danger" class="flex-1 btn-soft" @click="inscreverOpen = false" />
+          <Button label="Fechar" severity="danger" class="flex-1" @click="inscreverOpen = false" />
           <Button label="Inscrever" severity="success" class="flex-1" :loading="inscrevendo" @click="confirmarInscricao" />
         </div>
       </div>

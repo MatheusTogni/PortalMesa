@@ -110,6 +110,16 @@ export class RoupasService {
     );
   }
 
+  async resumoMes() {
+    return this.db.queryOne<{ vendas: number; doacoes: number }>(
+      `SELECT COUNT(*) FILTER (WHERE tipo = 'venda')::int AS vendas,
+              COUNT(*) FILTER (WHERE tipo = 'doacao')::int AS doacoes
+       FROM rou_movimentacoes
+       WHERE data_movimentacao >= date_trunc('month', CURRENT_DATE)
+         AND data_movimentacao < date_trunc('month', CURRENT_DATE) + INTERVAL '1 month'`,
+    );
+  }
+
   async findByPessoa(pessoaId: string) {
     return this.db.query(
       `SELECT ${COLUNAS}

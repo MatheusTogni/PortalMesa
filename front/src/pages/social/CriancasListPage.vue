@@ -113,7 +113,7 @@ onMounted(async () => {
 
     <EmptyState v-else-if="filtradas.length === 0" icon="pi pi-face-smile" message="Nenhuma criança encontrada" />
 
-    <DataTable v-else :value="filtradas" dataKey="id" class="criancas-table" @row-click="abrirEditar($event.data)">
+    <DataTable v-else :value="filtradas" :paginator="filtradas.length > 20" :rows="20" dataKey="id" class="criancas-table" @row-click="abrirEditar($event.data)">
       <Column field="nome" header="Nome" />
       <Column header="Idade">
         <template #body="{ data }">{{ data.data_nascimento ? `${idade(data.data_nascimento)} anos` : '—' }}</template>

@@ -147,7 +147,7 @@ onMounted(loadData)
       </template>
     </EmptyState>
 
-    <DataTable v-else :value="filteredLancamentos" dataKey="id">
+    <DataTable v-else :value="filteredLancamentos" :paginator="filteredLancamentos.length > 20" :rows="20" dataKey="id">
       <Column header="Tipo">
         <template #body="{ data }">
           <Tag v-bind="getTipoTagProps(data.tipo)" />

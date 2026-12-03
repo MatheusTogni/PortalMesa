@@ -63,6 +63,7 @@ const MesaPreset = definePreset(Aura, {
     },
     formField: {
       focusBorderColor: '{primary.500}',
+      borderRadius: '10px',
       paddingX: '0.875rem',
       paddingY: '0.5rem',
       sm: {

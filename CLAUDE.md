@@ -18,7 +18,7 @@ Após cada melhoria ou atualização no projeto, revisar este arquivo e verifica
 - **Cor do botão = tipo da ação; intensidade = importância:**
   - Verde (`severity="success"`): grava — inserir/alterar (Nova Doação, Cadastrar, Salvar, Registrar, Confirmar, Revisar, Editar).
   - Azul (sem `severity`, primary da marca): consulta — relatórios, filtros, buscar, entrar.
-  - Vermelho (`severity="danger"`): excluir e **Cancelar / Fechar / Voltar** (vermelho suave, `btn-soft`, nos formulários e em confirmações que não são de exclusão; na confirmação de exclusão o Cancelar é cinza).
+  - Vermelho (`severity="danger"`): excluir e **Cancelar / Fechar / Voltar** (vermelho **sólido**, sem `btn-soft`, nos formulários e em confirmações que não são de exclusão; na confirmação de exclusão o Cancelar é cinza suave).
   - Cinza (`severity="secondary"`): só o Cancelar da confirmação de exclusão.
   - **Sólido** = ação principal da tela/diálogo (normalmente uma só). **Suave** (classe `btn-soft`, definida em `style.css`: fundo claro + texto escuro da mesma cor) = ações secundárias. Nunca usar `outlined` em botões com label nem `warn`/`info`/`help` como cor de ação.
   - Botão de filtro: sempre `btn-soft` azul (o label já mostra o período ativo).
@@ -30,6 +30,9 @@ Após cada melhoria ou atualização no projeto, revisar este arquivo e verifica
 - **Tema claro/escuro**: `composables/useTema.ts` (classe `app-dark` no `<html>`, também o `darkModeSelector` do PrimeVue; preferência salva em `localStorage['tema']`, senão segue o sistema) e `components/TemaToggle.vue` (no login e no canto direito do header, ao lado do título da página). Cores sempre por token (`var(--surface)`, `var(--bg)`, `var(--border)`, `var(--p-*)`), nunca `#ffffff` fixo em fundo.
 - **Validação de formulário via `@primevue/forms` + `zod`** — `<Form :resolver="zodResolver(schema)" @submit="...">`, erros exibidos com `<Message v-if="$form.campo?.invalid">`.
 - **Barra de listagem via `components/ListToolbar.vue`**: `v-model:search` + `search-placeholder`, slot `#filters` (botão de filtro, fica ao lado da busca e vira só ícone em telas ≤640px) e slot `#actions` (botões de criar; no mobile ocupam a largura toda numa linha abaixo).
+- **Listas grandes nunca são carregadas inteiras para sugestão/seleção**: campo de busca de pessoa/criança usa `AutoComplete` com busca no servidor via `composables/useBuscaRemota.ts` (`:minLength="2"`, `:delay="350"`, até 20 sugestões; `GET /social/pessoas` e `/social/criancas` aceitam `search` + `limit`). Nunca `MultiSelect`/`Select` com todas as pessoas. Totais vêm de endpoints de contagem (`/social/pessoas/contagem`, `/roupas/resumo-mes`), não de `.length` da lista.
+- **DataTable que pode crescer** (movimentações, lançamentos, visitas, crianças etc.) usa `:paginator="lista.length > 20" :rows="20"`.
+- **Bordas dos campos**: `formField.borderRadius: 10px` no preset (`main.ts`).
 - **DataTable** é zebrado globalmente (`style.css`): linhas pares em azul bem fraco, hover um pouco mais forte. Não sobrescrever por tela.
 - **Datas exibidas sempre via `formatDate()` de `src/utils/date.js`** (formato `dd/mm/aaaa`), nunca `toLocaleDateString` direto nem helper local.
 - **Altura de campos e botões** é uma só: `--altura-controle` (44px) em `style.css`, aplicada como `min-height` a InputText, Select, MultiSelect e botões com label (o preset em `main.ts` só posiciona o rótulo interno). Não sobrescrever por tela.

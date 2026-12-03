@@ -21,15 +21,19 @@ const vazio = (v?: string | null) => (v && v.trim() ? v.trim() : null);
 export class CriancasService {
   constructor(private readonly db: DatabaseService) {}
 
-  async findAll(search?: string) {
+  async findAll(search?: string, limit?: number) {
+    const params: unknown[] = [];
     const filtro = search?.trim();
+    const where = filtro ? `WHERE ${SEM_ACENTO('c.nome')} LIKE ${SEM_ACENTO(`$${params.push(`%${filtro}%`)}`)}` : '';
+    const corte = limit && limit > 0 ? `LIMIT $${params.push(limit)}` : '';
     return this.db.query(
       `SELECT ${CAMPOS}
        FROM soc_criancas c
        LEFT JOIN soc_escolas e ON e.id = c.escola_id
-       ${filtro ? `WHERE ${SEM_ACENTO('c.nome')} LIKE ${SEM_ACENTO('$1')}` : ''}
-       ORDER BY c.nome`,
-      filtro ? [`%${filtro}%`] : [],
+       ${where}
+       ORDER BY c.nome
+       ${corte}`,
+      params,
     );
   }
 

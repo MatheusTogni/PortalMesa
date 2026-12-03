@@ -35,8 +35,8 @@ export interface SalvarCriancaData {
 }
 
 export const criancasApi = {
-  list: (search?: string) =>
-    api.get<Crianca[]>('/social/criancas', { params: search ? { search } : {} }),
+  list: (search?: string, limit?: number) =>
+    api.get<Crianca[]>('/social/criancas', { params: { ...(search ? { search } : {}), ...(limit ? { limit } : {}) } }),
 
   get: (id: string) =>
     api.get<Crianca>(`/social/criancas/${id}`),

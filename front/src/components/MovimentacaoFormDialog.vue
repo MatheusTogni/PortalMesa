@@ -18,6 +18,7 @@ import { useConfirm } from 'primevue/useconfirm'
 import IconButton from '@/components/IconButton.vue'
 import { roupasApi } from '@/api/roupas.api'
 import { pessoasApi } from '@/api/pessoas.api'
+import { useBuscaRemota } from '@/composables/useBuscaRemota'
 import { useNotify } from '@/composables/useNotify'
 import { formatDate, parseLocalDate, toISODate } from '@/utils/date'
 import { formatCurrency } from '@/utils/currency'
@@ -42,10 +43,10 @@ const dialog = computed({
 const isEditing = computed(() => !!props.movimentacao)
 
 const loading = ref(false)
-const loadingPessoas = ref(false)
 const loadingEleg = ref(false)
-const pessoas = ref([])
-const pessoaSuggestions = ref([])
+const { sugestoes: pessoaSuggestions, onComplete: searchPessoas, limpar: limparSugestoes } = useBuscaRemota(
+  (termo, limite) => pessoasApi.list(termo, limite),
+)
 const selectedPessoa = ref(null)
 const elegibilidade = ref(null)
 const step = ref(1)
@@ -129,11 +130,6 @@ function onPessoaSelected(event) {
   carregarElegibilidade(event.value?.id)
 }
 
-function searchPessoas(event) {
-  const termo = event.query.toLowerCase()
-  pessoaSuggestions.value = pessoas.value.filter((p) => p.nome.toLowerCase().includes(termo))
-}
-
 watch(
   () => props.modelValue,
   async (open) => {
@@ -170,15 +166,7 @@ watch(
       carregarElegibilidade(props.pessoaId)
       return
     }
-    loadingPessoas.value = true
-    try {
-      const { data } = await pessoasApi.list()
-      pessoas.value = data
-    } catch {
-      notify('Erro ao carregar pessoas', 'error')
-    } finally {
-      loadingPessoas.value = false
-    }
+    limparSugestoes()
   },
 )
 
@@ -204,7 +192,7 @@ function goToConfirm({ valid, values }) {
     message: `${elegibilidade.value.motivos.join(' ')} Deseja continuar mesmo assim?`,
     icon: 'pi pi-exclamation-triangle',
     acceptProps: { label: 'Continuar', severity: 'success' },
-    rejectProps: { label: 'Cancelar', severity: 'danger', class: 'btn-soft' },
+    rejectProps: { label: 'Cancelar', severity: 'danger' },
     accept: avancar,
   })
 }
@@ -278,7 +266,8 @@ async function save() {
               v-model="selectedPessoa"
               :suggestions="pessoaSuggestions"
               optionLabel="nome"
-              :loading="loadingPessoas"
+              :minLength="2"
+              :delay="350"
               fluid
               @complete="searchPessoas"
               @option-select="onPessoaSelected"
@@ -379,7 +368,7 @@ async function save() {
       </FloatLabel>
 
       <div class="actions-row">
-        <Button label="Cancelar" severity="danger" class="flex-1 btn-soft" @click="dialog = false" />
+        <Button label="Cancelar" severity="danger" class="flex-1" @click="dialog = false" />
         <Button type="submit" label="Revisar" severity="success" :disabled="loadingEleg" class="flex-1" />
       </div>
     </Form>
@@ -437,7 +426,7 @@ async function save() {
       </template>
 
       <div class="actions-row">
-        <Button label="Cancelar" severity="danger" class="flex-1 btn-soft" @click="dialog = false" />
+        <Button label="Cancelar" severity="danger" class="flex-1" @click="dialog = false" />
         <Button label="Confirmar" severity="success" :loading="loading" class="flex-1" @click="save" />
       </div>
     </div>

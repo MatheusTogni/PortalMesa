@@ -25,6 +25,7 @@ import { criancasApi } from '@/api/criancas.api'
 import { roupasApi } from '@/api/roupas.api'
 import { socialApi } from '@/api/social.api'
 import { useNotify } from '@/composables/useNotify'
+import { useBuscaRemota } from '@/composables/useBuscaRemota'
 import { parseLocalDate, toISODate } from '@/utils/date'
 import {
   ESTADOS_CIVIS, FAIXAS_RENDA, SIM_NAO, TIPOS_DOCUMENTO, TAMANHO_MAX_DOCUMENTO, ACCEPT_DOCUMENTO,
@@ -68,9 +69,6 @@ const bairros = [
 ]
 
 const opcoes = reactive({ areas: [], escolas: [], auxilios: [] })
-const pessoasLista = ref([])
-const criancasLista = ref([])
-const sugestoesFilho = ref([])
 
 // Documentos só são enviados/removidos ao salvar: na criação a pessoa ainda não tem id,
 // e na edição o Cancelar descarta o que foi feito.
@@ -158,7 +156,6 @@ function fichaVazia() {
 const ficha = reactive(fichaVazia())
 
 const toDate = (s) => (s ? parseLocalDate(s) : null)
-const normalizar = (s) => (s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
 
 const filhoVazio = () => ({ id: null, nome: '', data_nascimento: null, escola_id: null, oficinas: [] })
 
@@ -192,33 +189,30 @@ function preencher(p) {
 }
 
 async function carregarOpcoes() {
-  const [areas, escolas, auxilios, pessoas, criancas] = await Promise.all([
+  const [areas, escolas, auxilios] = await Promise.all([
     socialApi.listCadastro('areas-emprego'),
     socialApi.listCadastro('escolas'),
     socialApi.listCadastro('auxilios'),
-    pessoasApi.list(),
-    criancasApi.list(),
   ])
   Object.assign(opcoes, { areas: areas.data, escolas: escolas.data, auxilios: auxilios.data })
-  pessoasLista.value = pessoas.data
-  criancasLista.value = criancas.data
 }
 
 // Sugere crianças já cadastradas, para pai e mãe (ou a oficina) apontarem para a mesma criança em vez de duplicar.
+// A busca é no servidor; ignora as crianças já escolhidas nas outras linhas de filho.
+let filhoEmBusca = null
+const buscaFilho = useBuscaRemota((termo, limite) => criancasApi.list(termo, limite), {
+  ignorar: () => ficha.filhos.filter((f) => f !== filhoEmBusca && f.id).map((f) => f.id),
+})
+const sugestoesFilho = buscaFilho.sugestoes
+
 function buscarFilho(event, filho) {
-  const termo = normalizar(event.query)
-  const usados = new Set(ficha.filhos.filter((f) => f !== filho && f.id).map((f) => f.id))
-  sugestoesFilho.value = criancasLista.value
-    .filter((c) => !usados.has(c.id) && normalizar(c.nome).includes(termo))
-    .slice(0, 10)
+  filhoEmBusca = filho
+  buscaFilho.onComplete(event)
 }
 
-const sugestoesNome = ref([])
-
-function buscarNome(event) {
-  const termo = normalizar(event.query)
-  sugestoesNome.value = pessoasLista.value.filter((p) => normalizar(p.nome).includes(termo)).slice(0, 10)
-}
+const { sugestoes: sugestoesNome, onComplete: buscarNome } = useBuscaRemota(
+  (termo, limite) => pessoasApi.list(termo, limite),
+)
 
 const situacaoBrecho = ref(null)
 
@@ -465,7 +459,7 @@ function bloquearEnter(event) {
                   :suggestions="sugestoesNome"
                   optionLabel="nome"
                   :minLength="3"
-                  :delay="200"
+                  :delay="350"
                   fluid
                   autofocus
                   @complete="buscarNome"
@@ -666,6 +660,8 @@ function bloquearEnter(event) {
                   :inputId="`filho-nome-${i}`"
                   :suggestions="sugestoesFilho"
                   optionLabel="nome"
+                  :minLength="2"
+                  :delay="350"
                   fluid
                   @complete="buscarFilho($event, filho)"
                   @update:modelValue="onNomeFilho(filho, $event)"
@@ -799,7 +795,7 @@ function bloquearEnter(event) {
       </section>
 
       <div class="actions-row">
-        <Button label="Cancelar" severity="danger" class="flex-1 btn-soft" @click="dialog = false" />
+        <Button label="Cancelar" severity="danger" class="flex-1" @click="dialog = false" />
         <Button
           type="submit"
           :label="isEditing ? 'Salvar' : 'Cadastrar'"

@@ -158,7 +158,7 @@ onMounted(loadData)
       </template>
     </EmptyState>
 
-    <DataTable v-else :value="filteredMovements" dataKey="id" class="movs-table" :class="{ clicavel: veSocial }" @row-click="openPessoaDetalhe">
+    <DataTable v-else :value="filteredMovements" :paginator="filteredMovements.length > 20" :rows="20" dataKey="id" class="movs-table" :class="{ clicavel: veSocial }" @row-click="openPessoaDetalhe">
       <Column field="pessoa_nome" header="Pessoa" />
       <Column header="Tipo">
         <template #body="{ data }">

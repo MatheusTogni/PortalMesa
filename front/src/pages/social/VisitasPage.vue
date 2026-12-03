@@ -90,7 +90,7 @@ onMounted(load)
 
     <EmptyState v-else-if="filtradas.length === 0" icon="pi pi-home" message="Nenhuma visita registrada" />
 
-    <DataTable v-else :value="filtradas" dataKey="id">
+    <DataTable v-else :value="filtradas" :paginator="filtradas.length > 20" :rows="20" dataKey="id">
       <Column header="Data e hora">
         <template #body="{ data }">{{ formatDateTime(data.data_hora) }}</template>
       </Column>

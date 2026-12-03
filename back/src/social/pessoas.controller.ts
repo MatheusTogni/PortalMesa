@@ -23,6 +23,12 @@ export class PessoasController {
     return this.pessoasService.findAll(search, limit ? parseInt(limit, 10) : undefined, situacao);
   }
 
+  // Totais para a página Início, sem baixar a lista inteira.
+  @Get('contagem')
+  contagem() {
+    return this.pessoasService.contagem();
+  }
+
   @Get(':id')
   findOne(@Param('id', ParseUUIDPipe) id: string) {
     return this.pessoasService.findOne(id);

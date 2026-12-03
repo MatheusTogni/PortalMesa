@@ -47,6 +47,9 @@ export const roupasApi = {
   list: () =>
     api.get<Movimentacao[]>('/roupas'),
 
+  resumoMes: () =>
+    api.get<{ vendas: number; doacoes: number }>('/roupas/resumo-mes'),
+
   listByPessoa: (pessoaId: string) =>
     api.get<Movimentacao[]>(`/roupas/pessoa/${pessoaId}`),
 

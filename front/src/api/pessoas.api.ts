@@ -100,6 +100,9 @@ export const pessoasApi = {
   get: (id: string) =>
     api.get<PessoaFicha>(`/social/pessoas/${id}`),
 
+  contagem: () =>
+    api.get<{ pessoas: number; criancas: number }>('/social/pessoas/contagem'),
+
   create: (data: SalvarPessoaData) =>
     api.post<PessoaFicha>('/social/pessoas', data),
 

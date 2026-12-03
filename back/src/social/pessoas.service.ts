@@ -92,7 +92,16 @@ export class PessoasService {
         params,
       );
     }
-    return this.db.query(`SELECT ${CAMPOS_LISTA} FROM soc_pessoas ${where} ORDER BY nome`, params);
+    // Com busca/filtro, `limit` corta o resultado (usado pelos campos de busca com sugestões).
+    const corte = limit && limit > 0 ? `LIMIT $${params.push(limit)}` : '';
+    return this.db.query(`SELECT ${CAMPOS_LISTA} FROM soc_pessoas ${where} ORDER BY nome ${corte}`, params);
+  }
+
+  async contagem() {
+    return this.db.queryOne<{ pessoas: number; criancas: number }>(
+      `SELECT (SELECT COUNT(*)::int FROM soc_pessoas) AS pessoas,
+              (SELECT COUNT(*)::int FROM soc_criancas) AS criancas`,
+    );
   }
 
   async findOne(id: string): Promise<PessoaFicha> {

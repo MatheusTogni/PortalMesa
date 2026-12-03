@@ -16,6 +16,7 @@ import IconButton from '@/components/IconButton.vue'
 import { pessoasApi } from '@/api/pessoas.api'
 import { socialApi } from '@/api/social.api'
 import { useNotify } from '@/composables/useNotify'
+import { useBuscaRemota } from '@/composables/useBuscaRemota'
 
 const props = defineProps({
   modelValue: Boolean,
@@ -36,8 +37,9 @@ const isEditing = computed(() => !!props.visita)
 const escolhePessoa = computed(() => !isEditing.value && !props.pessoaId)
 
 const loading = ref(false)
-const pessoas = ref([])
-const sugestoes = ref([])
+const { sugestoes, onComplete: buscarPessoas, limpar: limparSugestoes } = useBuscaRemota(
+  (termo, limite) => pessoasApi.list(termo, limite),
+)
 const pessoaSelecionada = ref(null)
 const pessoaErro = ref(false)
 
@@ -50,28 +52,16 @@ const resolver = zodResolver(z.object({
 
 watch(
   () => props.modelValue,
-  async (open) => {
+  (open) => {
     if (!open) return
     pessoaSelecionada.value = null
     pessoaErro.value = false
     initialValues.value = isEditing.value
       ? { data_hora: new Date(props.visita.data_hora), relato: props.visita.relato }
       : { data_hora: new Date(), relato: '' }
-    if (escolhePessoa.value) {
-      try {
-        const { data } = await pessoasApi.list()
-        pessoas.value = data
-      } catch {
-        notify('Erro ao carregar pessoas', 'error')
-      }
-    }
+    limparSugestoes()
   },
 )
-
-function buscarPessoas(event) {
-  const termo = event.query.toLowerCase()
-  sugestoes.value = pessoas.value.filter((p) => p.nome.toLowerCase().includes(termo))
-}
 
 async function handleSubmit({ valid, values }) {
   const pessoaId = props.pessoaId ?? pessoaSelecionada.value?.id
@@ -112,6 +102,8 @@ async function handleSubmit({ valid, values }) {
               inputId="visita-pessoa"
               :suggestions="sugestoes"
               optionLabel="nome"
+              :minLength="2"
+              :delay="350"
               forceSelection
               fluid
               @complete="buscarPessoas"
@@ -161,7 +153,7 @@ async function handleSubmit({ valid, values }) {
       </div>
 
       <div class="actions-row">
-        <Button label="Cancelar" severity="danger" class="flex-1 btn-soft" @click="dialog = false" />
+        <Button label="Cancelar" severity="danger" class="flex-1" @click="dialog = false" />
         <Button type="submit" :label="isEditing ? 'Salvar' : 'Registrar'" severity="success" :loading="loading" class="flex-1" />
       </div>
     </Form>

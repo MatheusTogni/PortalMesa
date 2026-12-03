@@ -16,6 +16,12 @@ export class RoupasController {
     return this.roupasService.findAll();
   }
 
+  // Totais do mês corrente para a página Início, sem baixar todas as movimentações.
+  @Get('resumo-mes')
+  resumoMes() {
+    return this.roupasService.resumoMes();
+  }
+
   @Get('pessoa/:pessoaId')
   findByPessoa(@Param('pessoaId', ParseUUIDPipe) pessoaId: string) {
     return this.roupasService.findByPessoa(pessoaId);

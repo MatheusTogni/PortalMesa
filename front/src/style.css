@@ -49,6 +49,7 @@ body {
 /* O IconField do PrimeVue só recua InputText/DatePicker/InputNumber/AutoComplete; Select, MultiSelect e Textarea precisam disto. */
 .p-iconfield > .p-inputicon:first-child ~ .p-select .p-select-label,
 .p-iconfield > .p-inputicon:first-child ~ .p-multiselect .p-multiselect-label,
+.p-iconfield > .p-inputicon:first-child ~ .p-autocomplete .p-autocomplete-input-multiple,
 .p-iconfield > .p-inputicon:first-child ~ .p-textarea {
   padding-inline-start: var(--campo-icone-recuo);
 }
@@ -103,7 +104,8 @@ body {
 .p-button:not(.p-button-icon-only):not(.p-button-sm):not(.p-button-text),
 .p-inputtext,
 .p-select,
-.p-multiselect {
+.p-multiselect,
+.p-autocomplete-input-multiple {
   min-height: var(--altura-controle);
 }
 

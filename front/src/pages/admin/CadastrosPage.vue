@@ -109,7 +109,7 @@ onMounted(load)
 
     <EmptyState v-else-if="filtrados.length === 0" :icon="tipoAtual.icon" message="Nenhum item cadastrado" />
 
-    <DataTable v-else :value="filtrados" dataKey="id">
+    <DataTable v-else :value="filtrados" :paginator="filtrados.length > 20" :rows="20" dataKey="id">
       <Column field="nome" header="Nome" />
       <Column header="Ações" style="width: 120px">
         <template #body="{ data }">

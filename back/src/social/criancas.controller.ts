@@ -12,8 +12,8 @@ export class CriancasController {
   constructor(private readonly service: CriancasService) {}
 
   @Get()
-  findAll(@Query('search') search?: string) {
-    return this.service.findAll(search);
+  findAll(@Query('search') search?: string, @Query('limit') limit?: string) {
+    return this.service.findAll(search, limit ? parseInt(limit, 10) : undefined);
   }
 
   @Get(':id')
