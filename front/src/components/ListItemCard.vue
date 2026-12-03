@@ -48,7 +48,7 @@ defineEmits(['click'])
   border: 1px solid var(--border);
   border-left: 3px solid var(--accent-color);
   border-radius: 10px;
-  background: #ffffff;
+  background: var(--surface);
   text-align: left;
 }
 

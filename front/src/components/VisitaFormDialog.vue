@@ -8,6 +8,8 @@ import AutoComplete from 'primevue/autocomplete'
 import DatePicker from 'primevue/datepicker'
 import Textarea from 'primevue/textarea'
 import FloatLabel from 'primevue/floatlabel'
+import IconField from 'primevue/iconfield'
+import CampoIcone from '@/components/CampoIcone.vue'
 import Message from 'primevue/message'
 import Button from 'primevue/button'
 import IconButton from '@/components/IconButton.vue'
@@ -102,16 +104,19 @@ async function handleSubmit({ valid, values }) {
 
     <Form v-slot="$form" :resolver="resolver" :initialValues="initialValues" @submit="handleSubmit" class="visita-form">
       <div v-if="escolhePessoa">
-        <FloatLabel variant="on">
-          <AutoComplete
-            v-model="pessoaSelecionada"
-            inputId="visita-pessoa"
-            :suggestions="sugestoes"
-            optionLabel="nome"
-            forceSelection
-            fluid
-            @complete="buscarPessoas"
-          />
+        <FloatLabel variant="in">
+          <IconField>
+            <CampoIcone campo="pessoa" />
+            <AutoComplete
+              v-model="pessoaSelecionada"
+              inputId="visita-pessoa"
+              :suggestions="sugestoes"
+              optionLabel="nome"
+              forceSelection
+              fluid
+              @complete="buscarPessoas"
+            />
+          </IconField>
           <label for="visita-pessoa">Pessoa visitada</label>
         </FloatLabel>
         <Message v-if="pessoaErro" severity="error" variant="simple" class="mt-1">Selecione a pessoa</Message>
@@ -121,17 +126,20 @@ async function handleSubmit({ valid, values }) {
       </div>
 
       <div>
-        <FloatLabel variant="on">
-          <DatePicker
-            name="data_hora"
-            inputId="visita-data"
-            dateFormat="dd/mm/yy"
-            showTime
-            hourFormat="24"
-            showIcon
-            iconDisplay="input"
-            fluid
-          />
+        <FloatLabel variant="in">
+          <IconField>
+            <CampoIcone campo="data" />
+            <DatePicker
+              name="data_hora"
+              inputId="visita-data"
+              dateFormat="dd/mm/yy"
+              showTime
+              hourFormat="24"
+              showIcon
+              iconDisplay="input"
+              fluid
+            />
+          </IconField>
           <label for="visita-data">Data e hora</label>
         </FloatLabel>
         <Message v-if="$form.data_hora?.invalid" severity="error" variant="simple" class="mt-1">
@@ -140,8 +148,11 @@ async function handleSubmit({ valid, values }) {
       </div>
 
       <div>
-        <FloatLabel variant="on">
-          <Textarea id="visita-relato" name="relato" rows="6" autoResize fluid />
+        <FloatLabel variant="in">
+          <IconField>
+            <CampoIcone campo="texto" />
+            <Textarea id="visita-relato" name="relato" rows="6" autoResize fluid />
+          </IconField>
           <label for="visita-relato">Relato da visita</label>
         </FloatLabel>
         <Message v-if="$form.relato?.invalid" severity="error" variant="simple" class="mt-1">

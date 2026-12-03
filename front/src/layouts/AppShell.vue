@@ -16,14 +16,15 @@ const drawerOpen = ref(false)
 const pageTitle = computed(() => route.meta.title ?? 'Portal Mesa')
 
 const navItems = computed(() => [
+  { modulo: 'inicio', label: 'Início', icon: 'pi pi-home', to: '/' },
   auth.hasModulo('roupas') && {
     modulo: 'roupas',
     label: modulosConfig.roupas.label,
     icon: modulosConfig.roupas.icone,
     to: '/roupas',
     submenus: [
-      { label: 'Dashboard', icon: 'pi pi-chart-bar', to: '/roupas' },
-      { label: 'Movimentações', icon: 'pi pi-arrow-right-arrow-left', to: '/roupas/movimentacoes' },
+      { label: 'Movimentações', icon: 'pi pi-arrow-right-arrow-left', to: '/roupas' },
+      { label: 'Indicadores', icon: 'pi pi-chart-bar', to: '/roupas/indicadores' },
     ],
   },
   auth.hasModulo('social') && {
@@ -33,11 +34,21 @@ const navItems = computed(() => [
     to: '/social/pessoas',
     submenus: [
       { label: 'Pessoas', icon: 'pi pi-users', to: '/social/pessoas' },
+      { label: 'Crianças', icon: 'pi pi-face-smile', to: '/social/criancas' },
       { label: 'Visitas', icon: 'pi pi-home', to: '/social/visitas' },
-      { label: 'Oficinas', icon: 'pi pi-palette', to: '/social/oficinas' },
     ],
   },
-  auth.hasModulo('admin') && { modulo: 'admin', label: modulosConfig.admin.label, icon: modulosConfig.admin.icone, to: '/admin' },
+  (auth.hasModulo('social') || auth.hasModulo('oficinas')) && {
+    modulo: 'oficinas',
+    label: modulosConfig.oficinas.label,
+    icon: modulosConfig.oficinas.icone,
+    to: auth.hasModulo('social') ? '/oficinas' : '/oficinas/chamada',
+    submenus: [
+      auth.hasModulo('social') && { label: 'Oficinas e Inscritos', icon: 'pi pi-palette', to: '/oficinas' },
+      { label: 'Chamada', icon: 'pi pi-check-square', to: '/oficinas/chamada' },
+      { label: 'Frequência', icon: 'pi pi-chart-line', to: '/oficinas/frequencia' },
+    ].filter(Boolean),
+  },
   auth.hasModulo('financeiro') && {
     modulo: 'financeiro',
     label: modulosConfig.financeiro.label,
@@ -45,6 +56,16 @@ const navItems = computed(() => [
     to: '/financeiro',
     submenus: [
       { label: 'Consultar', icon: 'pi pi-wallet', to: '/financeiro' },
+    ],
+  },
+  auth.hasModulo('admin') && {
+    modulo: 'admin',
+    label: modulosConfig.admin.label,
+    icon: modulosConfig.admin.icone,
+    to: '/admin/usuarios',
+    submenus: [
+      { label: 'Usuários', icon: 'pi pi-user-edit', to: '/admin/usuarios' },
+      { label: 'Cadastros Auxiliares', icon: 'pi pi-list', to: '/admin/cadastros' },
     ],
   },
 ].filter(Boolean))

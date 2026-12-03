@@ -13,12 +13,19 @@ export const modulosConfig = {
     avatarGradient: 'linear-gradient(135deg, #7C3AED, #6D28D9)',
     icone: 'pi pi-users',
   },
+  oficinas: {
+    label: 'Oficinas',
+    cor: '#DB2777',
+    corRgb: '219,39,119',
+    avatarGradient: 'linear-gradient(135deg, #DB2777, #BE185D)',
+    icone: 'pi pi-palette',
+  },
   admin: {
-    label: 'Administração',
+    label: 'Configurações',
     cor: '#B91C1C',
     corRgb: '185,28,28',
     avatarGradient: 'linear-gradient(135deg, #B91C1C, #991B1B)',
-    icone: 'pi pi-shield',
+    icone: 'pi pi-cog',
   },
   financeiro: {
     label: 'Financeiro',

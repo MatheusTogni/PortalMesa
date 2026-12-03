@@ -16,7 +16,7 @@ export interface ItemCadastro {
   nome: string
 }
 
-// Filho é uma pessoa ligada ao responsável (soc_pessoas_responsaveis).
+// Filho é uma criança (soc_criancas) ligada ao responsável.
 export interface Filho {
   id: string
   nome: string
@@ -31,7 +31,6 @@ export interface SalvarFilhoData {
   nome: string
   data_nascimento?: string | null
   escola_id?: string | null
-  oficina_ids: string[]
 }
 
 export interface Documento {
@@ -46,8 +45,6 @@ export interface Documento {
 export interface PessoaFicha extends Pessoa {
   data_nascimento: string | null
   estado_civil: string | null
-  escola_id: string | null
-  escola_nome: string | null
   trabalha: boolean | null
   local_trabalho: string | null
   faixa_renda: string | null
@@ -55,12 +52,10 @@ export interface PessoaFicha extends Pessoa {
   procura_emprego: boolean | null
   area_emprego_id: string | null
   area_emprego_nome: string | null
-  participa_oficina: boolean | null
   recebe_auxilio: boolean | null
   credito_brecho: string | null
   updated_at: string
   filhos: Filho[]
-  responsaveis: ItemCadastro[]
   oficinas: ItemCadastro[]
   auxilios: ItemCadastro[]
   documentos: Documento[]
@@ -75,18 +70,15 @@ export interface SalvarPessoaData {
   qtd_filhos: number
   data_nascimento?: string | null
   estado_civil?: string | null
-  escola_id?: string | null
   trabalha?: boolean | null
   local_trabalho?: string | null
   faixa_renda?: string | null
   desempregado_desde?: string | null
   procura_emprego?: boolean | null
   area_emprego_id?: string | null
-  participa_oficina?: boolean | null
   recebe_auxilio?: boolean | null
   credito_brecho?: number | null
   filhos: SalvarFilhoData[]
-  oficina_ids: string[]
   auxilio_ids: string[]
 }
 

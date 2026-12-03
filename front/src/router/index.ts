@@ -5,6 +5,7 @@ declare module 'vue-router' {
   interface RouteMeta {
     public?: boolean
     modulo?: string
+    modulos?: string[] // basta ter um deles
     title?: string
   }
 }
@@ -21,18 +22,19 @@ const router = createRouter({
       path: '/',
       component: () => import('@/layouts/AppShell.vue'),
       children: [
-        { path: '', component: () => import('@/pages/FavoritosPage.vue'), meta: { title: 'Meus Favoritos' } },
+        { path: '', component: () => import('@/pages/InicioPage.vue'), meta: { title: 'Início' } },
         {
           path: 'roupas',
-          component: () => import('@/pages/roupas/RoupasDashboardPage.vue'),
-          meta: { modulo: 'roupas', title: 'Dashboard' },
-        },
-        {
-          path: 'roupas/movimentacoes',
           component: () => import('@/pages/roupas/MovimentacoesListPage.vue'),
           meta: { modulo: 'roupas', title: 'Movimentações' },
         },
-        { path: 'roupas/doacoes', redirect: '/roupas/movimentacoes' },
+        {
+          path: 'roupas/indicadores',
+          component: () => import('@/pages/roupas/RoupasDashboardPage.vue'),
+          meta: { modulo: 'roupas', title: 'Indicadores do Brechó' },
+        },
+        { path: 'roupas/movimentacoes', redirect: '/roupas' },
+        { path: 'roupas/doacoes', redirect: '/roupas' },
         { path: 'roupas/pessoas', redirect: '/social/pessoas' },
         { path: 'roupas/pessoas/:id', redirect: (to) => `/social/pessoas/${to.params.id}` },
         { path: 'social', redirect: '/social/pessoas' },
@@ -52,14 +54,41 @@ const router = createRouter({
           meta: { modulo: 'social', title: 'Visitas' },
         },
         {
-          path: 'social/oficinas',
-          component: () => import('@/pages/social/OficinasPage.vue'),
+          path: 'social/criancas',
+          component: () => import('@/pages/social/CriancasListPage.vue'),
+          meta: { modulo: 'social', title: 'Crianças' },
+        },
+        { path: 'social/oficinas', redirect: '/oficinas' },
+        {
+          path: 'oficinas',
+          component: () => import('@/pages/oficinas/OficinasPage.vue'),
           meta: { modulo: 'social', title: 'Oficinas' },
         },
         {
-          path: 'admin',
-          component: () => import('@/pages/admin/AdminDashboardPage.vue'),
-          meta: { modulo: 'admin', title: 'Administração' },
+          path: 'oficinas/chamada',
+          component: () => import('@/pages/oficinas/ChamadaPage.vue'),
+          meta: { modulos: ['social', 'oficinas'], title: 'Chamada' },
+        },
+        {
+          path: 'oficinas/frequencia',
+          component: () => import('@/pages/oficinas/FrequenciaPage.vue'),
+          meta: { modulos: ['social', 'oficinas'], title: 'Frequência' },
+        },
+        {
+          path: 'oficinas/:id',
+          component: () => import('@/pages/oficinas/OficinaDetalhePage.vue'),
+          meta: { modulo: 'social', title: 'Oficina' },
+        },
+        { path: 'admin', redirect: '/admin/usuarios' },
+        {
+          path: 'admin/usuarios',
+          component: () => import('@/pages/admin/UsuariosPage.vue'),
+          meta: { modulo: 'admin', title: 'Usuários' },
+        },
+        {
+          path: 'admin/cadastros',
+          component: () => import('@/pages/admin/CadastrosPage.vue'),
+          meta: { modulo: 'admin', title: 'Cadastros Auxiliares' },
         },
         {
           path: 'financeiro',
@@ -83,6 +112,7 @@ router.beforeEach((to) => {
   if (!to.meta.public && !auth.isAuthenticated) return '/login'
   if (to.path === '/login' && auth.isAuthenticated) return '/'
   if (to.meta.modulo && !auth.hasModulo(to.meta.modulo)) return '/'
+  if (to.meta.modulos && !to.meta.modulos.some((m) => auth.hasModulo(m))) return '/'
 })
 
 export default router

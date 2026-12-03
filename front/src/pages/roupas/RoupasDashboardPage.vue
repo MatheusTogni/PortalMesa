@@ -35,8 +35,8 @@ const CATEGORIAS = [
   { key: 'qtd_acessorios', label: 'Acessórios', cor: '#1baf7a' },
 ]
 
-const TEXT_MUTED = '#6b7280'
-const GRID = '#e5e7eb'
+const TEXT_MUTED = '#8492a6'
+const GRID = 'rgba(148, 163, 184, 0.25)'
 
 const numberFmt = new Intl.NumberFormat('pt-BR')
 const fmt = (n) => numberFmt.format(n)
@@ -239,7 +239,7 @@ function horizontalOptions(tooltip = tooltipBase) {
     plugins: { legend: { display: false }, tooltip },
     scales: {
       x: { beginAtZero: true, grid: { color: GRID }, border: { display: false }, ticks: { color: TEXT_MUTED, precision: 0 } },
-      y: { grid: { display: false }, border: { color: GRID }, ticks: { color: '#374151' } },
+      y: { grid: { display: false }, border: { color: GRID }, ticks: { color: TEXT_MUTED } },
     },
   }
 }
@@ -436,7 +436,7 @@ onMounted(loadData)
 }
 
 .card {
-  background: #ffffff;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
@@ -499,7 +499,7 @@ onMounted(loadData)
 
 .kpi-sub {
   font-size: 13px;
-  color: #6b7280;
+  color: var(--p-text-muted-color);
 }
 
 .chart-grid {

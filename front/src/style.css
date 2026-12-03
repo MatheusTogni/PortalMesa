@@ -6,6 +6,7 @@
 
   --brand: #2563eb;
   --brand-dark: #1d4ed8;
+  --surface: #ffffff;
 
   --sans: 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
   --font-heading: 'Manrope', var(--sans);
@@ -21,12 +22,63 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Tema escuro: classe no <html> (composables/useTema.ts), também usada pelo PrimeVue (darkModeSelector). */
+:root.app-dark {
+  --text: #cbd5e1;
+  --text-h: #f1f5f9;
+  --bg: #0a1020;
+  --border: #22304a;
+  --surface: #111a2e;
+  color-scheme: dark;
+}
+
 body {
   margin: 0;
+  background: var(--bg);
 }
 
 .p-dialog .p-dialog-content .p-floatlabel:first-child {
   margin-top: 12px;
+}
+
+/* ---- Campos de formulário: rótulo dentro (FloatLabel "in") + ícone à esquerda (CampoIcone) ---- */
+:root {
+  --campo-icone-recuo: calc(var(--p-form-field-padding-x) * 2 + var(--p-icon-size));
+}
+
+/* O IconField do PrimeVue só recua InputText/DatePicker/InputNumber/AutoComplete; Select, MultiSelect e Textarea precisam disto. */
+.p-iconfield > .p-inputicon:first-child ~ .p-select .p-select-label,
+.p-iconfield > .p-inputicon:first-child ~ .p-multiselect .p-multiselect-label,
+.p-iconfield > .p-inputicon:first-child ~ .p-textarea {
+  padding-inline-start: var(--campo-icone-recuo);
+}
+
+/* Na textarea o ícone fica no alto, alinhado à primeira linha, e não no meio do campo. */
+.p-iconfield:has(> .p-textarea) > .p-inputicon:first-child {
+  top: 1.15rem;
+  margin-top: 0;
+}
+
+/* O ícone decorativo não pode roubar o clique do campo. */
+.p-iconfield > .p-inputicon:first-child {
+  pointer-events: none;
+  transition: color 0.15s;
+}
+
+/* Foco: borda azul + anel suave, e o ícone do campo também fica azul. */
+.p-inputtext:enabled:focus,
+.p-textarea:enabled:focus,
+.p-select.p-focus,
+.p-multiselect.p-focus,
+.p-autocomplete.p-focus .p-autocomplete-input,
+.p-inputnumber.p-inputwrapper-focus .p-inputtext,
+.p-datepicker.p-inputwrapper-focus .p-inputtext {
+  border-color: var(--p-primary-500);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--p-primary-500) 18%, transparent);
+}
+
+.p-iconfield:focus-within > .p-inputicon:first-child {
+  color: var(--p-primary-500);
 }
 
 /* O rótulo do Select/MultiSelect herdava o line-height de 145% do :root e ficava ~4px mais alto
@@ -91,8 +143,56 @@ h2 {
   letter-spacing: -0.3px;
 }
 
+.app-dark h1,
+.app-dark h2 {
+  color: var(--p-primary-300);
+}
+
+/* No escuro, o "suave" vira um fundo translúcido da cor, com texto claro da mesma cor. */
+.app-dark .p-button.btn-soft {
+  --p-button-primary-background: color-mix(in srgb, var(--p-primary-500) 18%, transparent);
+  --p-button-primary-hover-background: color-mix(in srgb, var(--p-primary-500) 28%, transparent);
+  --p-button-primary-active-background: color-mix(in srgb, var(--p-primary-500) 36%, transparent);
+  --p-button-primary-border-color: transparent;
+  --p-button-primary-hover-border-color: transparent;
+  --p-button-primary-active-border-color: transparent;
+  --p-button-primary-color: var(--p-primary-300);
+  --p-button-primary-hover-color: var(--p-primary-200);
+  --p-button-primary-active-color: var(--p-primary-200);
+
+  --p-button-secondary-background: color-mix(in srgb, var(--p-surface-400) 16%, transparent);
+  --p-button-secondary-hover-background: color-mix(in srgb, var(--p-surface-400) 26%, transparent);
+  --p-button-secondary-active-background: color-mix(in srgb, var(--p-surface-400) 34%, transparent);
+  --p-button-secondary-border-color: transparent;
+  --p-button-secondary-hover-border-color: transparent;
+  --p-button-secondary-active-border-color: transparent;
+  --p-button-secondary-color: var(--p-surface-200);
+  --p-button-secondary-hover-color: var(--p-surface-100);
+  --p-button-secondary-active-color: var(--p-surface-100);
+
+  --p-button-success-background: color-mix(in srgb, var(--p-green-500) 18%, transparent);
+  --p-button-success-hover-background: color-mix(in srgb, var(--p-green-500) 28%, transparent);
+  --p-button-success-active-background: color-mix(in srgb, var(--p-green-500) 36%, transparent);
+  --p-button-success-border-color: transparent;
+  --p-button-success-hover-border-color: transparent;
+  --p-button-success-active-border-color: transparent;
+  --p-button-success-color: var(--p-green-300);
+  --p-button-success-hover-color: var(--p-green-200);
+  --p-button-success-active-color: var(--p-green-200);
+
+  --p-button-danger-background: color-mix(in srgb, var(--p-red-500) 18%, transparent);
+  --p-button-danger-hover-background: color-mix(in srgb, var(--p-red-500) 28%, transparent);
+  --p-button-danger-active-background: color-mix(in srgb, var(--p-red-500) 36%, transparent);
+  --p-button-danger-border-color: transparent;
+  --p-button-danger-hover-border-color: transparent;
+  --p-button-danger-active-border-color: transparent;
+  --p-button-danger-color: var(--p-red-300);
+  --p-button-danger-hover-color: var(--p-red-200);
+  --p-button-danger-active-color: var(--p-red-200);
+}
+
 .p-datatable {
-  background: #ffffff;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
@@ -105,11 +205,11 @@ h2 {
 }
 
 .p-datatable .p-datatable-tbody > tr {
-  background: #ffffff;
+  background: var(--surface);
 }
 
 .p-datatable .p-datatable-tbody > tr:hover {
-  background: color-mix(in srgb, var(--brand) 4%, #ffffff);
+  background: color-mix(in srgb, var(--brand) 6%, var(--surface));
 }
 
 .p-datatable .p-datatable-tbody > tr > td {

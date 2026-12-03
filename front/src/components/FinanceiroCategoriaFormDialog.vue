@@ -6,6 +6,8 @@ import { zodResolver } from '@primevue/forms/resolvers/zod'
 import Dialog from 'primevue/dialog'
 import InputText from 'primevue/inputtext'
 import FloatLabel from 'primevue/floatlabel'
+import IconField from 'primevue/iconfield'
+import CampoIcone from '@/components/CampoIcone.vue'
 import Message from 'primevue/message'
 import Button from 'primevue/button'
 import IconButton from '@/components/IconButton.vue'
@@ -68,8 +70,11 @@ async function handleSubmit({ valid, values }) {
     </template>
 
     <Form v-slot="$form" :resolver="resolver" :initialValues="initialValues" @submit="handleSubmit" class="categoria-form">
-      <FloatLabel variant="on" class="mb-1">
-        <InputText id="catNome" name="nome" fluid autofocus />
+      <FloatLabel variant="in" class="mb-1">
+        <IconField>
+          <CampoIcone campo="categoria" />
+          <InputText id="catNome" name="nome" fluid autofocus />
+        </IconField>
         <label for="catNome">Nome da categoria</label>
       </FloatLabel>
       <Message v-if="$form.nome?.invalid" severity="error" variant="simple" class="mb-3">

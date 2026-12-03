@@ -1,5 +1,5 @@
 -- Schema completo do banco. Rodar uma vez, do zero, num banco vazio.
--- Prefixos por módulo: sis_ (sistema/usuários), fin_ (financeiro), soc_ (social), rou_ (roupas).
+-- Prefixos por módulo: sis_ (sistema/usuários), fin_ (financeiro), soc_ (social), rou_ (roupas), ofi_ (oficinas).
 
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
@@ -15,7 +15,7 @@ CREATE TABLE sis_usuarios (
   created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- modulo aceito hoje pela API: 'roupas' | 'social' | 'admin' | 'financeiro' (back/src/admin/admin.dto.ts)
+-- modulo aceito hoje pela API: 'roupas' | 'social' | 'oficinas' | 'admin' | 'financeiro' (back/src/admin/admin.dto.ts)
 CREATE TABLE sis_usuarios_modulos (
   usuario_id UUID NOT NULL REFERENCES sis_usuarios(id) ON DELETE CASCADE,
   modulo     VARCHAR(30) NOT NULL,
@@ -67,13 +67,7 @@ CREATE TABLE soc_auxilios (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE soc_oficinas (
-  id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  nome       TEXT NOT NULL,
-  descricao  TEXT,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
+-- Adultos atendidos (brechó, visitas). Crianças ficam em soc_criancas.
 -- Booleanos NULL = pergunta ainda não respondida (conta como pendência do cadastro completo).
 CREATE TABLE soc_pessoas (
   id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -84,33 +78,37 @@ CREATE TABLE soc_pessoas (
   qtd_filhos          INTEGER NOT NULL DEFAULT 0,
   data_nascimento     DATE,
   estado_civil        TEXT CHECK (estado_civil IN ('solteiro', 'casado', 'uniao_estavel', 'separado', 'viuvo')),
-  escola_id           UUID REFERENCES soc_escolas(id) ON DELETE SET NULL, -- onde estuda (usado sobretudo pelos filhos)
   trabalha            BOOLEAN,
   local_trabalho      TEXT,
   faixa_renda         TEXT CHECK (faixa_renda IN ('ate_500', '500_1000', '1000_1500', '1500_2000', '2000_3000', 'acima_3000')),
   desempregado_desde  DATE, -- sempre o dia 1 do mês informado
   procura_emprego     BOOLEAN,
   area_emprego_id     UUID REFERENCES soc_areas_emprego(id) ON DELETE SET NULL,
-  participa_oficina   BOOLEAN,
   recebe_auxilio      BOOLEAN,
   credito_brecho      NUMERIC(12,2) CHECK (credito_brecho >= 0), -- valor liberado por ida ao brechó, não acumula
   created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- Filhos também são pessoas (soc_pessoas); este vínculo diz quem é responsável por quem.
--- Um filho pode ter mais de um responsável (mãe e pai cadastrados).
-CREATE TABLE soc_pessoas_responsaveis (
-  pessoa_id      UUID NOT NULL REFERENCES soc_pessoas(id) ON DELETE CASCADE, -- o filho
-  responsavel_id UUID NOT NULL REFERENCES soc_pessoas(id) ON DELETE CASCADE,
-  PRIMARY KEY (pessoa_id, responsavel_id),
-  CHECK (pessoa_id <> responsavel_id)
+-- Crianças: filhos das pessoas atendidas e alunos das oficinas (o mesmo cadastro serve aos dois).
+-- Quando a família não tem ficha no social, o contato fica em responsavel_nome/responsavel_telefone.
+CREATE TABLE soc_criancas (
+  id                   UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  nome                 TEXT NOT NULL,
+  data_nascimento      DATE,
+  escola_id            UUID REFERENCES soc_escolas(id) ON DELETE SET NULL,
+  responsavel_nome     TEXT,
+  responsavel_telefone TEXT,
+  observacoes          TEXT, -- alergias, autorização de imagem etc.
+  created_at           TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at           TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE soc_pessoas_oficinas (
+-- Uma criança pode ter mais de um responsável com ficha (mãe e pai).
+CREATE TABLE soc_criancas_responsaveis (
+  crianca_id UUID NOT NULL REFERENCES soc_criancas(id) ON DELETE CASCADE,
   pessoa_id  UUID NOT NULL REFERENCES soc_pessoas(id) ON DELETE CASCADE,
-  oficina_id UUID NOT NULL REFERENCES soc_oficinas(id) ON DELETE CASCADE,
-  PRIMARY KEY (pessoa_id, oficina_id)
+  PRIMARY KEY (crianca_id, pessoa_id)
 );
 
 CREATE TABLE soc_pessoas_auxilios (
@@ -162,6 +160,59 @@ CREATE TABLE rou_movimentacoes (
 );
 
 -- ============================================================================
+-- OFICINAS (módulo `oficinas`) — o social cadastra oficinas e inscrições; o professor faz a chamada
+-- ============================================================================
+
+CREATE TABLE ofi_oficinas (
+  id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  nome         TEXT NOT NULL,
+  descricao    TEXT,
+  dias_horario TEXT, -- texto livre, ex.: "Seg e Qua, 14h–16h"
+  ativa        BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at   TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- Professor = usuário com o módulo `oficinas`; só faz chamada das oficinas vinculadas aqui.
+CREATE TABLE ofi_oficinas_professores (
+  oficina_id UUID NOT NULL REFERENCES ofi_oficinas(id) ON DELETE CASCADE,
+  usuario_id UUID NOT NULL REFERENCES sis_usuarios(id) ON DELETE CASCADE,
+  PRIMARY KEY (oficina_id, usuario_id)
+);
+
+-- Aluno é uma criança ou um adulto (exatamente um dos dois). data_fim preenchida = saiu da oficina
+-- (o histórico de presença é mantido). A API garante no máximo uma inscrição ativa por aluno e oficina.
+CREATE TABLE ofi_inscricoes (
+  id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  oficina_id  UUID NOT NULL REFERENCES ofi_oficinas(id) ON DELETE CASCADE,
+  crianca_id  UUID REFERENCES soc_criancas(id) ON DELETE CASCADE,
+  pessoa_id   UUID REFERENCES soc_pessoas(id) ON DELETE CASCADE,
+  data_inicio DATE NOT NULL DEFAULT CURRENT_DATE,
+  data_fim    DATE,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  CHECK (num_nonnulls(crianca_id, pessoa_id) = 1),
+  CHECK (data_fim IS NULL OR data_fim >= data_inicio)
+);
+
+-- Um encontro da oficina = uma chamada.
+CREATE TABLE ofi_aulas (
+  id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  oficina_id UUID NOT NULL REFERENCES ofi_oficinas(id) ON DELETE CASCADE,
+  data       DATE NOT NULL,
+  observacao TEXT,
+  usuario_id UUID REFERENCES sis_usuarios(id) ON DELETE SET NULL, -- quem fez a chamada
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (oficina_id, data)
+);
+
+CREATE TABLE ofi_presencas (
+  aula_id      UUID NOT NULL REFERENCES ofi_aulas(id) ON DELETE CASCADE,
+  inscricao_id UUID NOT NULL REFERENCES ofi_inscricoes(id) ON DELETE CASCADE,
+  presente     BOOLEAN NOT NULL,
+  PRIMARY KEY (aula_id, inscricao_id)
+);
+
+-- ============================================================================
 -- USUÁRIO INICIAL — acesso a todos os módulos, para o primeiro login.
 -- Troque a senha antes de rodar, ou pela UI (admin > usuários) depois.
 -- ============================================================================
@@ -173,4 +224,4 @@ WITH novo_usuario AS (
 )
 INSERT INTO sis_usuarios_modulos (usuario_id, modulo)
 SELECT id, modulo
-FROM novo_usuario, unnest(ARRAY['roupas', 'social', 'admin', 'financeiro']) AS modulo;
+FROM novo_usuario, unnest(ARRAY['roupas', 'social', 'oficinas', 'admin', 'financeiro']) AS modulo;

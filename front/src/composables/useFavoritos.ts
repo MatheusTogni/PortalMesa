@@ -9,9 +9,22 @@ interface Favorito {
 
 const STORAGE_KEY = 'favoritos'
 
+// Telas que mudaram de endereço na reorganização do menu.
+const ROTAS_MOVIDAS: Record<string, Pick<Favorito, 'to' | 'label' | 'icon'>> = {
+  '/roupas': { to: '/roupas/indicadores', label: 'Indicadores', icon: 'pi pi-chart-bar' },
+  '/roupas/movimentacoes': { to: '/roupas', label: 'Movimentações', icon: 'pi pi-arrow-right-arrow-left' },
+  '/social/oficinas': { to: '/oficinas', label: 'Oficinas', icon: 'pi pi-palette' },
+}
+const VERSAO_ROTAS = 2
+
 function load(): Favorito[] {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')
+    const lista: Favorito[] = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')
+    if (Number(localStorage.getItem(`${STORAGE_KEY}_versao`)) >= VERSAO_ROTAS) return lista
+    const migrada = lista.map((f) => (ROTAS_MOVIDAS[f.to] ? { ...f, ...ROTAS_MOVIDAS[f.to] } : f))
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(migrada))
+    localStorage.setItem(`${STORAGE_KEY}_versao`, String(VERSAO_ROTAS))
+    return migrada
   } catch {
     return []
   }

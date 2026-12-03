@@ -9,6 +9,8 @@ import InputNumber from 'primevue/inputnumber'
 import DatePicker from 'primevue/datepicker'
 import Textarea from 'primevue/textarea'
 import FloatLabel from 'primevue/floatlabel'
+import IconField from 'primevue/iconfield'
+import CampoIcone from '@/components/CampoIcone.vue'
 import Message from 'primevue/message'
 import SelectButton from 'primevue/selectbutton'
 import Button from 'primevue/button'
@@ -268,23 +270,26 @@ async function save() {
       />
 
       <template v-if="!pessoaId && !isEditing">
-        <FloatLabel variant="on" class="mb-3">
-          <AutoComplete
-            id="pessoa"
-            v-model="selectedPessoa"
-            :suggestions="pessoaSuggestions"
-            optionLabel="nome"
-            :loading="loadingPessoas"
-            fluid
-            @complete="searchPessoas"
-            @option-select="onPessoaSelected"
-          >
-            <template #empty>
-              <div class="no-data-box">
-                Nenhuma pessoa encontrada. O cadastro de pessoas é feito no módulo Social.
-              </div>
-            </template>
-          </AutoComplete>
+        <FloatLabel variant="in" class="mb-3">
+          <IconField>
+            <CampoIcone campo="pessoa" />
+            <AutoComplete
+              id="pessoa"
+              v-model="selectedPessoa"
+              :suggestions="pessoaSuggestions"
+              optionLabel="nome"
+              :loading="loadingPessoas"
+              fluid
+              @complete="searchPessoas"
+              @option-select="onPessoaSelected"
+            >
+              <template #empty>
+                <div class="no-data-box">
+                  Nenhuma pessoa encontrada. O cadastro de pessoas é feito no módulo Social.
+                </div>
+              </template>
+            </AutoComplete>
+          </IconField>
           <label for="pessoa">Pessoa</label>
         </FloatLabel>
       </template>
@@ -312,22 +317,34 @@ async function save() {
         </div>
       </Message>
 
-      <FloatLabel variant="on" class="mb-3">
-        <InputNumber id="qtd_roupas" name="qtd_roupas" fluid :min="0" showButtons />
+      <FloatLabel variant="in" class="mb-3">
+        <IconField>
+          <CampoIcone campo="quantidade" />
+          <InputNumber id="qtd_roupas" name="qtd_roupas" fluid :min="0" showButtons />
+        </IconField>
         <label for="qtd_roupas">Roupas</label>
       </FloatLabel>
-      <FloatLabel variant="on" class="mb-3">
-        <InputNumber id="qtd_calcados" name="qtd_calcados" fluid :min="0" showButtons />
+      <FloatLabel variant="in" class="mb-3">
+        <IconField>
+          <CampoIcone campo="quantidade" />
+          <InputNumber id="qtd_calcados" name="qtd_calcados" fluid :min="0" showButtons />
+        </IconField>
         <label for="qtd_calcados">Calçados (Pares)</label>
       </FloatLabel>
-      <FloatLabel variant="on" class="mb-3">
-        <InputNumber id="qtd_acessorios" name="qtd_acessorios" fluid :min="0" showButtons />
+      <FloatLabel variant="in" class="mb-3">
+        <IconField>
+          <CampoIcone campo="quantidade" />
+          <InputNumber id="qtd_acessorios" name="qtd_acessorios" fluid :min="0" showButtons />
+        </IconField>
         <label for="qtd_acessorios">Acessórios</label>
       </FloatLabel>
 
       <template v-if="isVenda">
-        <FloatLabel variant="on" class="mb-1">
-          <InputNumber id="valor" name="valor" fluid mode="currency" currency="BRL" locale="pt-BR" />
+        <FloatLabel variant="in" class="mb-1">
+          <IconField>
+            <CampoIcone campo="valor" />
+            <InputNumber id="valor" name="valor" fluid mode="currency" currency="BRL" locale="pt-BR" />
+          </IconField>
           <label for="valor">Valor total das peças</label>
         </FloatLabel>
         <Message v-if="$form.valor?.invalid" severity="error" variant="simple" class="mb-1">
@@ -345,13 +362,19 @@ async function save() {
         </div>
       </template>
 
-      <FloatLabel variant="on" class="mb-3">
-        <DatePicker v-model="dataMovimentacao" inputId="data_movimentacao" fluid dateFormat="dd/mm/yy" />
+      <FloatLabel variant="in" class="mb-3">
+        <IconField>
+          <CampoIcone campo="data" />
+          <DatePicker v-model="dataMovimentacao" inputId="data_movimentacao" fluid dateFormat="dd/mm/yy" />
+        </IconField>
         <label for="data_movimentacao">Data</label>
       </FloatLabel>
 
-      <FloatLabel variant="on" class="mb-1">
-        <Textarea id="observacoes" name="observacoes" fluid autoResize rows="2" />
+      <FloatLabel variant="in" class="mb-1">
+        <IconField>
+          <CampoIcone campo="texto" />
+          <Textarea id="observacoes" name="observacoes" fluid autoResize rows="2" />
+        </IconField>
         <label for="observacoes">Observações (opcional)</label>
       </FloatLabel>
 

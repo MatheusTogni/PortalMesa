@@ -8,6 +8,8 @@ import InputText from 'primevue/inputtext'
 import Password from 'primevue/password'
 import MultiSelect from 'primevue/multiselect'
 import FloatLabel from 'primevue/floatlabel'
+import IconField from 'primevue/iconfield'
+import CampoIcone from '@/components/CampoIcone.vue'
 import Message from 'primevue/message'
 import Button from 'primevue/button'
 import IconButton from '@/components/IconButton.vue'
@@ -28,7 +30,8 @@ const loading = ref(false)
 const modulosOptions = [
   { label: 'Brechó', value: 'roupas' },
   { label: 'Social', value: 'social' },
-  { label: 'Administração', value: 'admin' },
+  { label: 'Oficinas (professor: chamada)', value: 'oficinas' },
+  { label: 'Configurações', value: 'admin' },
   { label: 'Financeiro', value: 'financeiro' },
 ]
 
@@ -127,39 +130,51 @@ async function handleSubmit({ valid, values }) {
 
     <Form v-slot="$form" :resolver="resolver" :initialValues="initialValues" @submit="handleSubmit" class="usuario-form">
       <template v-if="modo !== 'senha'">
-        <FloatLabel variant="on" class="mb-3">
-          <InputText id="nome" name="nome" fluid autofocus />
+        <FloatLabel variant="in" class="mb-3">
+          <IconField>
+            <CampoIcone campo="pessoa" />
+            <InputText id="nome" name="nome" fluid autofocus />
+          </IconField>
           <label for="nome">Nome</label>
         </FloatLabel>
         <Message v-if="$form.nome?.invalid" severity="error" variant="simple" class="mb-3">
           {{ $form.nome.error?.message }}
         </Message>
 
-        <FloatLabel variant="on" class="mb-3">
-          <InputText id="login" name="login" fluid />
+        <FloatLabel variant="in" class="mb-3">
+          <IconField>
+            <CampoIcone campo="login" />
+            <InputText id="login" name="login" fluid />
+          </IconField>
           <label for="login">Login</label>
         </FloatLabel>
         <Message v-if="$form.login?.invalid" severity="error" variant="simple" class="mb-3">
           {{ $form.login.error?.message }}
         </Message>
 
-        <FloatLabel variant="on" class="mb-1">
-          <MultiSelect
-            id="modulos"
-            v-model="modulosSelecionados"
-            :options="modulosOptions"
-            optionLabel="label"
-            optionValue="value"
-            display="chip"
-            fluid
-          />
+        <FloatLabel variant="in" class="mb-1">
+          <IconField>
+            <CampoIcone campo="modulos" />
+            <MultiSelect
+              id="modulos"
+              v-model="modulosSelecionados"
+              :options="modulosOptions"
+              optionLabel="label"
+              optionValue="value"
+              display="chip"
+              fluid
+            />
+          </IconField>
           <label for="modulos">Módulos</label>
         </FloatLabel>
       </template>
 
       <template v-if="modo === 'criar' || modo === 'senha'">
-        <FloatLabel variant="on" class="mb-1 mt-3">
-          <Password id="senha" name="senha" fluid toggleMask :feedback="false" />
+        <FloatLabel variant="in" class="mb-1 mt-3">
+          <IconField>
+            <CampoIcone campo="senha" />
+            <Password id="senha" name="senha" fluid toggleMask :feedback="false" />
+          </IconField>
           <label for="senha">Senha</label>
         </FloatLabel>
         <Message v-if="$form.senha?.invalid" severity="error" variant="simple" class="mb-3">

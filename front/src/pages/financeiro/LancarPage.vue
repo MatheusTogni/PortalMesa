@@ -11,6 +11,8 @@ import DatePicker from 'primevue/datepicker'
 import Textarea from 'primevue/textarea'
 import SelectButton from 'primevue/selectbutton'
 import FloatLabel from 'primevue/floatlabel'
+import IconField from 'primevue/iconfield'
+import CampoIcone from '@/components/CampoIcone.vue'
 import Message from 'primevue/message'
 import Button from 'primevue/button'
 import { financeiroApi } from '@/api/financeiro.api'
@@ -107,39 +109,51 @@ onMounted(loadCategorias)
       <SelectButton v-model="tipoSelecionado" :options="tipos" optionLabel="label" optionValue="value" :allowEmpty="false" class="mb-4 tipo-select" />
 
       <Form v-slot="$form" :resolver="resolver" :initialValues="initialValues" @submit="handleSubmit" class="lancamento-form">
-        <FloatLabel variant="on" class="mb-3">
-          <InputText id="descricao" name="descricao" fluid autofocus />
+        <FloatLabel variant="in" class="mb-3">
+          <IconField>
+            <CampoIcone campo="texto" />
+            <InputText id="descricao" name="descricao" fluid autofocus />
+          </IconField>
           <label for="descricao">Descrição</label>
         </FloatLabel>
         <Message v-if="$form.descricao?.invalid" severity="error" variant="simple" class="mb-3">
           {{ $form.descricao.error?.message }}
         </Message>
 
-        <FloatLabel variant="on" class="mb-3">
-          <InputNumber id="valor" name="valor" fluid mode="currency" currency="BRL" locale="pt-BR" />
+        <FloatLabel variant="in" class="mb-3">
+          <IconField>
+            <CampoIcone campo="valor" />
+            <InputNumber id="valor" name="valor" fluid mode="currency" currency="BRL" locale="pt-BR" />
+          </IconField>
           <label for="valor">Valor</label>
         </FloatLabel>
         <Message v-if="$form.valor?.invalid" severity="error" variant="simple" class="mb-3">
           {{ $form.valor.error?.message }}
         </Message>
 
-        <FloatLabel variant="on" class="mb-3">
-          <DatePicker id="data" v-model="data" fluid dateFormat="dd/mm/yy" />
+        <FloatLabel variant="in" class="mb-3">
+          <IconField>
+            <CampoIcone campo="data" />
+            <DatePicker id="data" v-model="data" fluid dateFormat="dd/mm/yy" />
+          </IconField>
           <label for="data">Data</label>
         </FloatLabel>
 
         <div class="categoria-row mb-3">
-          <FloatLabel variant="on" class="categoria-select">
-            <Select
-              id="categoria"
-              v-model="categoriaSelecionada"
-              :options="categorias"
-              optionLabel="nome"
-              optionValue="id"
-              :loading="loadingCategorias"
-              filter
-              fluid
-            />
+          <FloatLabel variant="in" class="categoria-select">
+            <IconField>
+              <CampoIcone campo="categoria" />
+              <Select
+                id="categoria"
+                v-model="categoriaSelecionada"
+                :options="categorias"
+                optionLabel="nome"
+                optionValue="id"
+                :loading="loadingCategorias"
+                filter
+                fluid
+              />
+            </IconField>
             <label for="categoria">Categoria</label>
           </FloatLabel>
           <IconButton icon="pi pi-plus" aria-label="Nova categoria" @click="categoriaDialogOpen = true" />
@@ -148,8 +162,11 @@ onMounted(loadCategorias)
           Selecione ou cadastre uma categoria
         </Message>
 
-        <FloatLabel variant="on" class="mb-1">
-          <Textarea id="observacoes" name="observacoes" fluid autoResize rows="2" />
+        <FloatLabel variant="in" class="mb-1">
+          <IconField>
+            <CampoIcone campo="texto" />
+            <Textarea id="observacoes" name="observacoes" fluid autoResize rows="2" />
+          </IconField>
           <label for="observacoes">Observações</label>
         </FloatLabel>
 

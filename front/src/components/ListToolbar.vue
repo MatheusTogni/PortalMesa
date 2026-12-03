@@ -58,7 +58,7 @@ const emit = defineEmits(['search-enter'])
 }
 
 .toolbar-search :deep(.p-inputtext) {
-  background: #ffffff;
+  background: var(--surface);
   border-color: var(--border);
 }
 

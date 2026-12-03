@@ -13,12 +13,15 @@ import MultiSelect from 'primevue/multiselect'
 import SelectButton from 'primevue/selectbutton'
 import DatePicker from 'primevue/datepicker'
 import FloatLabel from 'primevue/floatlabel'
+import IconField from 'primevue/iconfield'
+import CampoIcone from '@/components/CampoIcone.vue'
 import Message from 'primevue/message'
 import Button from 'primevue/button'
 import IconButton from '@/components/IconButton.vue'
 import CadastroItemFormDialog from '@/components/CadastroItemFormDialog.vue'
 import SituacaoBrechoMessage from '@/components/SituacaoBrechoMessage.vue'
 import { pessoasApi } from '@/api/pessoas.api'
+import { criancasApi } from '@/api/criancas.api'
 import { roupasApi } from '@/api/roupas.api'
 import { socialApi } from '@/api/social.api'
 import { useNotify } from '@/composables/useNotify'
@@ -64,8 +67,9 @@ const bairros = [
   'Outro',
 ]
 
-const opcoes = reactive({ areas: [], escolas: [], auxilios: [], oficinas: [] })
+const opcoes = reactive({ areas: [], escolas: [], auxilios: [] })
 const pessoasLista = ref([])
+const criancasLista = ref([])
 const sugestoesFilho = ref([])
 
 // Documentos só são enviados/removidos ao salvar: na criação a pessoa ainda não tem id,
@@ -137,7 +141,6 @@ function fichaVazia() {
     bairroOutro: '',
     data_nascimento: null,
     estado_civil: null,
-    escola_id: null,
     qtd_filhos: 0,
     filhos: [],
     trabalha: null,
@@ -146,8 +149,6 @@ function fichaVazia() {
     desempregado_desde: null,
     procura_emprego: null,
     area_emprego_id: null,
-    participa_oficina: null,
-    oficina_ids: [],
     recebe_auxilio: null,
     auxilio_ids: [],
     credito_brecho: null,
@@ -157,8 +158,9 @@ function fichaVazia() {
 const ficha = reactive(fichaVazia())
 
 const toDate = (s) => (s ? parseLocalDate(s) : null)
+const normalizar = (s) => (s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
 
-const filhoVazio = () => ({ id: null, nome: '', data_nascimento: null, escola_id: null, oficina_ids: [] })
+const filhoVazio = () => ({ id: null, nome: '', data_nascimento: null, escola_id: null, oficinas: [] })
 
 function preencher(p) {
   const isBairroLista = bairros.includes(p.bairro ?? '')
@@ -167,14 +169,13 @@ function preencher(p) {
     bairroOutro: p.bairro && !isBairroLista ? p.bairro : '',
     data_nascimento: toDate(p.data_nascimento),
     estado_civil: p.estado_civil,
-    escola_id: p.escola_id,
     qtd_filhos: Math.max(p.qtd_filhos ?? 0, p.filhos.length),
     filhos: p.filhos.map((f) => ({
       id: f.id,
       nome: f.nome,
       data_nascimento: toDate(f.data_nascimento),
       escola_id: f.escola_id,
-      oficina_ids: f.oficinas.map((o) => o.id),
+      oficinas: f.oficinas,
     })),
     trabalha: p.trabalha,
     local_trabalho: p.local_trabalho ?? '',
@@ -182,8 +183,6 @@ function preencher(p) {
     desempregado_desde: toDate(p.desempregado_desde),
     procura_emprego: p.procura_emprego,
     area_emprego_id: p.area_emprego_id,
-    participa_oficina: p.participa_oficina,
-    oficina_ids: p.oficinas.map((o) => o.id),
     recebe_auxilio: p.recebe_auxilio,
     auxilio_ids: p.auxilios.map((a) => a.id),
     credito_brecho: p.credito_brecho != null ? Number(p.credito_brecho) : null,
@@ -193,28 +192,28 @@ function preencher(p) {
 }
 
 async function carregarOpcoes() {
-  const [areas, escolas, auxilios, oficinas, pessoas] = await Promise.all([
+  const [areas, escolas, auxilios, pessoas, criancas] = await Promise.all([
     socialApi.listCadastro('areas-emprego'),
     socialApi.listCadastro('escolas'),
     socialApi.listCadastro('auxilios'),
-    socialApi.listOficinas(),
     pessoasApi.list(),
+    criancasApi.list(),
   ])
-  Object.assign(opcoes, { areas: areas.data, escolas: escolas.data, auxilios: auxilios.data, oficinas: oficinas.data })
+  Object.assign(opcoes, { areas: areas.data, escolas: escolas.data, auxilios: auxilios.data })
   pessoasLista.value = pessoas.data
+  criancasLista.value = criancas.data
 }
 
-// Sugere pessoas já cadastradas, para pai e mãe apontarem para o mesmo filho em vez de duplicar.
+// Sugere crianças já cadastradas, para pai e mãe (ou a oficina) apontarem para a mesma criança em vez de duplicar.
 function buscarFilho(event, filho) {
-  const termo = event.query.toLowerCase()
+  const termo = normalizar(event.query)
   const usados = new Set(ficha.filhos.filter((f) => f !== filho && f.id).map((f) => f.id))
-  sugestoesFilho.value = pessoasLista.value.filter((p) =>
-    p.id !== pessoaAtual.value?.id && !usados.has(p.id) && p.nome.toLowerCase().includes(termo),
-  )
+  sugestoesFilho.value = criancasLista.value
+    .filter((c) => !usados.has(c.id) && normalizar(c.nome).includes(termo))
+    .slice(0, 10)
 }
 
 const sugestoesNome = ref([])
-const normalizar = (s) => (s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
 
 function buscarNome(event) {
   const termo = normalizar(event.query)
@@ -249,23 +248,19 @@ async function selecionarExistente({ value }) {
   }
 }
 
-async function onNomeFilho(filho, valor) {
+function onNomeFilho(filho, valor) {
   if (typeof valor === 'string') {
     filho.nome = valor
     return
   }
   if (!valor?.id) return
-  Object.assign(filho, { ...filhoVazio(), id: valor.id, nome: valor.nome })
-  try {
-    const { data } = await pessoasApi.get(valor.id)
-    Object.assign(filho, {
-      data_nascimento: toDate(data.data_nascimento),
-      escola_id: data.escola_id,
-      oficina_ids: data.oficinas.map((o) => o.id),
-    })
-  } catch {
-    notify('Erro ao carregar o cadastro selecionado', 'error')
-  }
+  Object.assign(filho, {
+    id: valor.id,
+    nome: valor.nome,
+    data_nascimento: toDate(valor.data_nascimento),
+    escola_id: valor.escola_id,
+    oficinas: valor.oficinas,
+  })
 }
 
 function limparFilho(filho) {
@@ -389,14 +384,12 @@ async function handleSubmit({ valid, values }) {
       qtd_filhos: ficha.qtd_filhos ?? 0,
       data_nascimento: toISODate(ficha.data_nascimento),
       estado_civil: ficha.estado_civil,
-      escola_id: ficha.escola_id,
       trabalha: ficha.trabalha,
       local_trabalho: ficha.local_trabalho.trim() || null,
       faixa_renda: ficha.faixa_renda,
       desempregado_desde: toISODate(ficha.desempregado_desde),
       procura_emprego: ficha.procura_emprego,
       area_emprego_id: ficha.area_emprego_id,
-      participa_oficina: ficha.participa_oficina,
       recebe_auxilio: ficha.recebe_auxilio,
       credito_brecho: ficha.credito_brecho,
       // Filho sem nome não é gravado; fica como pendência do cadastro.
@@ -407,9 +400,7 @@ async function handleSubmit({ valid, values }) {
           nome: f.nome.trim(),
           data_nascimento: toISODate(f.data_nascimento),
           escola_id: f.escola_id,
-          oficina_ids: f.oficina_ids,
         })),
-      oficina_ids: ficha.oficina_ids,
       auxilio_ids: ficha.auxilio_ids,
     }
 
@@ -463,33 +454,36 @@ function bloquearEnter(event) {
         <h3 class="secao-titulo"><i class="pi pi-user" /> Dados pessoais</h3>
         <div class="grade">
           <div class="span-2">
-            <FloatLabel variant="on">
-              <InputText v-if="isEditing" id="nome" name="nome" fluid autofocus />
-              <AutoComplete
-                v-else
-                inputId="nome"
-                name="nome"
-                :suggestions="sugestoesNome"
-                optionLabel="nome"
-                :minLength="3"
-                :delay="200"
-                fluid
-                autofocus
-                @complete="buscarNome"
-                @option-select="selecionarExistente"
-              >
-                <template #header>
-                  <div class="sugestoes-titulo">Já cadastrado(s) — selecione para editar</div>
-                </template>
-                <template #option="{ option }">
-                  <div class="sugestao">
-                    <span>{{ option.nome }}</span>
-                    <small v-if="option.telefone || option.bairro" class="ajuda">
-                      {{ [option.telefone, option.bairro].filter(Boolean).join(' · ') }}
-                    </small>
-                  </div>
-                </template>
-              </AutoComplete>
+            <FloatLabel variant="in">
+              <IconField>
+                <CampoIcone campo="pessoa" />
+                <InputText v-if="isEditing" id="nome" name="nome" fluid autofocus />
+                <AutoComplete
+                  v-else
+                  inputId="nome"
+                  name="nome"
+                  :suggestions="sugestoesNome"
+                  optionLabel="nome"
+                  :minLength="3"
+                  :delay="200"
+                  fluid
+                  autofocus
+                  @complete="buscarNome"
+                  @option-select="selecionarExistente"
+                >
+                  <template #header>
+                    <div class="sugestoes-titulo">Já cadastrado(s) — selecione para editar</div>
+                  </template>
+                  <template #option="{ option }">
+                    <div class="sugestao">
+                      <span>{{ option.nome }}</span>
+                      <small v-if="option.telefone || option.bairro" class="ajuda">
+                        {{ [option.telefone, option.bairro].filter(Boolean).join(' · ') }}
+                      </small>
+                    </div>
+                  </template>
+                </AutoComplete>
+              </IconField>
               <label for="nome">Nome completo</label>
             </FloatLabel>
             <Message v-if="$form.nome?.invalid" severity="error" variant="simple" class="mt-1">
@@ -498,68 +492,70 @@ function bloquearEnter(event) {
             <SituacaoBrechoMessage v-if="situacaoBrecho" :situacao="situacaoBrecho" class="mt-2" />
           </div>
 
-          <FloatLabel variant="on">
-            <DatePicker
-              v-model="ficha.data_nascimento"
-              inputId="data_nascimento"
-              dateFormat="dd/mm/yy"
-              :maxDate="hoje"
-              showIcon
-              iconDisplay="input"
-              fluid
-            />
+          <FloatLabel variant="in">
+            <IconField>
+              <CampoIcone campo="nascimento" />
+              <DatePicker
+                v-model="ficha.data_nascimento"
+                inputId="data_nascimento"
+                dateFormat="dd/mm/yy"
+                :maxDate="hoje"
+                showIcon
+                iconDisplay="input"
+                fluid
+              />
+            </IconField>
             <label for="data_nascimento">Data de nascimento</label>
           </FloatLabel>
 
-          <FloatLabel variant="on">
-            <InputText id="telefone" name="telefone" fluid inputmode="numeric" />
+          <FloatLabel variant="in">
+            <IconField>
+              <CampoIcone campo="telefone" />
+              <InputText id="telefone" name="telefone" fluid inputmode="numeric" />
+            </IconField>
             <label for="telefone">Telefone (contato)</label>
           </FloatLabel>
 
-          <FloatLabel variant="on">
-            <Select
-              v-model="ficha.estado_civil"
-              inputId="estado_civil"
-              :options="ESTADOS_CIVIS"
-              optionLabel="label"
-              optionValue="value"
-              showClear
-              fluid
-            />
-            <label for="estado_civil">Estado civil</label>
-          </FloatLabel>
-
-          <FloatLabel variant="on">
-            <Select v-model="ficha.bairroSelecionado" inputId="bairro" :options="bairros" showClear fluid />
-            <label for="bairro">Bairro</label>
-          </FloatLabel>
-
-          <FloatLabel v-if="ficha.bairroSelecionado === 'Outro'" variant="on" class="span-2">
-            <InputText id="bairroOutro" v-model="ficha.bairroOutro" fluid />
-            <label for="bairroOutro">Qual bairro?</label>
-          </FloatLabel>
-
-          <FloatLabel variant="on" class="span-2">
-            <InputText id="endereco" name="endereco" fluid />
-            <label for="endereco">Endereço</label>
-          </FloatLabel>
-
-          <div class="com-botao span-2">
-            <FloatLabel variant="on" class="flex-1">
+          <FloatLabel variant="in">
+            <IconField>
+              <CampoIcone campo="estado_civil" />
               <Select
-                v-model="ficha.escola_id"
-                inputId="escola"
-                :options="opcoes.escolas"
-                optionLabel="nome"
-                optionValue="id"
-                filter
+                v-model="ficha.estado_civil"
+                inputId="estado_civil"
+                :options="ESTADOS_CIVIS"
+                optionLabel="label"
+                optionValue="value"
                 showClear
                 fluid
               />
-              <label for="escola">Onde estuda (se estuda)</label>
-            </FloatLabel>
-            <IconButton icon="pi pi-plus" aria-label="Outra escola (cadastrar)" @click="novaEscola(ficha)" />
-          </div>
+            </IconField>
+            <label for="estado_civil">Estado civil</label>
+          </FloatLabel>
+
+          <FloatLabel variant="in">
+            <IconField>
+              <CampoIcone campo="bairro" />
+              <Select v-model="ficha.bairroSelecionado" inputId="bairro" :options="bairros" showClear fluid />
+            </IconField>
+            <label for="bairro">Bairro</label>
+          </FloatLabel>
+
+          <FloatLabel v-if="ficha.bairroSelecionado === 'Outro'" variant="in" class="span-2">
+            <IconField>
+              <CampoIcone campo="bairro" />
+              <InputText id="bairroOutro" v-model="ficha.bairroOutro" fluid />
+            </IconField>
+            <label for="bairroOutro">Qual bairro?</label>
+          </FloatLabel>
+
+          <FloatLabel variant="in" class="span-2">
+            <IconField>
+              <CampoIcone campo="endereco" />
+              <InputText id="endereco" name="endereco" fluid />
+            </IconField>
+            <label for="endereco">Endereço</label>
+          </FloatLabel>
+
         </div>
       </section>
 
@@ -571,37 +567,46 @@ function bloquearEnter(event) {
         </div>
 
         <div v-if="ficha.trabalha === true" class="grade">
-          <FloatLabel variant="on">
-            <InputText id="local_trabalho" v-model="ficha.local_trabalho" fluid />
+          <FloatLabel variant="in">
+            <IconField>
+              <CampoIcone campo="local_trabalho" />
+              <InputText id="local_trabalho" v-model="ficha.local_trabalho" fluid />
+            </IconField>
             <label for="local_trabalho">Onde trabalha</label>
           </FloatLabel>
-          <FloatLabel variant="on">
-            <Select
-              v-model="ficha.faixa_renda"
-              inputId="faixa_renda"
-              :options="FAIXAS_RENDA"
-              optionLabel="label"
-              optionValue="value"
-              showClear
-              fluid
-            />
+          <FloatLabel variant="in">
+            <IconField>
+              <CampoIcone campo="renda" />
+              <Select
+                v-model="ficha.faixa_renda"
+                inputId="faixa_renda"
+                :options="FAIXAS_RENDA"
+                optionLabel="label"
+                optionValue="value"
+                showClear
+                fluid
+              />
+            </IconField>
             <label for="faixa_renda">Renda aproximada</label>
           </FloatLabel>
         </div>
 
         <template v-if="ficha.trabalha === false">
           <div class="grade">
-            <FloatLabel variant="on">
-              <DatePicker
-                v-model="ficha.desempregado_desde"
-                inputId="desempregado_desde"
-                view="month"
-                dateFormat="mm/yy"
-                :maxDate="hoje"
-                showIcon
-                iconDisplay="input"
-                fluid
-              />
+            <FloatLabel variant="in">
+              <IconField>
+                <CampoIcone campo="data" />
+                <DatePicker
+                  v-model="ficha.desempregado_desde"
+                  inputId="desempregado_desde"
+                  view="month"
+                  dateFormat="mm/yy"
+                  :maxDate="hoje"
+                  showIcon
+                  iconDisplay="input"
+                  fluid
+                />
+              </IconField>
               <label for="desempregado_desde">Desempregado desde (mês/ano)</label>
             </FloatLabel>
           </div>
@@ -612,17 +617,20 @@ function bloquearEnter(event) {
           </div>
 
           <div v-if="ficha.procura_emprego === true" class="com-botao">
-            <FloatLabel variant="on" class="flex-1">
-              <Select
-                v-model="ficha.area_emprego_id"
-                inputId="area_emprego"
-                :options="opcoes.areas"
-                optionLabel="nome"
-                optionValue="id"
-                filter
-                showClear
-                fluid
-              />
+            <FloatLabel variant="in" class="flex-1">
+              <IconField>
+                <CampoIcone campo="area_emprego" />
+                <Select
+                  v-model="ficha.area_emprego_id"
+                  inputId="area_emprego"
+                  :options="opcoes.areas"
+                  optionLabel="nome"
+                  optionValue="id"
+                  filter
+                  showClear
+                  fluid
+                />
+              </IconField>
               <label for="area_emprego">Área em que procura emprego</label>
             </FloatLabel>
             <IconButton icon="pi pi-plus" aria-label="Outra área (cadastrar)" @click="novaArea" />
@@ -633,8 +641,11 @@ function bloquearEnter(event) {
       <section class="secao">
         <h3 class="secao-titulo"><i class="pi pi-heart" /> Filhos</h3>
         <div class="grade">
-          <FloatLabel variant="on">
-            <InputNumber v-model="ficha.qtd_filhos" inputId="qtd_filhos" :min="0" :max="30" showButtons fluid />
+          <FloatLabel variant="in">
+            <IconField>
+              <CampoIcone campo="quantidade" />
+              <InputNumber v-model="ficha.qtd_filhos" inputId="qtd_filhos" :min="0" :max="30" showButtons fluid />
+            </IconField>
             <label for="qtd_filhos">Quantos filhos (crianças) em casa?</label>
           </FloatLabel>
         </div>
@@ -647,101 +658,83 @@ function bloquearEnter(event) {
             <IconButton v-if="filho.id || filho.nome" icon="pi pi-times" aria-label="Limpar este filho" @click="limparFilho(filho)" />
           </div>
           <div class="grade">
-            <FloatLabel variant="on" class="span-2">
-              <AutoComplete
-                :modelValue="filho.nome"
-                :inputId="`filho-nome-${i}`"
-                :suggestions="sugestoesFilho"
-                optionLabel="nome"
-                fluid
-                @complete="buscarFilho($event, filho)"
-                @update:modelValue="onNomeFilho(filho, $event)"
-              />
+            <FloatLabel variant="in" class="span-2">
+              <IconField>
+                <CampoIcone campo="pessoa" />
+                <AutoComplete
+                  :modelValue="filho.nome"
+                  :inputId="`filho-nome-${i}`"
+                  :suggestions="sugestoesFilho"
+                  optionLabel="nome"
+                  fluid
+                  @complete="buscarFilho($event, filho)"
+                  @update:modelValue="onNomeFilho(filho, $event)"
+                />
+              </IconField>
               <label :for="`filho-nome-${i}`">Nome (digite para buscar se já tem cadastro)</label>
             </FloatLabel>
-            <FloatLabel variant="on">
-              <DatePicker
-                v-model="filho.data_nascimento"
-                :inputId="`filho-nasc-${i}`"
-                dateFormat="dd/mm/yy"
-                :maxDate="hoje"
-                showIcon
-                iconDisplay="input"
-                fluid
-              />
+            <FloatLabel variant="in">
+              <IconField>
+                <CampoIcone campo="nascimento" />
+                <DatePicker
+                  v-model="filho.data_nascimento"
+                  :inputId="`filho-nasc-${i}`"
+                  dateFormat="dd/mm/yy"
+                  :maxDate="hoje"
+                  showIcon
+                  iconDisplay="input"
+                  fluid
+                />
+              </IconField>
               <label :for="`filho-nasc-${i}`">Data de nascimento</label>
             </FloatLabel>
             <div class="com-botao">
-              <FloatLabel variant="on" class="flex-1">
-                <Select
-                  v-model="filho.escola_id"
-                  :inputId="`filho-escola-${i}`"
-                  :options="opcoes.escolas"
-                  optionLabel="nome"
-                  optionValue="id"
-                  filter
-                  showClear
-                  fluid
-                />
+              <FloatLabel variant="in" class="flex-1">
+                <IconField>
+                  <CampoIcone campo="escola" />
+                  <Select
+                    v-model="filho.escola_id"
+                    :inputId="`filho-escola-${i}`"
+                    :options="opcoes.escolas"
+                    optionLabel="nome"
+                    optionValue="id"
+                    filter
+                    showClear
+                    fluid
+                  />
+                </IconField>
                 <label :for="`filho-escola-${i}`">Onde estuda</label>
               </FloatLabel>
               <IconButton icon="pi pi-plus" aria-label="Outra escola (cadastrar)" @click="novaEscola(filho)" />
             </div>
-            <FloatLabel variant="on" class="span-2">
-              <MultiSelect
-                v-model="filho.oficina_ids"
-                :inputId="`filho-oficinas-${i}`"
-                :options="opcoes.oficinas"
-                optionLabel="nome"
-                optionValue="id"
-                display="chip"
-                filter
-                fluid
-                emptyMessage="Nenhuma oficina cadastrada (menu Social > Oficinas)"
-              />
-              <label :for="`filho-oficinas-${i}`">Oficinas que participa</label>
-            </FloatLabel>
+            <div v-if="filho.oficinas?.length" class="span-2 filho-oficinas">
+              <i class="pi pi-palette" /> Oficinas: {{ filho.oficinas.map((o) => o.nome).join(', ') }}
+            </div>
           </div>
         </div>
       </section>
 
       <section class="secao">
-        <h3 class="secao-titulo"><i class="pi pi-palette" /> Oficinas e auxílios</h3>
-        <div class="pergunta">
-          <span class="pergunta-label">Participa de alguma oficina no Mesa?</span>
-          <SelectButton v-model="ficha.participa_oficina" :options="SIM_NAO" optionLabel="label" optionValue="value" aria-label="Participa de oficina?" />
-        </div>
-        <FloatLabel v-if="ficha.participa_oficina === true" variant="on">
-          <MultiSelect
-            v-model="ficha.oficina_ids"
-            inputId="oficinas"
-            :options="opcoes.oficinas"
-            optionLabel="nome"
-            optionValue="id"
-            display="chip"
-            filter
-            fluid
-            emptyMessage="Nenhuma oficina cadastrada (menu Social > Oficinas)"
-          />
-          <label for="oficinas">Quais oficinas?</label>
-        </FloatLabel>
-
+        <h3 class="secao-titulo"><i class="pi pi-gift" /> Auxílios</h3>
         <div class="pergunta">
           <span class="pergunta-label">Recebe algum auxílio?</span>
           <SelectButton v-model="ficha.recebe_auxilio" :options="SIM_NAO" optionLabel="label" optionValue="value" aria-label="Recebe auxílio?" />
         </div>
         <div v-if="ficha.recebe_auxilio === true" class="com-botao">
-          <FloatLabel variant="on" class="flex-1">
-            <MultiSelect
-              v-model="ficha.auxilio_ids"
-              inputId="auxilios"
-              :options="opcoes.auxilios"
-              optionLabel="nome"
-              optionValue="id"
-              display="chip"
-              filter
-              fluid
-            />
+          <FloatLabel variant="in" class="flex-1">
+            <IconField>
+              <CampoIcone campo="auxilios" />
+              <MultiSelect
+                v-model="ficha.auxilio_ids"
+                inputId="auxilios"
+                :options="opcoes.auxilios"
+                optionLabel="nome"
+                optionValue="id"
+                display="chip"
+                filter
+                fluid
+              />
+            </IconField>
             <label for="auxilios">Quais auxílios?</label>
           </FloatLabel>
           <IconButton icon="pi pi-plus" aria-label="Outro auxílio (cadastrar)" @click="novoAuxilio" />
@@ -751,8 +744,11 @@ function bloquearEnter(event) {
       <section class="secao">
         <h3 class="secao-titulo"><i class="pi pi-paperclip" /> Documentos</h3>
         <div class="com-botao">
-          <FloatLabel variant="on" class="flex-1">
-            <Select v-model="tipoDocumento" inputId="tipo-doc" :options="TIPOS_DOCUMENTO" optionLabel="label" optionValue="value" fluid />
+          <FloatLabel variant="in" class="flex-1">
+            <IconField>
+              <CampoIcone campo="documento" />
+              <Select v-model="tipoDocumento" inputId="tipo-doc" :options="TIPOS_DOCUMENTO" optionLabel="label" optionValue="value" fluid />
+            </IconField>
             <label for="tipo-doc">Tipo do documento</label>
           </FloatLabel>
           <Button label="Anexar arquivo" icon="pi pi-upload" severity="success" class="btn-soft" @click="escolherArquivo" />
@@ -783,16 +779,19 @@ function bloquearEnter(event) {
       <section class="secao">
         <h3 class="secao-titulo"><i class="pi pi-shopping-bag" /> Brechó</h3>
         <div class="grade">
-          <FloatLabel variant="on">
-            <InputNumber
-              v-model="ficha.credito_brecho"
-              inputId="credito_brecho"
-              mode="currency"
-              currency="BRL"
-              locale="pt-BR"
-              :min="0"
-              fluid
-            />
+          <FloatLabel variant="in">
+            <IconField>
+              <CampoIcone campo="valor" />
+              <InputNumber
+                v-model="ficha.credito_brecho"
+                inputId="credito_brecho"
+                mode="currency"
+                currency="BRL"
+                locale="pt-BR"
+                :min="0"
+                fluid
+              />
+            </IconField>
             <label for="credito_brecho">Valor liberado por ida</label>
           </FloatLabel>
         </div>
@@ -921,6 +920,11 @@ function bloquearEnter(event) {
 .filho-numero {
   font-size: 13px;
   font-weight: 700;
+  color: var(--p-text-muted-color);
+}
+
+.filho-oficinas {
+  font-size: 13px;
   color: var(--p-text-muted-color);
 }
 

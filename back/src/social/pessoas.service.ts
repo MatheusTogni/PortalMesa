@@ -1,9 +1,10 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import type { PoolClient } from 'pg';
 import { rm } from 'fs/promises';
 import { DatabaseService } from '../database/database.service';
 import { SalvarPessoaDto } from './pessoas.dto';
 import { pastaPessoa } from './uploads';
+import { oficinasAtivasJson } from '../oficinas/inscricoes';
 
 const SEM_ACENTO = (expr: string) =>
   `TRANSLATE(LOWER(${expr}), 'áàâãäéèêëíìîïóòôõöúùûüç', 'aaaaaeeeeiiiiooooouuuuc')`;
@@ -13,15 +14,14 @@ const CAMPOS_LISTA = `id, nome, telefone, endereco, bairro, qtd_filhos, created_
    WHERE m.pessoa_id = soc_pessoas.id) AS ultima_movimentacao`;
 
 const CAMPOS_FICHA = `p.id, p.nome, p.telefone, p.endereco, p.bairro, p.qtd_filhos, p.data_nascimento,
-  p.estado_civil, p.escola_id, e.nome AS escola_nome, p.trabalha, p.local_trabalho, p.faixa_renda, p.desempregado_desde, p.procura_emprego,
-  p.area_emprego_id, a.nome AS area_emprego_nome, p.participa_oficina, p.recebe_auxilio, p.credito_brecho,
+  p.estado_civil, p.trabalha, p.local_trabalho, p.faixa_renda, p.desempregado_desde, p.procura_emprego,
+  p.area_emprego_id, a.nome AS area_emprego_nome, p.recebe_auxilio, p.credito_brecho,
   p.created_at, p.updated_at`;
 
 export type PessoaFicha = Record<string, any> & {
   id: string;
   nome: string;
   filhos: { nome: string }[];
-  responsaveis: { id: string; nome: string }[];
   oficinas: { id: string; nome: string }[];
   auxilios: { id: string; nome: string }[];
   documentos: { tipo: string }[];
@@ -52,8 +52,6 @@ export function pendenciasCadastro(p: Omit<PessoaFicha, 'pendencias'>): string[]
 
   if (p.filhos.length < (p.qtd_filhos ?? 0)) faltas.push('Nome dos filhos');
 
-  if (p.participa_oficina === null) faltas.push('Se participa de oficina');
-  if (p.participa_oficina === true && p.oficinas.length === 0) faltas.push('Oficinas que participa');
   if (p.recebe_auxilio === null) faltas.push('Se recebe auxílio');
   if (p.recebe_auxilio === true && p.auxilios.length === 0) faltas.push('Auxílios que recebe');
 
@@ -93,37 +91,26 @@ export class PessoasService {
       `SELECT ${CAMPOS_FICHA}
        FROM soc_pessoas p
        LEFT JOIN soc_areas_emprego a ON a.id = p.area_emprego_id
-       LEFT JOIN soc_escolas e ON e.id = p.escola_id
        WHERE p.id = $1`,
       [id],
     );
     if (!pessoa) throw new NotFoundException('Pessoa não encontrada');
 
-    const [filhos, responsaveis, oficinas, auxilios, documentos] = await Promise.all([
+    const [filhos, oficinas, auxilios, documentos] = await Promise.all([
       this.db.query(
-        `SELECT f.id, f.nome, f.data_nascimento, f.escola_id, e.nome AS escola_nome,
-                COALESCE(json_agg(json_build_object('id', o.id, 'nome', o.nome) ORDER BY o.nome)
-                         FILTER (WHERE o.id IS NOT NULL), '[]') AS oficinas
-         FROM soc_pessoas_responsaveis r
-         JOIN soc_pessoas f ON f.id = r.pessoa_id
-         LEFT JOIN soc_escolas e ON e.id = f.escola_id
-         LEFT JOIN soc_pessoas_oficinas po ON po.pessoa_id = f.id
-         LEFT JOIN soc_oficinas o ON o.id = po.oficina_id
-         WHERE r.responsavel_id = $1
-         GROUP BY f.id, e.nome
-         ORDER BY f.data_nascimento NULLS LAST, f.nome`,
+        `SELECT c.id, c.nome, c.data_nascimento, c.escola_id, e.nome AS escola_nome,
+                ${oficinasAtivasJson('crianca_id', 'c.id')} AS oficinas
+         FROM soc_criancas_responsaveis r
+         JOIN soc_criancas c ON c.id = r.crianca_id
+         LEFT JOIN soc_escolas e ON e.id = c.escola_id
+         WHERE r.pessoa_id = $1
+         ORDER BY c.data_nascimento NULLS LAST, c.nome`,
         [id],
       ),
       this.db.query(
-        `SELECT p.id, p.nome FROM soc_pessoas_responsaveis r
-         JOIN soc_pessoas p ON p.id = r.responsavel_id
-         WHERE r.pessoa_id = $1 ORDER BY p.nome`,
-        [id],
-      ),
-      this.db.query(
-        `SELECT o.id, o.nome FROM soc_pessoas_oficinas po
-         JOIN soc_oficinas o ON o.id = po.oficina_id
-         WHERE po.pessoa_id = $1 ORDER BY o.nome`,
+        `SELECT o.id, o.nome FROM ofi_inscricoes i
+         JOIN ofi_oficinas o ON o.id = i.oficina_id
+         WHERE i.pessoa_id = $1 AND i.data_fim IS NULL ORDER BY o.nome`,
         [id],
       ),
       this.db.query(
@@ -139,7 +126,7 @@ export class PessoasService {
       ),
     ]);
 
-    const ficha = { ...pessoa, filhos, responsaveis, oficinas, auxilios, documentos };
+    const ficha = { ...pessoa, filhos, oficinas, auxilios, documentos };
     return { ...ficha, pendencias: pendenciasCadastro(ficha) };
   }
 
@@ -177,13 +164,13 @@ export class PessoasService {
 
   async remove(id: string) {
     await this.db.withTransaction(async (client) => {
-      const { rows: filhos } = await client.query<{ pessoa_id: string }>(
-        `SELECT pessoa_id FROM soc_pessoas_responsaveis WHERE responsavel_id = $1`,
+      const { rows: filhos } = await client.query<{ crianca_id: string }>(
+        `SELECT crianca_id FROM soc_criancas_responsaveis WHERE pessoa_id = $1`,
         [id],
       );
       const { rowCount } = await client.query(`DELETE FROM soc_pessoas WHERE id = $1`, [id]);
       if (!rowCount) throw new NotFoundException('Pessoa não encontrada');
-      await this.apagarDependentesSoltos(client, filhos.map((f) => f.pessoa_id));
+      await apagarCriancasSoltas(client, filhos.map((f) => f.crianca_id));
     });
     await rm(pastaPessoa(id), { recursive: true, force: true });
   }
@@ -223,105 +210,59 @@ export class PessoasService {
       qtd_filhos: dto.qtd_filhos ?? 0,
       data_nascimento: dto.data_nascimento ?? null,
       estado_civil: dto.estado_civil ?? null,
-      escola_id: dto.escola_id ?? null,
       trabalha,
       local_trabalho: trabalha === true ? vazio(dto.local_trabalho) : null,
       faixa_renda: trabalha === true ? dto.faixa_renda ?? null : null,
       desempregado_desde: trabalha === false ? dto.desempregado_desde ?? null : null,
       procura_emprego: procura,
       area_emprego_id: procura === true ? dto.area_emprego_id ?? null : null,
-      participa_oficina: dto.participa_oficina ?? null,
       recebe_auxilio: dto.recebe_auxilio ?? null,
       credito_brecho: dto.credito_brecho ?? null,
     };
   }
 
-  private async salvarOficinas(client: PoolClient, pessoaId: string, oficinaIds: string[]) {
-    await client.query(`DELETE FROM soc_pessoas_oficinas WHERE pessoa_id = $1`, [pessoaId]);
-    if (oficinaIds.length) {
-      await client.query(
-        `INSERT INTO soc_pessoas_oficinas (pessoa_id, oficina_id)
-         SELECT $1, UNNEST($2::uuid[]) ON CONFLICT DO NOTHING`,
-        [pessoaId, oficinaIds],
-      );
-    }
-  }
-
-  // Filhos são pessoas: atualiza os existentes, cria os novos (morando no mesmo endereço do responsável)
-  // e desvincula os que saíram da lista.
-  private async salvarFilhos(
-    client: PoolClient,
-    responsavelId: string,
-    filhos: SalvarPessoaDto['filhos'],
-    endereco: { endereco: string | null; bairro: string | null },
-  ) {
+  // Filhos são crianças (soc_criancas): atualiza as existentes, cria as novas e desvincula as que saíram da lista.
+  private async salvarFilhos(client: PoolClient, responsavelId: string, filhos: SalvarPessoaDto['filhos']) {
     const mantidos: string[] = [];
     for (const filho of filhos ?? []) {
-      if (filho.id === responsavelId) throw new BadRequestException('Uma pessoa não pode ser filho(a) dela mesma');
-      const dados = [
-        filho.nome.trim(),
-        filho.data_nascimento ?? null,
-        filho.escola_id ?? null,
-        (filho.oficina_ids?.length ?? 0) > 0,
-      ];
+      const dados = [filho.nome.trim(), filho.data_nascimento ?? null, filho.escola_id ?? null];
       let filhoId = filho.id;
       if (filhoId) {
         const { rowCount } = await client.query(
-          `UPDATE soc_pessoas
-           SET nome = $2, data_nascimento = $3, escola_id = $4, participa_oficina = $5, updated_at = NOW()
-           WHERE id = $1`,
+          `UPDATE soc_criancas SET nome = $2, data_nascimento = $3, escola_id = $4, updated_at = NOW() WHERE id = $1`,
           [filhoId, ...dados],
         );
         if (!rowCount) throw new NotFoundException(`Filho(a) "${filho.nome}" não encontrado(a)`);
       } else {
         const { rows } = await client.query<{ id: string }>(
-          `INSERT INTO soc_pessoas (nome, data_nascimento, escola_id, participa_oficina, endereco, bairro)
-           VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
-          [...dados, endereco.endereco, endereco.bairro],
+          `INSERT INTO soc_criancas (nome, data_nascimento, escola_id) VALUES ($1, $2, $3) RETURNING id`,
+          dados,
         );
         filhoId = rows[0].id;
       }
       await client.query(
-        `INSERT INTO soc_pessoas_responsaveis (pessoa_id, responsavel_id) VALUES ($1, $2) ON CONFLICT DO NOTHING`,
+        `INSERT INTO soc_criancas_responsaveis (crianca_id, pessoa_id) VALUES ($1, $2) ON CONFLICT DO NOTHING`,
         [filhoId, responsavelId],
       );
-      await this.salvarOficinas(client, filhoId, filho.oficina_ids ?? []);
       mantidos.push(filhoId);
     }
 
-    const { rows: removidos } = await client.query<{ pessoa_id: string }>(
-      `DELETE FROM soc_pessoas_responsaveis
-       WHERE responsavel_id = $1 AND NOT (pessoa_id = ANY($2::uuid[]))
-       RETURNING pessoa_id`,
+    const { rows: removidos } = await client.query<{ crianca_id: string }>(
+      `DELETE FROM soc_criancas_responsaveis
+       WHERE pessoa_id = $1 AND NOT (crianca_id = ANY($2::uuid[]))
+       RETURNING crianca_id`,
       [responsavelId, mantidos],
     );
-    await this.apagarDependentesSoltos(client, removidos.map((r) => r.pessoa_id));
-  }
-
-  // Filho desvinculado que ficou sem nenhum responsável e sem histórico próprio era só um nome
-  // na ficha do responsável: apaga para não deixar cadastro "fantasma" na lista de pessoas.
-  private async apagarDependentesSoltos(client: PoolClient, ids: string[]) {
-    if (!ids.length) return;
-    await client.query(
-      `DELETE FROM soc_pessoas p
-       WHERE p.id = ANY($1::uuid[])
-         AND NOT EXISTS (SELECT 1 FROM soc_pessoas_responsaveis r WHERE r.pessoa_id = p.id OR r.responsavel_id = p.id)
-         AND NOT EXISTS (SELECT 1 FROM rou_movimentacoes m WHERE m.pessoa_id = p.id)
-         AND NOT EXISTS (SELECT 1 FROM soc_visitas v WHERE v.pessoa_id = p.id)
-         AND NOT EXISTS (SELECT 1 FROM soc_documentos d WHERE d.pessoa_id = p.id)
-         AND p.telefone IS NULL AND p.trabalha IS NULL`,
-      [ids],
-    );
+    await apagarCriancasSoltas(client, removidos.map((r) => r.crianca_id));
   }
 
   private async salvarVinculos(
     client: PoolClient,
     pessoaId: string,
     dto: SalvarPessoaDto,
-    campos: { endereco: string | null; bairro: string | null; qtd_filhos: number },
+    campos: { qtd_filhos: number },
   ) {
-    await this.salvarFilhos(client, pessoaId, (dto.filhos ?? []).slice(0, campos.qtd_filhos), campos);
-    await this.salvarOficinas(client, pessoaId, dto.participa_oficina === true ? dto.oficina_ids ?? [] : []);
+    await this.salvarFilhos(client, pessoaId, (dto.filhos ?? []).slice(0, campos.qtd_filhos));
 
     await client.query(`DELETE FROM soc_pessoas_auxilios WHERE pessoa_id = $1`, [pessoaId]);
     if (dto.recebe_auxilio === true && dto.auxilio_ids?.length) {
@@ -332,4 +273,18 @@ export class PessoasService {
       );
     }
   }
+}
+
+// Criança desvinculada que ficou sem responsável com ficha, sem contato próprio e sem inscrição
+// era só um nome na ficha do responsável: apaga para não deixar cadastro "fantasma".
+export async function apagarCriancasSoltas(client: PoolClient, ids: string[]) {
+  if (!ids.length) return;
+  await client.query(
+    `DELETE FROM soc_criancas c
+     WHERE c.id = ANY($1::uuid[])
+       AND NOT EXISTS (SELECT 1 FROM soc_criancas_responsaveis r WHERE r.crianca_id = c.id)
+       AND NOT EXISTS (SELECT 1 FROM ofi_inscricoes i WHERE i.crianca_id = c.id)
+       AND c.responsavel_nome IS NULL`,
+    [ids],
+  );
 }

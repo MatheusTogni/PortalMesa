@@ -4,6 +4,8 @@ import Dialog from 'primevue/dialog'
 import Button from 'primevue/button'
 import DatePicker from 'primevue/datepicker'
 import FloatLabel from 'primevue/floatlabel'
+import IconField from 'primevue/iconfield'
+import CampoIcone from '@/components/CampoIcone.vue'
 import IconButton from '@/components/IconButton.vue'
 
 const props = defineProps({
@@ -77,12 +79,18 @@ defineExpose({ open })
 
     <template v-if="filtroSelecionado === 'custom'">
       <div class="section-divider" />
-      <FloatLabel variant="on" class="mb-4">
-        <DatePicker id="dataInicial" v-model="customDateStart" fluid dateFormat="dd/mm/yy" />
+      <FloatLabel variant="in" class="mb-4">
+        <IconField>
+          <CampoIcone campo="data" />
+          <DatePicker id="dataInicial" v-model="customDateStart" fluid dateFormat="dd/mm/yy" />
+        </IconField>
         <label for="dataInicial">Data inicial</label>
       </FloatLabel>
-      <FloatLabel variant="on" class="mb-1">
-        <DatePicker id="dataFinal" v-model="customDateEnd" fluid dateFormat="dd/mm/yy" />
+      <FloatLabel variant="in" class="mb-1">
+        <IconField>
+          <CampoIcone campo="data" />
+          <DatePicker id="dataFinal" v-model="customDateEnd" fluid dateFormat="dd/mm/yy" />
+        </IconField>
         <label for="dataFinal">Data final</label>
       </FloatLabel>
       <div class="actions-row">

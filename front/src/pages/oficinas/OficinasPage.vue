@@ -1,16 +1,19 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { useConfirm } from 'primevue/useconfirm'
 import Button from 'primevue/button'
 import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
-import { socialApi } from '@/api/social.api'
+import Tag from 'primevue/tag'
+import { oficinasApi } from '@/api/oficinas.api'
 import { useNotify } from '@/composables/useNotify'
 import ListToolbar from '@/components/ListToolbar.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import IconButton from '@/components/IconButton.vue'
 import OficinaFormDialog from '@/components/OficinaFormDialog.vue'
 
+const router = useRouter()
 const { notify } = useNotify()
 const confirm = useConfirm()
 
@@ -29,7 +32,7 @@ const filtradas = computed(() => {
 async function load() {
   loading.value = true
   try {
-    const { data } = await socialApi.listOficinas()
+    const { data } = await oficinasApi.list()
     oficinas.value = data
   } catch {
     notify('Erro ao carregar oficinas', 'error')
@@ -54,18 +57,15 @@ function onSalva() {
 }
 
 function confirmarExclusao(oficina) {
-  const vinculos = oficina.total_pessoas
-    ? ` ${oficina.total_pessoas} ${oficina.total_pessoas === 1 ? 'pessoa participa' : 'pessoas participam'} dela e o vínculo será removido.`
-    : ''
   confirm.require({
-    message: `Excluir a oficina "${oficina.nome}"?${vinculos}`,
+    message: `Excluir a oficina "${oficina.nome}"? As inscrições e todo o histórico de chamadas dela serão apagados. Para só parar de usar, edite e marque como encerrada.`,
     header: 'Excluir Oficina',
     icon: 'pi pi-exclamation-triangle',
     acceptProps: { label: 'Excluir', severity: 'danger' },
     rejectProps: { label: 'Cancelar', severity: 'secondary', class: 'btn-soft' },
     accept: async () => {
       try {
-        await socialApi.removeOficina(oficina.id)
+        await oficinasApi.remove(oficina.id)
         notify('Oficina excluída')
         load()
       } catch {
@@ -90,15 +90,24 @@ onMounted(load)
 
     <EmptyState v-else-if="filtradas.length === 0" icon="pi pi-palette" message="Nenhuma oficina cadastrada" />
 
-    <DataTable v-else :value="filtradas" dataKey="id">
-      <Column field="nome" header="Nome" />
-      <Column header="Descrição">
-        <template #body="{ data }">{{ data.descricao || '—' }}</template>
+    <DataTable v-else :value="filtradas" dataKey="id" class="oficinas-table" @row-click="router.push(`/oficinas/${$event.data.id}`)">
+      <Column header="Nome">
+        <template #body="{ data }">
+          {{ data.nome }}
+          <Tag v-if="!data.ativa" value="Encerrada" severity="secondary" class="tag-status" />
+        </template>
       </Column>
-      <Column field="total_pessoas" header="Participantes" />
+      <Column header="Dias e horário">
+        <template #body="{ data }">{{ data.dias_horario || '—' }}</template>
+      </Column>
+      <Column header="Professores">
+        <template #body="{ data }">{{ data.professores.map((p) => p.nome).join(', ') || '—' }}</template>
+      </Column>
+      <Column field="total_inscritos" header="Inscritos" />
       <Column header="Ações">
         <template #body="{ data }">
-          <div class="acoes">
+          <div class="acoes" @click.stop>
+            <IconButton icon="pi pi-users" aria-label="Ver inscritos" @click="router.push(`/oficinas/${data.id}`)" />
             <IconButton icon="pi pi-pencil" aria-label="Editar" @click="abrirEditar(data)" />
             <IconButton icon="pi pi-trash" aria-label="Excluir" @click="confirmarExclusao(data)" />
           </div>
@@ -114,6 +123,14 @@ onMounted(load)
 .oficinas-page {
   display: flex;
   flex-direction: column;
+}
+
+.oficinas-table :deep(tbody tr) {
+  cursor: pointer;
+}
+
+.tag-status {
+  margin-left: 6px;
 }
 
 .acoes {

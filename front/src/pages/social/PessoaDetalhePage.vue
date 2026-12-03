@@ -6,6 +6,8 @@ import Button from 'primevue/button'
 import Message from 'primevue/message'
 import Select from 'primevue/select'
 import FloatLabel from 'primevue/floatlabel'
+import IconField from 'primevue/iconfield'
+import CampoIcone from '@/components/CampoIcone.vue'
 import Tabs from 'primevue/tabs'
 import TabList from 'primevue/tablist'
 import Tab from 'primevue/tab'
@@ -290,19 +292,6 @@ watch(pessoaId, (novo) => {
                 <dd>{{ pessoa.data_nascimento ? formatDate(pessoa.data_nascimento) : '—' }}</dd>
                 <dt>Estado civil</dt>
                 <dd>{{ labelDe(ESTADOS_CIVIS, pessoa.estado_civil) }}</dd>
-                <template v-if="pessoa.escola_nome">
-                  <dt>Estuda em</dt>
-                  <dd>{{ pessoa.escola_nome }}</dd>
-                </template>
-                <template v-if="pessoa.responsaveis.length">
-                  <dt>Filho(a) de</dt>
-                  <dd>
-                    <template v-for="(r, i) in pessoa.responsaveis" :key="r.id">
-                      <router-link :to="`/social/pessoas/${r.id}`" class="link">{{ r.nome }}</router-link>
-                      <span v-if="i < pessoa.responsaveis.length - 1">, </span>
-                    </template>
-                  </dd>
-                </template>
               </dl>
             </section>
 
@@ -340,7 +329,7 @@ watch(pessoaId, (novo) => {
               <p v-if="!pessoa.filhos.length" class="vazio">Nenhum filho cadastrado com nome.</p>
               <ul v-else class="lista-filhos">
                 <li v-for="filho in pessoa.filhos" :key="filho.id">
-                  <router-link :to="`/social/pessoas/${filho.id}`" class="link">{{ filho.nome }}</router-link>
+                  <router-link :to="{ path: '/social/criancas', query: { editar: filho.id } }" class="link">{{ filho.nome }}</router-link>
                   <span v-if="filho.data_nascimento"> · {{ idade(filho.data_nascimento) }} anos</span>
                   <span class="muted"> · {{ filho.escola_nome || 'escola não informada' }}</span>
                   <div v-if="filho.oficinas.length" class="muted">
@@ -353,12 +342,8 @@ watch(pessoaId, (novo) => {
             <section class="card">
               <p class="card-titulo">Oficinas e auxílios</p>
               <dl class="dados">
-                <dt>Participa de oficina?</dt>
-                <dd>{{ simNao(pessoa.participa_oficina) }}</dd>
-                <template v-if="pessoa.oficinas.length">
-                  <dt>Oficinas</dt>
-                  <dd>{{ pessoa.oficinas.map((o) => o.nome).join(', ') }}</dd>
-                </template>
+                <dt>Oficinas</dt>
+                <dd>{{ pessoa.oficinas.length ? pessoa.oficinas.map((o) => o.nome).join(', ') : 'Nenhuma' }}</dd>
                 <dt>Recebe auxílio?</dt>
                 <dd>{{ simNao(pessoa.recebe_auxilio) }}</dd>
                 <template v-if="pessoa.auxilios.length">
@@ -380,8 +365,11 @@ watch(pessoaId, (novo) => {
 
         <TabPanel value="documentos">
           <div class="upload-row">
-            <FloatLabel variant="on" class="upload-tipo">
-              <Select v-model="tipoDocumento" inputId="tipo-doc" :options="TIPOS_DOCUMENTO" optionLabel="label" optionValue="value" fluid />
+            <FloatLabel variant="in" class="upload-tipo">
+              <IconField>
+                <CampoIcone campo="documento" />
+                <Select v-model="tipoDocumento" inputId="tipo-doc" :options="TIPOS_DOCUMENTO" optionLabel="label" optionValue="value" fluid />
+              </IconField>
               <label for="tipo-doc">Tipo do documento</label>
             </FloatLabel>
             <Button label="Anexar arquivo" icon="pi pi-upload" severity="success" :loading="enviando" @click="escolherArquivo" />

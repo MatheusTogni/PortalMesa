@@ -4,7 +4,7 @@ import { ConfigModule } from '@nestjs/config';
 import { DatabaseModule } from './database/database.module';
 import { SocialModule } from './social/social.module';
 import { RoupasModule } from './roupas/roupas.module';
-import { AtividadesModule } from './atividades/atividades.module';
+import { OficinasModule } from './oficinas/oficinas.module';
 import { AdminModule } from './admin/admin.module';
 import { FinanceiroModule } from './financeiro/financeiro.module';
 import { AuthModule } from './auth/auth.module';
@@ -17,7 +17,7 @@ import { JwtAuthGuard } from './auth/jwt.guard';
     AuthModule,
     SocialModule,
     RoupasModule,
-    AtividadesModule,
+    OficinasModule,
     AdminModule,
     FinanceiroModule,
   ],

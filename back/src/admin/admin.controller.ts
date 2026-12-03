@@ -8,16 +8,6 @@ import { CreateUsuarioDto, UpdateUsuarioDto, UpdateSenhaDto } from './admin.dto'
 export class AdminController {
   constructor(private readonly service: AdminService) {}
 
-  @Get('resumo')
-  getResumoGeral() {
-    return this.service.getResumoGeral();
-  }
-
-  @Get('atividades-recentes')
-  getAtividadesRecentes() {
-    return this.service.getAtividadesRecentes();
-  }
-
   @Get('usuarios')
   getUsuarios() {
     return this.service.getUsuarios();

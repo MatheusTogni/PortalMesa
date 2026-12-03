@@ -6,6 +6,8 @@ import { zodResolver } from '@primevue/forms/resolvers/zod'
 import Dialog from 'primevue/dialog'
 import InputText from 'primevue/inputtext'
 import FloatLabel from 'primevue/floatlabel'
+import IconField from 'primevue/iconfield'
+import CampoIcone from '@/components/CampoIcone.vue'
 import Message from 'primevue/message'
 import Button from 'primevue/button'
 import IconButton from '@/components/IconButton.vue'
@@ -17,6 +19,7 @@ const props = defineProps({
   tipo: { type: String, required: true }, // 'areas-emprego' | 'escolas' | 'auxilios'
   titulo: { type: String, required: true },
   label: { type: String, default: 'Nome' },
+  item: { type: Object, default: null }, // { id, nome } para editar
 })
 
 const emit = defineEmits(['update:modelValue', 'saved'])
@@ -38,7 +41,7 @@ const resolver = zodResolver(z.object({
 watch(
   () => props.modelValue,
   (open) => {
-    if (open) initialValues.value = { nome: '' }
+    if (open) initialValues.value = { nome: props.item?.nome ?? '' }
   },
 )
 
@@ -46,7 +49,10 @@ async function handleSubmit({ valid, values }) {
   if (!valid) return
   loading.value = true
   try {
-    const { data } = await socialApi.createCadastro(props.tipo, values.nome.trim())
+    const nome = values.nome.trim()
+    const { data } = props.item
+      ? await socialApi.updateCadastro(props.tipo, props.item.id, nome)
+      : await socialApi.createCadastro(props.tipo, nome)
     emit('saved', data)
     dialog.value = false
   } catch (err) {
@@ -67,8 +73,11 @@ async function handleSubmit({ valid, values }) {
     </template>
 
     <Form v-slot="$form" :resolver="resolver" :initialValues="initialValues" @submit="handleSubmit" class="item-form">
-      <FloatLabel variant="on">
-        <InputText id="item-nome" name="nome" fluid autofocus />
+      <FloatLabel variant="in">
+        <IconField>
+          <CampoIcone campo="nome_item" />
+          <InputText id="item-nome" name="nome" fluid autofocus />
+        </IconField>
         <label for="item-nome">{{ label }}</label>
       </FloatLabel>
       <Message v-if="$form.nome?.invalid" severity="error" variant="simple" class="mt-1">
@@ -77,7 +86,7 @@ async function handleSubmit({ valid, values }) {
 
       <div class="actions-row">
         <Button label="Cancelar" severity="secondary" class="flex-1 btn-soft" @click="dialog = false" />
-        <Button type="submit" label="Cadastrar" severity="success" :loading="loading" class="flex-1" />
+        <Button type="submit" label="Salvar" severity="success" :loading="loading" class="flex-1" />
       </div>
     </Form>
   </Dialog>
