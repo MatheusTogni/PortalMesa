@@ -1,5 +1,5 @@
 -- Schema completo do banco. Rodar uma vez, do zero, num banco vazio.
--- Prefixos por módulo: sis_ (sistema/usuários), fin_ (financeiro), soc_ (social), rou_ (roupas), ofi_ (oficinas).
+-- Prefixos por módulo: sis_ (sistema/usuários), soc_ (social), rou_ (roupas), ofi_ (oficinas).
 
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
@@ -15,33 +15,11 @@ CREATE TABLE sis_usuarios (
   created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- modulo aceito hoje pela API: 'roupas' | 'social' | 'oficinas' | 'admin' | 'financeiro' (back/src/admin/admin.dto.ts)
+-- modulo aceito hoje pela API: 'roupas' | 'social' | 'oficinas' | 'admin' (back/src/admin/admin.dto.ts)
 CREATE TABLE sis_usuarios_modulos (
   usuario_id UUID NOT NULL REFERENCES sis_usuarios(id) ON DELETE CASCADE,
   modulo     VARCHAR(30) NOT NULL,
   PRIMARY KEY (usuario_id, modulo)
-);
-
--- ============================================================================
--- FINANCEIRO (módulo `financeiro`)
--- ============================================================================
-
-CREATE TABLE fin_categorias (
-  id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  nome       TEXT NOT NULL,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
-CREATE TABLE fin_lancamentos (
-  id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  categoria_id UUID NOT NULL REFERENCES fin_categorias(id), -- delete de categoria em uso é bloqueado pela API (ConflictException), por isso sem ON DELETE CASCADE/SET NULL
-  tipo         TEXT NOT NULL, -- 'entrada' | 'saida'
-  descricao    TEXT NOT NULL,
-  valor        NUMERIC(12,2) NOT NULL,
-  data         DATE NOT NULL,
-  observacoes  TEXT,
-  created_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at   TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 -- ============================================================================
@@ -224,4 +202,4 @@ WITH novo_usuario AS (
 )
 INSERT INTO sis_usuarios_modulos (usuario_id, modulo)
 SELECT id, modulo
-FROM novo_usuario, unnest(ARRAY['roupas', 'social', 'oficinas', 'admin', 'financeiro']) AS modulo;
+FROM novo_usuario, unnest(ARRAY['roupas', 'social', 'oficinas', 'admin']) AS modulo;

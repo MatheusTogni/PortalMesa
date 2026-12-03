@@ -32,7 +32,6 @@ const modulosOptions = [
   { label: 'Social', value: 'social' },
   { label: 'Oficinas (professor: chamada)', value: 'oficinas' },
   { label: 'Configurações', value: 'admin' },
-  { label: 'Financeiro', value: 'financeiro' },
 ]
 
 const dialog = computed({

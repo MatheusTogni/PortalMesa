@@ -50,15 +50,6 @@ const navItems = computed(() => [
       { label: 'Frequência', icon: 'pi pi-chart-line', to: '/oficinas/frequencia' },
     ].filter(Boolean),
   },
-  auth.hasModulo('financeiro') && {
-    modulo: 'financeiro',
-    label: modulosConfig.financeiro.label,
-    icon: modulosConfig.financeiro.icone,
-    to: '/financeiro',
-    submenus: [
-      { label: 'Consultar', icon: 'pi pi-wallet', to: '/financeiro' },
-    ],
-  },
   auth.hasModulo('admin') && {
     modulo: 'admin',
     label: modulosConfig.admin.label,

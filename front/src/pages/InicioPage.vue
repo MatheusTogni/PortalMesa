@@ -26,7 +26,6 @@ const atalhos = computed(() => [
   auth.hasModulo('social') && { modulo: 'social', label: 'Buscar pessoa', icon: 'pi pi-search', to: '/social/pessoas' },
   auth.hasModulo('social') && { modulo: 'social', label: 'Crianças', icon: 'pi pi-face-smile', to: '/social/criancas' },
   (auth.hasModulo('oficinas') || auth.hasModulo('social')) && { modulo: 'oficinas', label: 'Fazer chamada', icon: 'pi pi-check-square', to: '/oficinas/chamada' },
-  auth.hasModulo('financeiro') && { modulo: 'financeiro', label: 'Novo lançamento', icon: 'pi pi-plus-circle', to: '/financeiro/lancar' },
 ].filter(Boolean))
 
 const numeros = ref([])

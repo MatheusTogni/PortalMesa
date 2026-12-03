@@ -51,7 +51,7 @@ Backend (`back/`) é consumido pelo `front`.
 
 ### Módulos
 
-`front` tem 5 módulos, mais a página **Início** (`/`, `pages/InicioPage.vue`: oficinas sem chamada hoje, números rápidos por módulo, atalhos e favoritos):
+`front` tem 4 módulos, mais a página **Início** (`/`, `pages/InicioPage.vue`: oficinas sem chamada hoje, números rápidos por módulo, atalhos e favoritos):
 
 - `social` — cadastro de adultos atendidos e das crianças, e acompanhamento social. Menu: Pessoas (`/social/pessoas`, ficha em `/social/pessoas/:id` com abas Ficha/Documentos/Visitas/Brechó), Crianças (`/social/criancas`; `?editar=<id>` abre o cadastro direto) e Visitas (`/social/visitas`).
   - **Adultos e crianças são tabelas separadas.** `soc_pessoas` = adultos (brechó, visitas, ficha completa; booleanos NULL = pergunta não respondida). `soc_criancas` = filhos **e** alunos das oficinas (o mesmo cadastro serve aos dois), com escola, observações e, quando a família não tem ficha, `responsavel_nome`/`responsavel_telefone`. `soc_criancas_responsaveis` (N:N) liga a criança aos responsáveis com ficha (mãe e pai). A API exige ao menos um responsável com ficha **ou** o nome do responsável.
@@ -68,7 +68,8 @@ Backend (`back/`) é consumido pelo `front`.
   - `ofi_inscricoes`: aluno é criança (`crianca_id`) **ou** adulto (`pessoa_id`), exatamente um. `data_fim` preenchida = saiu. No máximo uma inscrição ativa por aluno e oficina (garantido na API). Remover inscrição sem chamada apaga; com histórico, só encerra (`encerrarInscricoes` em `oficinas/inscricoes.ts`, também usado pelo cadastro de criança via `sincronizarInscricoes`).
   - `ofi_aulas` (uma por oficina e data) + `ofi_presencas`. A chamada lista os inscritos ativos na data; salvar é upsert (reabrir a data permite corrigir); não aceita data futura. Frequência: % = presenças / (presenças + faltas) e alerta a partir de 3 faltas seguidas.
 - `admin` — aparece no menu como **Configurações**: Usuários (`/admin/usuarios`) e Cadastros Auxiliares (`/admin/cadastros`: escolas, auxílios, áreas de emprego)
-- `financeiro` — lançamentos de entrada/saída com categorias cadastráveis (tabelas `fin_categorias`, `fin_lancamentos`), sem vínculo com pessoas. **Não há mais integração com roupas** (vendas não geram lançamento).
+
+O módulo `financeiro` (lançamentos e categorias, tabelas `fin_*`) foi removido do front e do back, e suas tabelas não existem mais no schema.
 
 O módulo `familias` foi removido do front e do back, e suas tabelas não existem mais no schema.
 
@@ -81,7 +82,7 @@ Cada usuário pode ter acesso a **múltiplos módulos** (não é mais um único 
 - Backend: `back/src/auth/jwt.guard.ts` (`RequireModulo(...modulos)` checa se há interseção entre os módulos exigidos pela rota e `request.user.modulos`), `back/src/auth/auth.service.ts` (login monta `modulos` via join com `sis_usuarios_modulos`).
 - Frontend: `front/src/stores/auth.store.ts` expõe `hasModulo(modulo)`; o menu lateral (`AppShell.vue`) e o router guard filtram/bloqueiam rotas com base nisso.
 - SQL em `back/sql/000_schema_base.sql` — arquivo único com o schema completo atual + usuário admin inicial (sem framework de migration, rodado manualmente via psql).
-- **Prefixo obrigatório nas tabelas por módulo**: `sis_` (usuários/permissões, compartilhadas), `soc_` (social), `rou_` (roupas), `ofi_` (oficinas), `fin_` (financeiro). Tabelas de um módulo admin próprio usariam `adm_`. Sem repetir o módulo no restante do nome (`soc_pessoas`, não `soc_pessoas_social`).
+- **Prefixo obrigatório nas tabelas por módulo**: `sis_` (usuários/permissões, compartilhadas), `soc_` (social), `rou_` (roupas), `ofi_` (oficinas). Tabelas de um módulo admin próprio usariam `adm_`. Sem repetir o módulo no restante do nome (`soc_pessoas`, não `soc_pessoas_social`).
 - Módulo negado pelo guard responde **403** (`ForbiddenException`); 401 fica só para token ausente/inválido (o interceptor do front desloga no 401).
 
 O usuário faz login e vê no menu lateral apenas os módulos aos quais tem acesso.
@@ -90,7 +91,7 @@ O usuário faz login e vê no menu lateral apenas os módulos aos quais tem aces
 
 ```
 front/src/
-  config/modulos.js          ← cores, ícones e labels por módulo (roupas/social/oficinas/admin/financeiro)
+  config/modulos.js          ← cores, ícones e labels por módulo (roupas/social/oficinas/admin)
   utils/social.js            ← opções e labels do cadastro social (estado civil, faixas de renda, tipos de documento)
   config/icon-map.js         ← referência mdi → pi (PrimeIcons)
   layouts/AppShell.vue        ← layout único responsivo: sidebar fixa (desktop) / Drawer overlay (mobile), Toast + ConfirmDialog globais
@@ -99,9 +100,8 @@ front/src/
   pages/social/               ← módulo social (pessoas, ficha, crianças, visitas)
   pages/oficinas/             ← oficinas, detalhe com inscritos, chamada, frequência
   pages/admin/                ← Configurações (usuários + cadastros auxiliares)
-  pages/financeiro/           ← módulo financeiro (lançar + consultar, categorias cadastráveis inline)
   components/                 ← dialogs reutilizáveis + IconButton.vue
-  api/                        ← um arquivo .ts por domínio (pessoas, criancas, social, oficinas, roupas, admin, financeiro) + index.ts (axios + interceptors)
+  api/                        ← um arquivo .ts por domínio (pessoas, criancas, social, oficinas, roupas, admin) + index.ts (axios + interceptors)
   router/index.ts             ← guard via auth.store (`meta.modulo` exige um módulo; `meta.modulos` aceita qualquer um da lista) + rotas aninhadas sob AppShell
   stores/auth.store.ts        ← token JWT + user (modulos: string[], nome, id, login)
   composables/useNotify.ts    ← wrapper de useToast()
@@ -112,10 +112,9 @@ back/src/
   oficinas/                      ← oficinas, professores, inscrições, chamada e frequência (social gerencia; `oficinas` = professor)
   roupas/                        ← movimentações do brechó (crédito + regras de venda)
   admin/                         ← CRUD de usuários/permissões
-  financeiro/                    ← CRUD de categorias e lançamentos (@RequireModulo('financeiro'))
   auth/                          ← login JWT com modulos: string[]
 
-back/sql/                        ← 000_schema_base.sql = schema completo atual (tabelas com prefixo sis_/fin_/soc_/rou_/ofi_) + seed do admin
+back/sql/                        ← 000_schema_base.sql = schema completo atual (tabelas com prefixo sis_/soc_/rou_/ofi_) + seed do admin
 back/uploads/                    ← arquivos enviados (documentos das pessoas), fora do git
 ```
 

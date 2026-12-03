@@ -90,16 +90,6 @@ const router = createRouter({
           component: () => import('@/pages/admin/CadastrosPage.vue'),
           meta: { modulo: 'admin', title: 'Cadastros Auxiliares' },
         },
-        {
-          path: 'financeiro',
-          component: () => import('@/pages/financeiro/ConsultarPage.vue'),
-          meta: { modulo: 'financeiro', title: 'Consultar' },
-        },
-        {
-          path: 'financeiro/lancar',
-          component: () => import('@/pages/financeiro/LancarPage.vue'),
-          meta: { modulo: 'financeiro', title: 'Novo Lançamento' },
-        },
       ],
     },
     { path: '/:pathMatch(.*)*', redirect: '/' },
