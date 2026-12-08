@@ -150,9 +150,6 @@ onMounted(() => {
       <Column field="historico" header="Histórico">
         <template #body="{ data }"><span class="historico">{{ data.historico ?? '—' }}</span></template>
       </Column>
-      <Column field="documento" header="Documento">
-        <template #body="{ data }">{{ data.documento ?? '—' }}</template>
-      </Column>
       <Column field="valor" header="Valor" sortable class="col-valor">
         <template #body="{ data }">
           <span class="valor" :class="data.valor < 0 ? 'saida' : 'entrada'">{{ formatCurrency(data.valor) }}</span>
