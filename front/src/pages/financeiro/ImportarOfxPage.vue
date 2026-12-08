@@ -212,7 +212,7 @@ onMounted(loadImportacoes)
       </Column>
       <Column header="Ações">
         <template #body="{ data }">
-          <IconButton icon="pi pi-trash" aria-label="Excluir importação" @click="confirmarExclusao(data)" />
+          <IconButton tipo="exclui" icon="pi pi-trash" aria-label="Excluir importação" @click="confirmarExclusao(data)" />
         </template>
       </Column>
     </DataTable>

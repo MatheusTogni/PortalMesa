@@ -107,13 +107,13 @@ watch(() => props.modelValue, (open) => { if (open && props.evento) load() })
           <span class="linha-nome">{{ item.nome }}</span>
           <template v-if="ajustavel">
             <IconButton
-              icon="pi pi-minus"
+              tipo="exclui" icon="pi pi-minus"
               aria-label="Retirar 1"
               :disabled="salvando || item.quantidade <= 0"
               @click="ajustar(item, -1)"
             />
             <span class="linha-qtd">{{ item.quantidade }}</span>
-            <IconButton icon="pi pi-plus" aria-label="Somar 1" :disabled="salvando" @click="ajustar(item, 1)" />
+            <IconButton tipo="grava" icon="pi pi-plus" aria-label="Somar 1" :disabled="salvando" @click="ajustar(item, 1)" />
           </template>
           <span v-else class="linha-qtd">{{ item.quantidade }}×</span>
           <span class="linha-total">{{ formatCurrency(item.total) }}</span>

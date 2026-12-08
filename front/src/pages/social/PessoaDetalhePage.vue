@@ -388,8 +388,8 @@ watch(pessoaId, (novo) => {
                 <strong>{{ labelDe(TIPOS_DOCUMENTO, doc.tipo) }}</strong>
                 <span class="muted">{{ doc.nome_original }} · {{ tamanhoArquivo(doc.tamanho) }} · {{ formatDate(doc.created_at) }}</span>
               </div>
-              <IconButton icon="pi pi-download" aria-label="Baixar" @click="baixarDocumento(doc)" />
-              <IconButton icon="pi pi-trash" aria-label="Excluir" @click="confirmDeleteDocumento(doc)" />
+              <IconButton tipo="consulta" icon="pi pi-download" aria-label="Baixar" @click="baixarDocumento(doc)" />
+              <IconButton tipo="exclui" icon="pi pi-trash" aria-label="Excluir" @click="confirmDeleteDocumento(doc)" />
             </div>
           </div>
         </TabPanel>
@@ -408,8 +408,8 @@ watch(pessoaId, (novo) => {
                 <strong>{{ formatDateTime(visita.data_hora) }}</strong>
                 <span class="muted">{{ visita.usuario_nome ? `por ${visita.usuario_nome}` : '' }}</span>
                 <span class="flex-spacer" />
-                <IconButton icon="pi pi-pencil" aria-label="Editar" @click="abrirEditarVisita(visita)" />
-                <IconButton icon="pi pi-trash" aria-label="Excluir" @click="confirmDeleteVisita(visita)" />
+                <IconButton tipo="grava" icon="pi pi-pencil" aria-label="Editar" @click="abrirEditarVisita(visita)" />
+                <IconButton tipo="exclui" icon="pi pi-trash" aria-label="Excluir" @click="confirmDeleteVisita(visita)" />
               </div>
               <p class="visita-relato">{{ visita.relato }}</p>
             </div>
@@ -458,8 +458,8 @@ watch(pessoaId, (novo) => {
                 <span v-if="mov.qtd_calcados > 0" class="breakdown-chip">{{ mov.qtd_calcados }} Calçados (Pares)</span>
                 <span v-if="mov.qtd_acessorios > 0" class="breakdown-chip">{{ mov.qtd_acessorios }} Acessórios</span>
                 <span class="flex-spacer" />
-                <IconButton icon="pi pi-pencil" aria-label="Editar" @click="openEditMov({ ...mov, pessoa_nome: pessoa.nome })" />
-                <IconButton icon="pi pi-trash" aria-label="Excluir" @click="confirmDeleteMov(mov.id)" />
+                <IconButton tipo="grava" icon="pi pi-pencil" aria-label="Editar" @click="openEditMov({ ...mov, pessoa_nome: pessoa.nome })" />
+                <IconButton tipo="exclui" icon="pi pi-trash" aria-label="Excluir" @click="confirmDeleteMov(mov.id)" />
               </div>
               <div v-if="mov.observacoes" class="mov-obs">"{{ mov.observacoes }}"</div>
             </div>

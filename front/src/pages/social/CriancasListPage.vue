@@ -133,8 +133,8 @@ onMounted(async () => {
       <Column header="Ações">
         <template #body="{ data }">
           <div class="acoes" @click.stop>
-            <IconButton icon="pi pi-pencil" aria-label="Editar" @click="abrirEditar(data)" />
-            <IconButton icon="pi pi-trash" aria-label="Excluir" @click="confirmarExclusao(data)" />
+            <IconButton tipo="grava" icon="pi pi-pencil" aria-label="Editar" @click="abrirEditar(data)" />
+            <IconButton tipo="exclui" icon="pi pi-trash" aria-label="Excluir" @click="confirmarExclusao(data)" />
           </div>
         </template>
       </Column>

@@ -206,7 +206,7 @@ onMounted(load)
         </Column>
         <Column header="Ações">
           <template #body="{ data }">
-            <IconButton v-if="!data.data_fim" icon="pi pi-user-minus" aria-label="Remover da oficina" @click="confirmarSaida(data)" />
+            <IconButton v-if="!data.data_fim" tipo="exclui" icon="pi pi-user-minus" aria-label="Remover da oficina" @click="confirmarSaida(data)" />
           </template>
         </Column>
       </DataTable>

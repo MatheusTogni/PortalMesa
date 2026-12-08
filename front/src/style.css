@@ -271,11 +271,11 @@ h2 {
 
 /* Zebrado: linhas pares com um azul bem fraco; o hover fica um pouco mais forte para se destacar das duas. */
 .p-datatable .p-datatable-tbody > tr:nth-child(even) {
-  background: color-mix(in srgb, var(--brand) 5%, var(--surface));
+  background: color-mix(in srgb, var(--brand) 9%, var(--surface));
 }
 
 .p-datatable .p-datatable-tbody > tr:hover {
-  background: color-mix(in srgb, var(--brand) 11%, var(--surface));
+  background: color-mix(in srgb, var(--brand) 15%, var(--surface));
 }
 
 .p-datatable .p-datatable-tbody > tr > td {

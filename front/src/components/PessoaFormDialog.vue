@@ -627,7 +627,7 @@ function bloquearEnter(event) {
               </IconField>
               <label for="area_emprego">Área em que procura emprego</label>
             </FloatLabel>
-            <IconButton icon="pi pi-plus" aria-label="Outra área (cadastrar)" @click="novaArea" />
+            <IconButton tipo="grava" icon="pi pi-plus" aria-label="Outra área (cadastrar)" @click="novaArea" />
           </div>
         </template>
       </section>
@@ -701,7 +701,7 @@ function bloquearEnter(event) {
                 </IconField>
                 <label :for="`filho-escola-${i}`">Onde estuda</label>
               </FloatLabel>
-              <IconButton icon="pi pi-plus" aria-label="Outra escola (cadastrar)" @click="novaEscola(filho)" />
+              <IconButton tipo="grava" icon="pi pi-plus" aria-label="Outra escola (cadastrar)" @click="novaEscola(filho)" />
             </div>
             <div v-if="filho.oficinas?.length" class="span-2 filho-oficinas">
               <i class="pi pi-palette" /> Oficinas: {{ filho.oficinas.map((o) => o.nome).join(', ') }}
@@ -733,7 +733,7 @@ function bloquearEnter(event) {
             </IconField>
             <label for="auxilios">Quais auxílios?</label>
           </FloatLabel>
-          <IconButton icon="pi pi-plus" aria-label="Outro auxílio (cadastrar)" @click="novoAuxilio" />
+          <IconButton tipo="grava" icon="pi pi-plus" aria-label="Outro auxílio (cadastrar)" @click="novoAuxilio" />
         </div>
       </section>
 
@@ -759,7 +759,7 @@ function bloquearEnter(event) {
               <strong>{{ labelDe(TIPOS_DOCUMENTO, doc.tipo) }}</strong>
               <span class="ajuda">{{ doc.nome_original }} · {{ tamanhoArquivo(doc.tamanho) }}</span>
             </div>
-            <IconButton icon="pi pi-trash" aria-label="Remover documento" @click="removerDocumentoAtual(doc)" />
+            <IconButton tipo="exclui" icon="pi pi-trash" aria-label="Remover documento" @click="removerDocumentoAtual(doc)" />
           </div>
           <div v-for="(doc, i) in documentosNovos" :key="`novo-${i}`" class="doc-item novo">
             <i :class="iconeDocumento(doc.arquivo.type)" class="doc-icone" />

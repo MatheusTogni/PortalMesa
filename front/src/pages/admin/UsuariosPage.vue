@@ -117,9 +117,9 @@ onMounted(loadData)
       <Column header="Ações">
         <template #body="{ data }">
           <div class="usuario-acoes">
-            <IconButton icon="pi pi-pencil" aria-label="Editar" @click="openEditarUsuario(data)" />
-            <IconButton icon="pi pi-lock" aria-label="Trocar senha" @click="openSenhaUsuario(data)" />
-            <IconButton icon="pi pi-trash" aria-label="Excluir" @click="confirmDeleteUsuario(data)" />
+            <IconButton tipo="grava" icon="pi pi-pencil" aria-label="Editar" @click="openEditarUsuario(data)" />
+            <IconButton tipo="seguranca" icon="pi pi-lock" aria-label="Trocar senha" @click="openSenhaUsuario(data)" />
+            <IconButton tipo="exclui" icon="pi pi-trash" aria-label="Excluir" @click="confirmDeleteUsuario(data)" />
           </div>
         </template>
       </Column>

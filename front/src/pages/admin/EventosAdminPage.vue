@@ -188,9 +188,9 @@ onMounted(load)
         <Column header="Ações" style="width: 150px">
           <template #body="{ data }">
             <div class="acoes">
-              <IconButton icon="pi pi-chart-bar" aria-label="Resumo e ajustes" @click="abrirResumo(data)" />
-              <IconButton icon="pi pi-pencil" aria-label="Editar" @click="editarEvento(data)" />
-              <IconButton icon="pi pi-trash" aria-label="Excluir" @click="excluirEvento(data)" />
+              <IconButton tipo="consulta" icon="pi pi-chart-bar" aria-label="Resumo e ajustes" @click="abrirResumo(data)" />
+              <IconButton tipo="grava" icon="pi pi-pencil" aria-label="Editar" @click="editarEvento(data)" />
+              <IconButton tipo="exclui" icon="pi pi-trash" aria-label="Excluir" @click="excluirEvento(data)" />
             </div>
           </template>
         </Column>
@@ -220,8 +220,8 @@ onMounted(load)
         <Column header="Ações" style="width: 110px">
           <template #body="{ data }">
             <div class="acoes">
-              <IconButton icon="pi pi-pencil" aria-label="Editar" @click="editarProduto(data)" />
-              <IconButton icon="pi pi-trash" aria-label="Excluir" @click="excluirProduto(data)" />
+              <IconButton tipo="grava" icon="pi pi-pencil" aria-label="Editar" @click="editarProduto(data)" />
+              <IconButton tipo="exclui" icon="pi pi-trash" aria-label="Excluir" @click="excluirProduto(data)" />
             </div>
           </template>
         </Column>

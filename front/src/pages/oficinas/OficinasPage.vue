@@ -107,9 +107,9 @@ onMounted(load)
       <Column header="Ações">
         <template #body="{ data }">
           <div class="acoes" @click.stop>
-            <IconButton icon="pi pi-users" aria-label="Ver inscritos" @click="router.push(`/oficinas/${data.id}`)" />
-            <IconButton icon="pi pi-pencil" aria-label="Editar" @click="abrirEditar(data)" />
-            <IconButton icon="pi pi-trash" aria-label="Excluir" @click="confirmarExclusao(data)" />
+            <IconButton tipo="consulta" icon="pi pi-users" aria-label="Ver inscritos" @click="router.push(`/oficinas/${data.id}`)" />
+            <IconButton tipo="grava" icon="pi pi-pencil" aria-label="Editar" @click="abrirEditar(data)" />
+            <IconButton tipo="exclui" icon="pi pi-trash" aria-label="Excluir" @click="confirmarExclusao(data)" />
           </div>
         </template>
       </Column>

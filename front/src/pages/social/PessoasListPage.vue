@@ -174,8 +174,8 @@ onMounted(loadPessoas)
       <Column header="Ações">
         <template #body="{ data }">
           <div class="pessoa-acoes" @click.stop>
-            <IconButton icon="pi pi-eye" aria-label="Visualizar" @click="abrirDetalhe(data)" />
-            <IconButton icon="pi pi-pencil" aria-label="Editar" @click="abrirEditarPessoa(data)" />
+            <IconButton tipo="consulta" icon="pi pi-eye" aria-label="Visualizar" @click="abrirDetalhe(data)" />
+            <IconButton tipo="grava" icon="pi pi-pencil" aria-label="Editar" @click="abrirEditarPessoa(data)" />
           </div>
         </template>
       </Column>

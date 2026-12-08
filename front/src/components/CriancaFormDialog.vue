@@ -188,7 +188,7 @@ async function handleSubmit({ valid, values }) {
             </IconField>
             <label for="crianca-escola">Onde estuda</label>
           </FloatLabel>
-          <IconButton icon="pi pi-plus" aria-label="Outra escola (cadastrar)" @click="novaEscolaOpen = true" />
+          <IconButton tipo="grava" icon="pi pi-plus" aria-label="Outra escola (cadastrar)" @click="novaEscolaOpen = true" />
         </div>
       </div>
 

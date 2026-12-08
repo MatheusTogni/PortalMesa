@@ -1,14 +1,28 @@
 <script setup>
+import { computed } from 'vue'
 import Button from 'primevue/button'
 
-defineProps({
+const props = defineProps({
   icon: { type: String, required: true },
-  severity: { type: String, default: 'secondary' },
-  outlined: { type: Boolean, default: false },
+  tipo: {
+    type: String,
+    default: 'neutro',
+    validator: (v) => ['consulta', 'grava', 'exclui', 'seguranca', 'neutro'].includes(v),
+  },
   size: { type: String, default: 'large' },
   ariaLabel: { type: String, default: undefined },
 })
 defineEmits(['click'])
+
+const SEVERIDADE = {
+  consulta: undefined,
+  grava: 'success',
+  exclui: 'danger',
+  seguranca: 'warn',
+  neutro: 'secondary',
+}
+
+const severity = computed(() => SEVERIDADE[props.tipo])
 </script>
 
 <template>
@@ -16,7 +30,6 @@ defineEmits(['click'])
     v-tooltip.top="ariaLabel"
     :icon="icon"
     :severity="severity"
-    :outlined="outlined"
     :size="size"
     :aria-label="ariaLabel"
     :text="true"
