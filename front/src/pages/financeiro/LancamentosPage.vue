@@ -1,6 +1,5 @@
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
 import Button from 'primevue/button'
 import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
@@ -20,7 +19,6 @@ import CampoIcone from '@/components/CampoIcone.vue'
 import FiltroPeriodoFinanceiroDialog from '@/components/FiltroPeriodoFinanceiroDialog.vue'
 
 const { notify } = useNotify()
-const router = useRouter()
 
 const periodo = ref(calcularPeriodo('mes_atual'))
 const periodoOpen = ref(false)
@@ -112,9 +110,6 @@ onMounted(() => {
           @click="periodoOpen = true"
         />
       </template>
-      <template #actions>
-        <Button label="Importar OFX" icon="pi pi-upload" severity="success" class="btn-soft" @click="router.push('/financeiro/importar')" />
-      </template>
     </ListToolbar>
 
     <div class="filtros-linha">
@@ -164,11 +159,7 @@ onMounted(() => {
         </template>
       </Column>
     </DataTable>
-    <EmptyState v-else :loading="loading" icon="pi pi-wallet" message="Nenhum lançamento neste período">
-      <template v-if="!contas.length" #action>
-        <Button label="Importar OFX" icon="pi pi-upload" severity="success" @click="router.push('/financeiro/importar')" />
-      </template>
-    </EmptyState>
+    <EmptyState v-else :loading="loading" icon="pi pi-wallet" message="Nenhum lançamento neste período" />
 
     <FiltroPeriodoFinanceiroDialog v-model="periodoOpen" :opcao="periodo.opcao" @apply="aplicarPeriodo" />
   </div>
