@@ -6,8 +6,8 @@ export NVM_DIR="$HOME/.nvm"
 source "$NVM_DIR/nvm.sh"
 nvm use 22
 
-BACKUP_DIR="$HOME/backups/deploy/OficinasMesa"
-REPO_DIR="$HOME/OficinasMesa"
+BACKUP_DIR="$HOME/backups/deploy/PortalMesa"
+REPO_DIR="$HOME/PortalMesa"
 FRONT_WWW="/var/www/front"
 PREV_COMMIT=""
 
@@ -24,7 +24,7 @@ rollback() {
     echo "↩️  Restaurando backend..."
     rm -rf "$REPO_DIR/back/dist"
     cp -a "$BACKUP_DIR/back/." "$REPO_DIR/back/dist/"
-    pm2 reload oficinasmesa-api --update-env || true
+    pm2 reload PortalMesa-api --update-env || true
   fi
 
   if [ -n "$PREV_COMMIT" ]; then
@@ -35,7 +35,7 @@ rollback() {
 
   sudo systemctl reload nginx || true
 
-  echo "⚠️  Rollback concluído. Verifique os logs: pm2 logs oficinasmesa-api"
+  echo "⚠️  Rollback concluído. Verifique os logs: pm2 logs PortalMesa-api"
   exit 1
 }
 
@@ -74,7 +74,7 @@ npm ci
 npm run build
 
 echo "♻️ Atualizando backend..."
-pm2 reload oficinasmesa-api --update-env || pm2 start dist/main.js --name oficinasmesa-api
+pm2 reload PortalMesa-api --update-env || pm2 start dist/main.js --name PortalMesa-api
 
 echo "💾 Salvando PM2..."
 pm2 save
