@@ -50,3 +50,8 @@ export function tempoDesde(str) {
   if (resto) partes.push(`${resto} ${resto === 1 ? 'mês' : 'meses'}`)
   return partes.length ? partes.join(' e ') : 'menos de 1 mês'
 }
+
+export function formatDataExtenso(d = new Date()) {
+  const texto = d.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+  return texto.charAt(0).toUpperCase() + texto.slice(1)
+}

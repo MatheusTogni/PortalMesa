@@ -99,6 +99,7 @@ body {
 /* Altura única de campos e botões (44px), com ou sem rótulo interno. Textarea e botões pequenos/de ícone ficam de fora. */
 :root {
   --altura-controle: 2.75rem;
+  --altura-linha-tabela: 56px;
 }
 
 .p-button:not(.p-button-icon-only):not(.p-button-sm):not(.p-button-text),
@@ -276,4 +277,13 @@ h2 {
 
 .p-datatable .p-datatable-tbody > tr > td {
   border-bottom: 1px solid var(--border);
+  padding-block: 0.5rem;
+  height: var(--altura-linha-tabela);
+}
+
+/* Botões só-ícone dentro da tabela têm tamanho fixo, para não deixar uma tela com linhas mais altas que outra. */
+.p-datatable .p-datatable-tbody .p-button-icon-only {
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
 }

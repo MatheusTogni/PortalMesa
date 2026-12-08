@@ -4,11 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import Button from 'primevue/button'
 import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
-import Select from 'primevue/select'
 import Tag from 'primevue/tag'
-import FloatLabel from 'primevue/floatlabel'
-import IconField from 'primevue/iconfield'
-import CampoIcone from '@/components/CampoIcone.vue'
 import { pessoasApi } from '@/api/pessoas.api'
 import { roupasApi } from '@/api/roupas.api'
 import { useNotify } from '@/composables/useNotify'
@@ -29,22 +25,12 @@ const search = ref(typeof route.query.q === 'string' ? route.query.q : '')
 const pessoaFormOpen = ref(false)
 const pessoaEditando = ref(null)
 
-// Regra do brechó: 1 retirada (venda ou doação) por mês do calendário.
-const SITUACOES = [
-  { value: 'todos', label: 'Todas as pessoas' },
-  { value: 'pode', label: 'Podem retirar este mês' },
-  { value: 'nao_pode', label: 'Já retiraram este mês' },
-]
-const situacaoDaUrl = SITUACOES.some((s) => s.value === route.query.situacao) ? route.query.situacao : 'todos'
-const situacao = ref(situacaoDaUrl)
-
-// Sem busca nem filtro, mostra só os 10 cadastros mais recentes; com filtro, todas as pessoas que se encaixam.
+// Sem busca, mostra só os 10 cadastros mais recentes.
 async function loadPessoas() {
   const termo = search.value.trim()
-  const filtro = situacao.value === 'todos' ? undefined : situacao.value
   loading.value = true
   try {
-    const { data } = await pessoasApi.list(termo || undefined, !termo && !filtro ? 10 : undefined, filtro)
+    const { data } = await pessoasApi.list(termo || undefined, termo ? undefined : 10)
     pessoas.value = data
   } catch {
     notify('Erro ao carregar pessoas', 'error')
@@ -55,12 +41,7 @@ async function loadPessoas() {
 
 function atualizarUrl() {
   const termo = search.value.trim()
-  router.replace({
-    query: {
-      ...(termo ? { q: termo } : {}),
-      ...(situacao.value !== 'todos' ? { situacao: situacao.value } : {}),
-    },
-  })
+  router.replace({ query: termo ? { q: termo } : {} })
 }
 
 let buscaTimer = null
@@ -68,11 +49,6 @@ watch(search, () => {
   atualizarUrl()
   clearTimeout(buscaTimer)
   buscaTimer = setTimeout(loadPessoas, 300)
-})
-
-watch(situacao, () => {
-  atualizarUrl()
-  loadPessoas()
 })
 
 const pessoaSelecionadaId = ref(null)
@@ -117,15 +93,6 @@ onMounted(loadPessoas)
 <template>
   <div class="pessoas-list-page">
     <ListToolbar v-model:search="search" search-placeholder="Buscar por nome...">
-      <template #filters>
-        <FloatLabel variant="in" class="filtro-situacao">
-          <IconField>
-            <CampoIcone campo="situacao_brecho" />
-            <Select v-model="situacao" inputId="filtro-situacao" :options="SITUACOES" optionLabel="label" optionValue="value" fluid />
-          </IconField>
-          <label for="filtro-situacao">Retirada no brechó</label>
-        </FloatLabel>
-      </template>
       <template #actions>
         <Button label="Cadastrar Pessoa" icon="pi pi-plus" severity="success" @click="abrirNovaPessoa" />
       </template>
@@ -159,9 +126,6 @@ onMounted(loadPessoas)
       <Column header="Cadastrado em">
         <template #body="{ data }">{{ formatDateTime(data.created_at) }}</template>
       </Column>
-      <Column header="Última retirada no brechó">
-        <template #body="{ data }">{{ data.ultima_movimentacao ? formatDate(data.ultima_movimentacao) : '—' }}</template>
-      </Column>
       <Column header="Brechó este mês">
         <template #body="{ data }">
           <Tag
@@ -169,6 +133,9 @@ onMounted(loadPessoas)
             :severity="data.retirou_no_mes ? 'danger' : 'success'"
             :icon="data.retirou_no_mes ? 'pi pi-times' : 'pi pi-check'"
           />
+          <div class="ultima-retirada">
+            {{ data.ultima_movimentacao ? `Última: ${formatDate(data.ultima_movimentacao)}` : 'Nunca retirou' }}
+          </div>
         </template>
       </Column>
       <Column header="Ações">
@@ -203,13 +170,10 @@ onMounted(loadPessoas)
   margin-top: 0.5rem;
 }
 
-.filtro-situacao {
-  width: 260px;
-}
-
-@media (max-width: 640px) {
-  .filtro-situacao {
-    width: 100%;
-  }
+.ultima-retirada {
+  margin-top: 2px;
+  font-size: 0.8rem;
+  line-height: 1.2;
+  color: var(--p-text-muted-color);
 }
 </style>
