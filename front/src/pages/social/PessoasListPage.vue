@@ -6,13 +6,11 @@ import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
 import Tag from 'primevue/tag'
 import { pessoasApi } from '@/api/pessoas.api'
-import { roupasApi } from '@/api/roupas.api'
 import { useNotify } from '@/composables/useNotify'
 import ListToolbar from '@/components/ListToolbar.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import PessoaFormDialog from '@/components/PessoaFormDialog.vue'
 import IconButton from '@/components/IconButton.vue'
-import SituacaoBrechoMessage from '@/components/SituacaoBrechoMessage.vue'
 import { formatDate, formatDateTime } from '@/utils/date'
 
 const route = useRoute()
@@ -50,23 +48,6 @@ watch(search, () => {
   clearTimeout(buscaTimer)
   buscaTimer = setTimeout(loadPessoas, 300)
 })
-
-const pessoaSelecionadaId = ref(null)
-const situacoesBrecho = ref({})
-
-async function selecionarPessoa({ data: pessoa }) {
-  if (pessoaSelecionadaId.value === pessoa.id) {
-    pessoaSelecionadaId.value = null
-    return
-  }
-  pessoaSelecionadaId.value = pessoa.id
-  try {
-    const { data } = await roupasApi.elegibilidade(pessoa.id)
-    situacoesBrecho.value[pessoa.id] = data
-  } catch {
-    notify('Erro ao consultar situação no brechó', 'error')
-  }
-}
 
 function abrirDetalhe(pessoa) {
   router.push(`/social/pessoas/${pessoa.id}`)
@@ -106,21 +87,10 @@ onMounted(loadPessoas)
       v-else
       :value="pessoas"
       dataKey="id"
-      class="pessoas-table"
       :paginator="pessoas.length > 20"
       :rows="20"
-      @row-click="selecionarPessoa"
     >
-      <Column header="Nome">
-        <template #body="{ data }">
-          {{ data.nome }}
-          <SituacaoBrechoMessage
-            v-if="pessoaSelecionadaId === data.id && situacoesBrecho[data.id]"
-            :situacao="situacoesBrecho[data.id]"
-            class="situacao-brecho"
-          />
-        </template>
-      </Column>
+      <Column field="nome" header="Nome" />
       <Column field="telefone" header="Telefone" />
       <Column field="bairro" header="Bairro" />
       <Column header="Cadastrado em">
@@ -128,19 +98,21 @@ onMounted(loadPessoas)
       </Column>
       <Column header="Brechó este mês">
         <template #body="{ data }">
-          <Tag
-            :value="data.retirou_no_mes ? 'Já retirou' : 'Pode retirar'"
-            :severity="data.retirou_no_mes ? 'danger' : 'success'"
-            :icon="data.retirou_no_mes ? 'pi pi-times' : 'pi pi-check'"
-          />
-          <div class="ultima-retirada">
-            {{ data.ultima_movimentacao ? `Última: ${formatDate(data.ultima_movimentacao)}` : 'Nunca retirou' }}
+          <div class="brecho-mes">
+            <Tag
+              :value="data.retirou_no_mes ? 'Já retirou' : 'Pode retirar'"
+              :severity="data.retirou_no_mes ? 'danger' : 'success'"
+              :icon="data.retirou_no_mes ? 'pi pi-times' : 'pi pi-check'"
+            />
+            <span class="ultima-retirada">
+              {{ data.ultima_movimentacao ? `Última: ${formatDate(data.ultima_movimentacao)}` : 'Nunca retirou' }}
+            </span>
           </div>
         </template>
       </Column>
       <Column header="Ações">
         <template #body="{ data }">
-          <div class="pessoa-acoes" @click.stop>
+          <div class="pessoa-acoes">
             <IconButton tipo="consulta" icon="pi pi-eye" aria-label="Visualizar" @click="abrirDetalhe(data)" />
             <IconButton tipo="grava" icon="pi pi-pencil" aria-label="Editar" @click="abrirEditarPessoa(data)" />
           </div>
@@ -162,18 +134,15 @@ onMounted(loadPessoas)
   display: flex;
 }
 
-.pessoas-table :deep(tbody tr) {
-  cursor: pointer;
-}
-
-.situacao-brecho {
-  margin-top: 0.5rem;
+.brecho-mes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
 }
 
 .ultima-retirada {
-  margin-top: 2px;
   font-size: 0.8rem;
-  line-height: 1.2;
   color: var(--p-text-muted-color);
 }
 </style>

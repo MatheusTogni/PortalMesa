@@ -92,7 +92,7 @@ onMounted(load)
 
     <DataTable v-else :value="filtradas" :paginator="filtradas.length > 20" :rows="20" dataKey="id">
       <Column header="Data e hora">
-        <template #body="{ data }">{{ formatDateTime(data.data_hora) }}</template>
+        <template #body="{ data }"><span class="nowrap">{{ formatDateTime(data.data_hora) }}</span></template>
       </Column>
       <Column header="Pessoa">
         <template #body="{ data }">
@@ -129,14 +129,19 @@ onMounted(load)
   color: var(--brand);
   cursor: pointer;
   font-weight: 600;
+  white-space: nowrap;
+}
+
+.nowrap {
+  white-space: nowrap;
 }
 
 .relato {
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 1;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  white-space: pre-line;
+  word-break: break-word;
 }
 
 .acoes {
