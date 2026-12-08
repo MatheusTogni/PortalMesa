@@ -1,3 +1,4 @@
+
 #!/bin/bash
 
 set -euo pipefail
@@ -15,27 +16,28 @@ rollback() {
   echo "❌ ERRO DETECTADO — iniciando rollback..."
 
   if [ -d "$BACKUP_DIR/front" ]; then
-    echo "↩️  Restaurando frontend..."
+    echo "↩️ Restaurando frontend..."
     rm -rf "$FRONT_WWW"/*
     cp -a "$BACKUP_DIR/front/." "$FRONT_WWW/"
   fi
 
   if [ -d "$BACKUP_DIR/back" ]; then
-    echo "↩️  Restaurando backend..."
+    echo "↩️ Restaurando backend..."
     rm -rf "$REPO_DIR/back/dist"
+    mkdir -p "$REPO_DIR/back/dist"
     cp -a "$BACKUP_DIR/back/." "$REPO_DIR/back/dist/"
-    pm2 reload PortalMesa-api --update-env || true
+    pm2 reload portalmesa-api --update-env || true
   fi
 
   if [ -n "$PREV_COMMIT" ]; then
-    echo "↩️  Revertendo código para $PREV_COMMIT..."
+    echo "↩️ Revertendo código para $PREV_COMMIT..."
     cd "$REPO_DIR"
     git reset --hard "$PREV_COMMIT"
   fi
 
   sudo systemctl reload nginx || true
 
-  echo "⚠️  Rollback concluído. Verifique os logs: pm2 logs PortalMesa-api"
+  echo "⚠️ Rollback concluído. Verifique os logs: pm2 logs portalmesa-api"
   exit 1
 }
 
@@ -59,7 +61,7 @@ git pull origin main
 
 # FRONTEND
 echo "📦 Buildando frontend..."
-cd front
+cd "$REPO_DIR/front"
 npm ci
 npm run build
 
@@ -69,12 +71,12 @@ cp -a dist/. "$FRONT_WWW/"
 
 # BACKEND
 echo "🔧 Buildando backend..."
-cd ../back
+cd "$REPO_DIR/back"
 npm ci
 npm run build
 
 echo "♻️ Atualizando backend..."
-pm2 reload PortalMesa-api --update-env || pm2 start dist/main.js --name PortalMesa-api
+pm2 reload portalmesa-api --update-env || pm2 start dist/main.js --name portalmesa-api --cwd "$REPO_DIR/back" --interpreter "$HOME/.nvm/versions/node/v26.12.1/bin/node"
 
 echo "💾 Salvando PM2..."
 pm2 save
