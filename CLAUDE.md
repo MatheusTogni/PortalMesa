@@ -34,7 +34,7 @@ Após cada melhoria ou atualização no projeto, revisar este arquivo e verifica
 - **DataTable que pode crescer** (movimentações, lançamentos, visitas, crianças etc.) usa `:paginator="lista.length > 20" :rows="20"`. Exceção: Lançamentos do financeiro tem seletor de registros por página (5, 10, 25, 50, Todos; padrão 25) no slot `#paginatorend`.
 - **Bordas dos campos**: `formField.borderRadius: 10px` no preset (`main.ts`).
 - **PrimeVue em português**: textos internos dos componentes (meses e dias do DatePicker, "Hoje", "Limpar", mensagens de lista vazia) vêm de `src/config/primevue-locale.ts`, passado como `locale` no `main.ts`. Texto em inglês num componente = chave faltando nesse arquivo.
-- **DataTable** é zebrado globalmente (`style.css`): linhas pares em azul fraco (9% da cor da marca), hover 15%. Não sobrescrever por tela.
+- **DataTable** é zebrado globalmente (`style.css`): linhas pares em azul fraco (9% da cor da marca), sem efeito de hover na linha. Não sobrescrever por tela.
 - **Datas exibidas sempre via `formatDate()` de `src/utils/date.js`** (formato `dd/mm/aaaa`), nunca `toLocaleDateString` direto nem helper local.
 - **Altura de campos e botões** é uma só: `--altura-controle` (44px) em `style.css`, aplicada como `min-height` a InputText, Select, MultiSelect e botões com label (o preset em `main.ts` só posiciona o rótulo interno). Não sobrescrever por tela.
 - **Confirmação de exclusão via `useConfirm()`** (PrimeVue `ConfirmationService`), nunca dialog customizado — `confirm.require({ message, header, icon, acceptProps, rejectProps, accept })`.
