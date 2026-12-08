@@ -27,6 +27,13 @@ export const modulosConfig = {
     avatarGradient: 'linear-gradient(135deg, #EA580C, #C2410C)',
     icone: 'pi pi-ticket',
   },
+  financeiro: {
+    label: 'Financeiro',
+    cor: '#059669',
+    corRgb: '5,150,105',
+    avatarGradient: 'linear-gradient(135deg, #059669, #047857)',
+    icone: 'pi pi-wallet',
+  },
   admin: {
     label: 'Configurações',
     cor: '#B91C1C',

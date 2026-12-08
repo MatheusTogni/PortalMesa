@@ -57,6 +57,16 @@ const navItems = computed(() => [
     to: '/eventos',
   },
   auth.hasModulo('admin') && {
+    modulo: 'financeiro',
+    label: modulosConfig.financeiro.label,
+    icon: modulosConfig.financeiro.icone,
+    to: '/financeiro',
+    submenus: [
+      { label: 'Lançamentos', icon: 'pi pi-list', to: '/financeiro' },
+      { label: 'Importar OFX', icon: 'pi pi-upload', to: '/financeiro/importar' },
+    ],
+  },
+  auth.hasModulo('admin') && {
     modulo: 'admin',
     label: modulosConfig.admin.label,
     icon: modulosConfig.admin.icone,

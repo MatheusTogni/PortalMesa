@@ -79,6 +79,16 @@ const router = createRouter({
           component: () => import('@/pages/oficinas/OficinaDetalhePage.vue'),
           meta: { modulo: 'social', title: 'Oficina' },
         },
+        {
+          path: 'financeiro',
+          component: () => import('@/pages/financeiro/LancamentosPage.vue'),
+          meta: { modulo: 'admin', title: 'Lançamentos' },
+        },
+        {
+          path: 'financeiro/importar',
+          component: () => import('@/pages/financeiro/ImportarOfxPage.vue'),
+          meta: { modulo: 'admin', title: 'Importar OFX' },
+        },
         { path: 'admin', redirect: '/admin/usuarios' },
         {
           path: 'admin/usuarios',

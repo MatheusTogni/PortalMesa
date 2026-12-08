@@ -33,5 +33,6 @@ export const ICONES_CAMPO = {
   oficina: 'pi pi-palette',
   evento: 'pi pi-ticket',
   produto: 'pi pi-box',
+  conta_bancaria: 'pi pi-building-columns',
   situacao_brecho: 'pi pi-filter', // filtro "pode / já retirou no brechó este mês"
 }

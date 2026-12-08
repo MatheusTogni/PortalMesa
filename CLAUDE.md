@@ -51,7 +51,7 @@ Backend (`back/`) é consumido pelo `front`.
 
 ### Módulos
 
-`front` tem 5 módulos, mais a página **Início** (`/`, `pages/InicioPage.vue`: oficinas sem chamada hoje, números rápidos por módulo, atalhos e favoritos):
+`front` tem 6 módulos, mais a página **Início** (`/`, `pages/InicioPage.vue`: oficinas sem chamada hoje, números rápidos por módulo, atalhos e favoritos):
 
 - `social` — cadastro de adultos atendidos e das crianças, e acompanhamento social. Menu: Pessoas (`/social/pessoas`, ficha em `/social/pessoas/:id` com abas Ficha/Documentos/Visitas/Brechó), Crianças (`/social/criancas`; `?editar=<id>` abre o cadastro direto) e Visitas (`/social/visitas`).
   - **Adultos e crianças são tabelas separadas.** `soc_pessoas` = adultos (brechó, visitas, ficha completa; booleanos NULL = pergunta não respondida). `soc_criancas` = filhos **e** alunos das oficinas (o mesmo cadastro serve aos dois), com escola, observações e, quando a família não tem ficha, `responsavel_nome`/`responsavel_telefone`. `soc_criancas_responsaveis` (N:N) liga a criança aos responsáveis com ficha (mãe e pai). A API exige ao menos um responsável com ficha **ou** o nome do responsável.
@@ -74,7 +74,10 @@ Backend (`back/`) é consumido pelo `front`.
   - Produto já vendido não pode ser excluído (409): desativar.
 - `admin` — aparece no menu como **Configurações**: Usuários (`/admin/usuarios`), Cadastros Auxiliares (`/admin/cadastros`: escolas, auxílios, áreas de emprego) e Eventos e Produtos (`/admin/eventos`)
 
-O módulo `financeiro` (lançamentos e categorias, tabelas `fin_*`) foi removido do front e do back, e suas tabelas não existem mais no schema.
+- `financeiro` — extrato bancário importado do OFX da Sicoob, tabelas `fin_*`, backend em `back/src/financeiro/`. **Não é uma permissão própria: só quem tem `admin`** (menu, `meta.modulo: 'admin'` nas rotas e `@RequireModulo('admin')`). Menu: Lançamentos (`/financeiro`, filtro de período obrigatório — este mês, mês anterior, mês, dia ou intervalo — mais entradas/saídas, conta e busca, tudo no servidor; totais via `GET /financeiro/lancamentos/resumo`) e Importar OFX (`/financeiro/importar`).
+  - **Importação**: o arquivo vai duas vezes, sem guardar em disco (multer `memoryStorage`): `POST /financeiro/importacoes/previa` só analisa e `POST /financeiro/importacoes` grava. Parser próprio em `financeiro/ofx.ts` (OFX 1.x SGML, Windows-1252). Exportar no internet banking como "OFX (Money 2000 em diante)" sem as opções extras.
+  - **FITID da Sicoob = data + valor em centavos + sequência do dia**: repete entre entrada e saída do mesmo valor, por isso a chave é `UNIQUE (conta_id, fitid, valor)` com `ON CONFLICT DO NOTHING`, e movimentos do dia de hoje são ignorados (a sequência do dia pode mudar). `fin_contas` é criada na primeira importação da conta. Excluir uma importação apaga seus lançamentos (cascade).
+  - Arquivos `.ofx` têm dados bancários e de doadores: `*.ofx` está no `.gitignore` da raiz.
 
 O módulo `familias` foi removido do front e do back, e suas tabelas não existem mais no schema.
 
@@ -87,7 +90,7 @@ Cada usuário pode ter acesso a **múltiplos módulos** (não é mais um único 
 - Backend: `back/src/auth/jwt.guard.ts` (`RequireModulo(...modulos)` checa se há interseção entre os módulos exigidos pela rota e `request.user.modulos`), `back/src/auth/auth.service.ts` (login monta `modulos` via join com `sis_usuarios_modulos`).
 - Frontend: `front/src/stores/auth.store.ts` expõe `hasModulo(modulo)`; o menu lateral (`AppShell.vue`) e o router guard filtram/bloqueiam rotas com base nisso.
 - SQL em `back/sql/000_schema_base.sql` — arquivo único com o schema completo atual + usuário admin inicial (sem framework de migration, rodado manualmente via psql).
-- **Prefixo obrigatório nas tabelas por módulo**: `sis_` (usuários/permissões, compartilhadas), `soc_` (social), `rou_` (roupas), `ofi_` (oficinas), `eve_` (eventos). Tabelas de um módulo admin próprio usariam `adm_`. Sem repetir o módulo no restante do nome (`soc_pessoas`, não `soc_pessoas_social`).
+- **Prefixo obrigatório nas tabelas por módulo**: `sis_` (usuários/permissões, compartilhadas), `soc_` (social), `rou_` (roupas), `ofi_` (oficinas), `eve_` (eventos), `fin_` (financeiro). Tabelas de um módulo admin próprio usariam `adm_`. Sem repetir o módulo no restante do nome (`soc_pessoas`, não `soc_pessoas_social`).
 - Módulo negado pelo guard responde **403** (`ForbiddenException`); 401 fica só para token ausente/inválido (o interceptor do front desloga no 401).
 
 O usuário faz login e vê no menu lateral apenas os módulos aos quais tem acesso.
@@ -96,7 +99,7 @@ O usuário faz login e vê no menu lateral apenas os módulos aos quais tem aces
 
 ```
 front/src/
-  config/modulos.js          ← cores, ícones e labels por módulo (roupas/social/oficinas/eventos/admin)
+  config/modulos.js          ← cores, ícones e labels por módulo (roupas/social/oficinas/eventos/financeiro/admin)
   utils/social.js            ← opções e labels do cadastro social (estado civil, faixas de renda, tipos de documento)
   config/icon-map.js         ← referência mdi → pi (PrimeIcons)
   layouts/AppShell.vue        ← layout único responsivo: sidebar fixa (desktop) / Drawer overlay (mobile), Toast + ConfirmDialog globais
@@ -105,9 +108,10 @@ front/src/
   pages/social/               ← módulo social (pessoas, ficha, crianças, visitas)
   pages/oficinas/             ← oficinas, detalhe com inscritos, chamada, frequência
   pages/eventos/              ← venda no evento (lista de abertos + tela de registro)
+  pages/financeiro/           ← lançamentos do extrato + importação do OFX (só admin)
   pages/admin/                ← Configurações (usuários, cadastros auxiliares, eventos e produtos)
   components/                 ← dialogs reutilizáveis + IconButton.vue
-  api/                        ← um arquivo .ts por domínio (pessoas, criancas, social, oficinas, roupas, eventos, admin) + index.ts (axios + interceptors)
+  api/                        ← um arquivo .ts por domínio (pessoas, criancas, social, oficinas, roupas, eventos, financeiro, admin) + index.ts (axios + interceptors)
   router/index.ts             ← guard via auth.store (`meta.modulo` exige um módulo; `meta.modulos` aceita qualquer um da lista) + rotas aninhadas sob AppShell
   stores/auth.store.ts        ← token JWT + user (modulos: string[], nome, id, login)
   composables/useNotify.ts    ← wrapper de useToast()
@@ -117,11 +121,12 @@ back/src/
   social/                        ← pessoas (ficha + pendências), crianças, documentos (multer), visitas e cadastros auxiliares (@RequireModulo('social'))
   oficinas/                      ← oficinas, professores, inscrições, chamada e frequência (social gerencia; `oficinas` = professor)
   roupas/                        ← movimentações do brechó (crédito + regras de venda)
+  financeiro/                    ← importação do OFX (ofx.ts) e consulta de lançamentos (só `admin`)
   eventos/                       ← produtos, eventos, registro de vendas e ajustes (admin gerencia; `eventos` = vendedor)
   admin/                         ← CRUD de usuários/permissões
   auth/                          ← login JWT com modulos: string[]
 
-back/sql/                        ← 000_schema_base.sql = schema completo atual (tabelas com prefixo sis_/soc_/rou_/ofi_/eve_) + seed do admin
+back/sql/                        ← 000_schema_base.sql = schema completo atual (tabelas com prefixo sis_/soc_/rou_/ofi_/eve_/fin_) + seed do admin
 back/uploads/                    ← arquivos enviados (documentos das pessoas), fora do git
 ```
 

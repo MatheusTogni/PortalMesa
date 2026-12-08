@@ -1,5 +1,5 @@
 -- Schema completo do banco. Rodar uma vez, do zero, num banco vazio.
--- Prefixos por módulo: sis_ (sistema/usuários), soc_ (social), rou_ (roupas), ofi_ (oficinas).
+-- Prefixos por módulo: sis_ (sistema/usuários), soc_ (social), rou_ (roupas), ofi_ (oficinas), eve_ (eventos), fin_ (financeiro).
 
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
@@ -222,6 +222,50 @@ CREATE TABLE eve_lancamentos (
   valor_unitario NUMERIC(12,2) NOT NULL CHECK (valor_unitario >= 0),
   usuario_id     UUID REFERENCES sis_usuarios(id) ON DELETE SET NULL, -- quem registrou
   created_at     TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- ============================================================================
+-- FINANCEIRO (só `admin`) — lançamentos importados do extrato OFX do banco
+-- ============================================================================
+
+-- Criada na primeira importação de cada conta.
+CREATE TABLE fin_contas (
+  id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  banco      TEXT NOT NULL, -- BANKID do OFX (756 = Sicoob)
+  agencia    TEXT NOT NULL,
+  conta      TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (banco, agencia, conta)
+);
+
+-- Uma linha por arquivo importado; excluir a importação apaga os lançamentos que ela trouxe.
+CREATE TABLE fin_importacoes (
+  id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  conta_id      UUID NOT NULL REFERENCES fin_contas(id) ON DELETE RESTRICT,
+  arquivo_nome  TEXT NOT NULL,
+  data_inicio   DATE NOT NULL, -- período dos lançamentos gravados
+  data_fim      DATE NOT NULL,
+  qtd_novos     INTEGER NOT NULL,
+  qtd_repetidos INTEGER NOT NULL,
+  saldo         NUMERIC(14,2), -- LEDGERBAL do arquivo
+  saldo_data    DATE,
+  usuario_id    UUID REFERENCES sis_usuarios(id) ON DELETE SET NULL,
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- O FITID da Sicoob é data + valor + sequência e pode repetir entre entrada e saída do mesmo valor no
+-- mesmo dia, por isso a chave inclui o valor. Movimentos do dia da importação não são gravados.
+CREATE TABLE fin_lancamentos (
+  id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  conta_id      UUID NOT NULL REFERENCES fin_contas(id) ON DELETE RESTRICT,
+  importacao_id UUID NOT NULL REFERENCES fin_importacoes(id) ON DELETE CASCADE,
+  fitid         TEXT NOT NULL,
+  data          DATE NOT NULL,
+  valor         NUMERIC(14,2) NOT NULL CHECK (valor <> 0), -- negativo = saída
+  historico     TEXT, -- MEMO do OFX
+  descricao     TEXT, -- NAME do OFX (quem pagou/recebeu)
+  documento     TEXT,
+  UNIQUE (conta_id, fitid, valor)
 );
 
 -- ============================================================================
