@@ -42,6 +42,14 @@ const loading = ref(false)
 const lancamentos = ref([])
 const resumo = ref({ entradas: 0, saidas: 0, saldo: 0, quantidade: 0 })
 
+const opcoesPorPagina = [5, 10, 25, 50, 0].map((v) => ({ label: v ? String(v) : 'Todos', value: v }))
+const porPagina = ref(25)
+const primeiro = ref(0)
+const linhasPorPagina = computed(() => porPagina.value || Math.max(lancamentos.value.length, 1))
+watch([porPagina, lancamentos], () => {
+  primeiro.value = 0
+})
+
 const kpis = computed(() => [
   { label: 'Entradas', valor: formatCurrency(resumo.value.entradas), icon: 'pi pi-arrow-down-left', classe: 'entrada' },
   { label: 'Saídas', valor: formatCurrency(Math.abs(resumo.value.saidas)), icon: 'pi pi-arrow-up-right', classe: 'saida' },
@@ -138,9 +146,21 @@ onMounted(() => {
       :value="lancamentos"
       dataKey="id"
       :loading="loading"
-      :paginator="lancamentos.length > 20"
-      :rows="20"
+      :paginator="lancamentos.length > opcoesPorPagina[0].value"
+      v-model:first="primeiro"
+      :rows="linhasPorPagina"
+      paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink"
     >
+      <template #paginatorend>
+        <Select
+          v-model="porPagina"
+          :options="opcoesPorPagina"
+          optionLabel="label"
+          optionValue="value"
+          aria-label="Registros por página"
+          class="por-pagina"
+        />
+      </template>
       <Column field="data" header="Data" sortable>
         <template #body="{ data }">{{ formatDate(data.data) }}</template>
       </Column>
@@ -150,7 +170,7 @@ onMounted(() => {
       <Column field="historico" header="Histórico">
         <template #body="{ data }"><span class="historico">{{ data.historico ?? '—' }}</span></template>
       </Column>
-      <Column field="valor" header="Valor" sortable class="col-valor">
+      <Column field="valor" header="Valor" sortable class="col-valor" headerClass="col-valor">
         <template #body="{ data }">
           <span class="valor" :class="data.valor < 0 ? 'saida' : 'entrada'">{{ formatCurrency(data.valor) }}</span>
         </template>
@@ -273,6 +293,15 @@ onMounted(() => {
 
 :deep(.col-valor) {
   text-align: right;
+  white-space: nowrap;
+}
+
+.por-pagina {
+  min-width: 6rem;
+}
+
+:deep(.col-valor .p-datatable-column-header-content) {
+  justify-content: flex-end;
 }
 
 @media (max-width: 1024px) {
