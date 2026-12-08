@@ -53,7 +53,7 @@ const emit = defineEmits(['search-enter'])
 }
 
 .toolbar-search {
-  flex: 0 1 420px;
+  flex: 1 1 auto;
   min-width: 0;
 }
 
@@ -76,10 +76,6 @@ const emit = defineEmits(['search-enter'])
     align-items: stretch;
     gap: 10px;
     margin-bottom: 16px;
-  }
-
-  .toolbar-search {
-    flex: 1 1 auto;
   }
 
   /* Filtro que é campo (Select etc.), e não botão: desce para uma linha própria, com a largura toda. */
