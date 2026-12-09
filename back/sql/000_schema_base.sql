@@ -265,6 +265,9 @@ CREATE TABLE fin_lancamentos (
   historico     TEXT, -- MEMO do OFX
   descricao     TEXT, -- NAME do OFX (quem pagou/recebeu)
   documento     TEXT,
+  nf_arquivo    TEXT, -- nota fiscal anexada (só saídas): nome do arquivo em <UPLOADS_DIR>/notas-fiscais/
+  nf_nome       TEXT, -- nome original do arquivo enviado
+  nf_mime_type  TEXT,
   UNIQUE (conta_id, fitid, valor)
 );
 

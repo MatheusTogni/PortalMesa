@@ -80,7 +80,7 @@ async function confirmarImportacao() {
 
 function confirmarExclusao(imp) {
   confirm.require({
-    message: `Excluir a importação de "${imp.arquivo_nome}"? Os ${imp.qtd_novos} lançamentos que ela trouxe também serão apagados.`,
+    message: `Excluir a importação de "${imp.arquivo_nome}"? Os ${imp.qtd_novos} lançamentos que ela trouxe também serão apagados, com as notas fiscais anexadas a eles.`,
     header: 'Excluir importação',
     icon: 'pi pi-exclamation-triangle',
     acceptProps: { label: 'Excluir', severity: 'danger' },

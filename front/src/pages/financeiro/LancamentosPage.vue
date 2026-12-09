@@ -17,6 +17,10 @@ import ListToolbar from '@/components/ListToolbar.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import CampoIcone from '@/components/CampoIcone.vue'
 import FiltroPeriodoFinanceiroDialog from '@/components/FiltroPeriodoFinanceiroDialog.vue'
+import IconButton from '@/components/IconButton.vue'
+import NotaFiscalDialog from '@/components/NotaFiscalDialog.vue'
+
+const TAMANHO_MAX_NOTA = 10 * 1024 * 1024
 
 const { notify } = useNotify()
 
@@ -100,6 +104,50 @@ async function loadContas() {
   }
 }
 
+const inputNota = ref(null)
+const alvoNota = ref(null)
+const enviandoNota = ref(null)
+const notaAberta = ref(null)
+const notaDialogOpen = ref(false)
+const versaoNota = ref(0)
+
+function escolherNota(lancamento) {
+  alvoNota.value = lancamento
+  inputNota.value?.click()
+}
+
+async function onNotaSelecionada(event) {
+  const arquivo = event.target.files?.[0]
+  event.target.value = ''
+  const lancamento = alvoNota.value
+  if (!arquivo || !lancamento) return
+  if (arquivo.size > TAMANHO_MAX_NOTA) {
+    notify('Arquivo maior que 10 MB', 'error')
+    return
+  }
+  enviandoNota.value = lancamento.id
+  try {
+    const { data } = await financeiroApi.anexarNota(lancamento.id, arquivo)
+    Object.assign(lancamento, { nf_nome: data.nf_nome, nf_mime_type: data.nf_mime_type })
+    notify('Nota fiscal anexada!')
+    if (notaDialogOpen.value) versaoNota.value++
+  } catch (err) {
+    notify(err?.response?.data?.message ?? 'Erro ao enviar a nota fiscal', 'error')
+  } finally {
+    enviandoNota.value = null
+  }
+}
+
+function verNota(lancamento) {
+  notaAberta.value = lancamento
+  notaDialogOpen.value = true
+}
+
+function onNotaRemovida(id) {
+  const lancamento = lancamentos.value.find((l) => l.id === id)
+  if (lancamento) Object.assign(lancamento, { nf_nome: null, nf_mime_type: null })
+}
+
 onMounted(() => {
   loadContas()
   loadData()
@@ -175,10 +223,35 @@ onMounted(() => {
           <span class="valor" :class="data.valor < 0 ? 'saida' : 'entrada'">{{ formatCurrency(data.valor) }}</span>
         </template>
       </Column>
+      <Column header="Nota" class="col-nota" headerClass="col-nota">
+        <template #body="{ data }">
+          <template v-if="data.valor < 0">
+            <i v-if="enviandoNota === data.id" class="pi pi-spin pi-spinner nota-enviando" aria-label="Enviando nota fiscal" />
+            <IconButton
+              v-else-if="data.nf_nome"
+              icon="pi pi-file"
+              tipo="consulta"
+              aria-label="Ver nota fiscal"
+              @click="verNota(data)"
+            />
+            <IconButton v-else icon="pi pi-paperclip" tipo="grava" aria-label="Anexar nota fiscal" @click="escolherNota(data)" />
+          </template>
+        </template>
+      </Column>
     </DataTable>
     <EmptyState v-else :loading="loading" icon="pi pi-wallet" message="Nenhum lançamento neste período" />
 
+    <input ref="inputNota" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" hidden @change="onNotaSelecionada" />
+
     <FiltroPeriodoFinanceiroDialog v-model="periodoOpen" :opcao="periodo.opcao" @apply="aplicarPeriodo" />
+    <NotaFiscalDialog
+      v-model="notaDialogOpen"
+      :lancamento="notaAberta"
+      :versao="versaoNota"
+      :enviando="!!notaAberta && enviandoNota === notaAberta.id"
+      @substituir="escolherNota"
+      @removida="onNotaRemovida"
+    />
   </div>
 </template>
 
@@ -294,6 +367,23 @@ onMounted(() => {
 :deep(.col-valor) {
   text-align: right;
   white-space: nowrap;
+}
+
+:deep(.col-nota) {
+  width: 1%;
+  text-align: center;
+  white-space: nowrap;
+}
+
+:deep(.col-nota .p-datatable-column-header-content) {
+  justify-content: center;
+}
+
+.nota-enviando {
+  display: inline-flex;
+  width: 36px;
+  justify-content: center;
+  color: var(--p-text-muted-color);
 }
 
 .por-pagina {

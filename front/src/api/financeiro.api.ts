@@ -46,6 +46,8 @@ export interface Lancamento {
   descricao: string | null
   documento: string | null
   conta_id: string
+  nf_nome: string | null
+  nf_mime_type: string | null
 }
 
 export interface ResumoLancamentos {
@@ -79,4 +81,13 @@ export const financeiroApi = {
   contas: () => api.get<Conta[]>('/financeiro/contas'),
   lancamentos: (params: FiltroLancamentos) => api.get<Lancamento[]>('/financeiro/lancamentos', { params }),
   resumo: (params: FiltroLancamentos) => api.get<ResumoLancamentos>('/financeiro/lancamentos/resumo', { params }),
+  anexarNota: (id: string, arquivo: File) =>
+    api.post<Pick<Lancamento, 'id' | 'nf_nome' | 'nf_mime_type'>>(
+      `/financeiro/lancamentos/${id}/nota-fiscal`,
+      formArquivo(arquivo),
+      { timeout: 120000 },
+    ),
+  baixarNota: (id: string) =>
+    api.get<Blob>(`/financeiro/lancamentos/${id}/nota-fiscal`, { responseType: 'blob', timeout: 120000 }),
+  removerNota: (id: string) => api.delete(`/financeiro/lancamentos/${id}/nota-fiscal`),
 }

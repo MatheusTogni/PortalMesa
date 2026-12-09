@@ -12,10 +12,15 @@ import {
   UploadedFile,
   UseInterceptors,
   BadRequestException,
+  Res,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { memoryStorage } from 'multer';
+import { diskStorage, memoryStorage } from 'multer';
+import { mkdirSync } from 'fs';
+import { randomUUID } from 'crypto';
+import type { Response } from 'express';
 import { RequireModulo } from '../auth/jwt.guard';
+import { pastaNotasFiscais } from '../social/uploads';
 import { FinanceiroService } from './financeiro.service';
 import { ListarLancamentosDto } from './financeiro.dto';
 
@@ -30,6 +35,30 @@ const upload = FileInterceptor('arquivo', {
       cb(new BadRequestException('Envie um arquivo .ofx'), false);
     else cb(null, true);
   },
+});
+
+const EXTENSOES_NOTA: Record<string, string> = {
+  'application/pdf': '.pdf',
+  'image/jpeg': '.jpg',
+  'image/png': '.png',
+  'image/webp': '.webp',
+};
+
+const uploadNota = FileInterceptor('arquivo', {
+  limits: { fileSize: 10 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    if (!EXTENSOES_NOTA[file.mimetype])
+      cb(new BadRequestException('Formato não aceito. Envie JPG, PNG, WEBP ou PDF.'), false);
+    else cb(null, true);
+  },
+  storage: diskStorage({
+    destination: (_req, _file, cb) => {
+      const pasta = pastaNotasFiscais();
+      mkdirSync(pasta, { recursive: true });
+      cb(null, pasta);
+    },
+    filename: (_req, file, cb) => cb(null, `${randomUUID()}${EXTENSOES_NOTA[file.mimetype]}`),
+  }),
 });
 
 function arquivoObrigatorio(file?: Express.Multer.File): Express.Multer.File {
@@ -82,5 +111,27 @@ export class FinanceiroController {
   @Get('lancamentos/resumo')
   resumo(@Query() query: ListarLancamentosDto) {
     return this.service.resumo(query);
+  }
+
+  @Post('lancamentos/:id/nota-fiscal')
+  @UseInterceptors(uploadNota)
+  anexarNota(@Param('id', ParseUUIDPipe) id: string, @UploadedFile() file?: Express.Multer.File) {
+    if (!file) throw new BadRequestException('Selecione um arquivo');
+    return this.service.anexarNota(id, file);
+  }
+
+  @Get('lancamentos/:id/nota-fiscal')
+  async baixarNota(@Param('id', ParseUUIDPipe) id: string, @Res() res: Response) {
+    const nota = await this.service.arquivoNota(id);
+    res.type(nota.mime_type);
+    res.download(nota.caminho, nota.nome, (err) => {
+      if (err && !res.headersSent) res.status(404).json({ message: 'Arquivo não encontrado' });
+    });
+  }
+
+  @Delete('lancamentos/:id/nota-fiscal')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  removerNota(@Param('id', ParseUUIDPipe) id: string) {
+    return this.service.removerNota(id);
   }
 }
