@@ -238,6 +238,7 @@ async function loadContas() {
 const inputNota = ref(null)
 const alvoNota = ref(null)
 const enviandoNota = ref(null)
+const progressoEnvio = ref('')
 const notaAberta = ref(null)
 const notaDialogOpen = ref(false)
 const versaoNota = ref(0)
@@ -247,25 +248,43 @@ function escolherNota(lancamento) {
   inputNota.value?.click()
 }
 
+function mensagemErroEnvio(err, nome) {
+  if (err?.response?.status === 413) return `"${nome}" é grande demais para o servidor`
+  return err?.response?.data?.message ?? `Erro ao enviar "${nome}"`
+}
+
+// Um arquivo por vez: cada envio fica abaixo do limite de tamanho do servidor.
 async function onNotaSelecionada(event) {
-  const arquivo = event.target.files?.[0]
+  const arquivos = [...(event.target.files ?? [])]
   event.target.value = ''
   const lancamento = alvoNota.value
-  if (!arquivo || !lancamento) return
-  if (arquivo.size > TAMANHO_MAX_NOTA) {
-    notify('Arquivo maior que 10 MB', 'error')
-    return
-  }
+  if (!arquivos.length || !lancamento) return
+
+  const grandes = arquivos.filter((a) => a.size > TAMANHO_MAX_NOTA)
+  if (grandes.length) notify(`Maior que 10 MB, não enviado: ${grandes.map((a) => a.name).join(', ')}`, 'error')
+  const validos = arquivos.filter((a) => a.size <= TAMANHO_MAX_NOTA)
+  if (!validos.length) return
+
   enviandoNota.value = lancamento.id
+  let enviados = 0
   try {
-    const { data } = await financeiroApi.anexarNota(lancamento.id, arquivo)
-    Object.assign(lancamento, { nf_nome: data.nf_nome, nf_mime_type: data.nf_mime_type })
-    notify('Nota fiscal anexada!')
-    if (notaDialogOpen.value) versaoNota.value++
-  } catch (err) {
-    notify(err?.response?.data?.message ?? 'Erro ao enviar a nota fiscal', 'error')
+    for (const [i, arquivo] of validos.entries()) {
+      progressoEnvio.value = validos.length > 1 ? `Enviando ${i + 1} de ${validos.length}` : 'Enviando'
+      try {
+        await financeiroApi.anexarNota(lancamento.id, arquivo)
+        enviados++
+        lancamento.qtd_notas++
+      } catch (err) {
+        notify(mensagemErroEnvio(err, arquivo.name), 'error')
+      }
+    }
   } finally {
     enviandoNota.value = null
+    progressoEnvio.value = ''
+  }
+  if (enviados) {
+    notify(enviados > 1 ? `${enviados} arquivos anexados!` : 'Nota fiscal anexada!')
+    if (notaDialogOpen.value) versaoNota.value++
   }
 }
 
@@ -274,9 +293,9 @@ function verNota(lancamento) {
   notaDialogOpen.value = true
 }
 
-function onNotaRemovida(id) {
+function onNotasAlteradas(id, quantidade) {
   const lancamento = lancamentos.value.find((l) => l.id === id)
-  if (lancamento) Object.assign(lancamento, { nf_nome: null, nf_mime_type: null })
+  if (lancamento) lancamento.qtd_notas = quantidade
 }
 
 onMounted(() => {
@@ -404,14 +423,21 @@ onMounted(() => {
         <Column header="Nota" class="col-nota" headerClass="col-nota">
           <template #body="{ data }">
             <template v-if="data.valor < 0">
-              <i v-if="enviandoNota === data.id" class="pi pi-spin pi-spinner nota-enviando" aria-label="Enviando nota fiscal" />
-              <IconButton
-                v-else-if="data.nf_nome"
-                icon="pi pi-file"
-                tipo="consulta"
-                aria-label="Ver nota fiscal"
-                @click="verNota(data)"
+              <i
+                v-if="enviandoNota === data.id"
+                v-tooltip.top="progressoEnvio"
+                class="pi pi-spin pi-spinner nota-enviando"
+                :aria-label="progressoEnvio"
               />
+              <span v-else-if="data.qtd_notas" class="nota-com-qtd">
+                <IconButton
+                  icon="pi pi-file"
+                  tipo="consulta"
+                  :aria-label="data.qtd_notas > 1 ? `Ver nota fiscal (${data.qtd_notas} arquivos)` : 'Ver nota fiscal'"
+                  @click="verNota(data)"
+                />
+                <span v-if="data.qtd_notas > 1" class="nota-qtd">{{ data.qtd_notas }}</span>
+              </span>
               <IconButton v-else icon="pi pi-paperclip" tipo="grava" aria-label="Anexar nota fiscal" @click="escolherNota(data)" />
             </template>
           </template>
@@ -424,7 +450,14 @@ onMounted(() => {
       </template>
     </EmptyState>
 
-    <input ref="inputNota" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" hidden @change="onNotaSelecionada" />
+    <input
+      ref="inputNota"
+      type="file"
+      accept="image/jpeg,image/png,image/webp,application/pdf"
+      multiple
+      hidden
+      @change="onNotaSelecionada"
+    />
 
     <FiltroPeriodoFinanceiroDialog v-model="periodoOpen" :opcao="periodo.opcao" @apply="aplicarPeriodo" />
     <FiltrosLancamentosDialog v-model="extrasOpen" :filtros="extras" @apply="aplicarExtras" />
@@ -433,8 +466,9 @@ onMounted(() => {
       :lancamento="notaAberta"
       :versao="versaoNota"
       :enviando="!!notaAberta && enviandoNota === notaAberta.id"
-      @substituir="escolherNota"
-      @removida="onNotaRemovida"
+      :progresso="progressoEnvio"
+      @adicionar="escolherNota"
+      @alteradas="onNotasAlteradas"
     />
   </div>
 </template>
@@ -611,6 +645,28 @@ onMounted(() => {
 
 :deep(.col-nota .p-datatable-column-header-content) {
   justify-content: center;
+}
+
+.nota-com-qtd {
+  position: relative;
+  display: inline-flex;
+}
+
+.nota-qtd {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--brand);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  pointer-events: none;
 }
 
 .nota-enviando {

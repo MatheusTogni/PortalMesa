@@ -113,25 +113,31 @@ export class FinanceiroController {
     return this.service.resumo(query);
   }
 
-  @Post('lancamentos/:id/nota-fiscal')
+  @Get('lancamentos/:id/notas')
+  listNotas(@Param('id', ParseUUIDPipe) id: string) {
+    return this.service.listNotas(id);
+  }
+
+  // Um arquivo por requisição: várias folhas sobem em sequência, cada envio abaixo do limite do nginx.
+  @Post('lancamentos/:id/notas')
   @UseInterceptors(uploadNota)
   anexarNota(@Param('id', ParseUUIDPipe) id: string, @UploadedFile() file?: Express.Multer.File) {
     if (!file) throw new BadRequestException('Selecione um arquivo');
     return this.service.anexarNota(id, file);
   }
 
-  @Get('lancamentos/:id/nota-fiscal')
-  async baixarNota(@Param('id', ParseUUIDPipe) id: string, @Res() res: Response) {
-    const nota = await this.service.arquivoNota(id);
+  @Get('notas/:notaId/arquivo')
+  async baixarNota(@Param('notaId', ParseUUIDPipe) notaId: string, @Res() res: Response) {
+    const nota = await this.service.arquivoNota(notaId);
     res.type(nota.mime_type);
     res.download(nota.caminho, nota.nome, (err) => {
       if (err && !res.headersSent) res.status(404).json({ message: 'Arquivo não encontrado' });
     });
   }
 
-  @Delete('lancamentos/:id/nota-fiscal')
+  @Delete('notas/:notaId')
   @HttpCode(HttpStatus.NO_CONTENT)
-  removerNota(@Param('id', ParseUUIDPipe) id: string) {
-    return this.service.removerNota(id);
+  removerNota(@Param('notaId', ParseUUIDPipe) notaId: string) {
+    return this.service.removerNota(notaId);
   }
 }

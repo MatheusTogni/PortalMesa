@@ -265,10 +265,17 @@ CREATE TABLE fin_lancamentos (
   historico     TEXT, -- MEMO do OFX
   descricao     TEXT, -- NAME do OFX (quem pagou/recebeu)
   documento     TEXT,
-  nf_arquivo    TEXT, -- nota fiscal anexada (só saídas): nome do arquivo em <UPLOADS_DIR>/notas-fiscais/
-  nf_nome       TEXT, -- nome original do arquivo enviado
-  nf_mime_type  TEXT,
   UNIQUE (conta_id, fitid, valor)
+);
+
+-- Arquivos da nota fiscal de uma saída (uma nota pode ter várias folhas).
+CREATE TABLE fin_lancamentos_notas (
+  id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  lancamento_id UUID NOT NULL REFERENCES fin_lancamentos(id) ON DELETE CASCADE,
+  arquivo       TEXT NOT NULL, -- nome do arquivo em <UPLOADS_DIR>/notas-fiscais/
+  nome          TEXT NOT NULL, -- nome original do arquivo enviado
+  mime_type     TEXT NOT NULL,
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 -- ============================================================================

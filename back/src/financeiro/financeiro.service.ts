@@ -10,6 +10,8 @@ import { pastaNotasFiscais } from '../social/uploads';
 import { ListarLancamentosDto } from './financeiro.dto';
 import { lerOfx, type ExtratoOfx, type LancamentoOfx } from './ofx';
 
+export const MAX_NOTAS_POR_LANCAMENTO = 20;
+
 type Analise = {
   extrato: ExtratoOfx;
   novos: LancamentoOfx[];
@@ -166,8 +168,10 @@ export class FinanceiroService {
   }
 
   async removeImportacao(id: string) {
-    const notas = await this.db.query<{ nf_arquivo: string }>(
-      `SELECT nf_arquivo FROM fin_lancamentos WHERE importacao_id = $1 AND nf_arquivo IS NOT NULL`,
+    const notas = await this.db.query<{ arquivo: string }>(
+      `SELECT n.arquivo FROM fin_lancamentos_notas n
+       JOIN fin_lancamentos l ON l.id = n.lancamento_id
+       WHERE l.importacao_id = $1`,
       [id],
     );
     const apagada = await this.db.queryOne<{ id: string }>(
@@ -175,60 +179,70 @@ export class FinanceiroService {
       [id],
     );
     if (!apagada) throw new NotFoundException('Importação não encontrada');
-    await Promise.all(notas.map((n) => this.apagarArquivoNota(n.nf_arquivo)));
+    await Promise.all(notas.map((n) => this.apagarArquivoNota(n.arquivo)));
   }
 
-  // ---------- nota fiscal das saídas ----------
+  // ---------- nota fiscal das saídas (uma ou mais folhas) ----------
 
-  private apagarArquivoNota(arquivo: string | null) {
-    if (!arquivo) return Promise.resolve();
+  private apagarArquivoNota(arquivo: string) {
     return rm(join(pastaNotasFiscais(), arquivo), { force: true });
   }
 
-  async anexarNota(id: string, file: Express.Multer.File) {
-    const lancamento = await this.db.queryOne<{ valor: number; nf_arquivo: string | null }>(
-      `SELECT valor::float AS valor, nf_arquivo FROM fin_lancamentos WHERE id = $1`,
-      [id],
+  listNotas(lancamentoId: string) {
+    return this.db.query(
+      `SELECT id, nome, mime_type, created_at FROM fin_lancamentos_notas
+       WHERE lancamento_id = $1 ORDER BY created_at, id`,
+      [lancamentoId],
     );
-    if (!lancamento) {
+  }
+
+  async anexarNota(lancamentoId: string, file: Express.Multer.File) {
+    const lancamento = await this.db.queryOne<{ valor: number; qtd: number }>(
+      `SELECT l.valor::float AS valor,
+              (SELECT COUNT(*)::int FROM fin_lancamentos_notas n WHERE n.lancamento_id = l.id) AS qtd
+       FROM fin_lancamentos l WHERE l.id = $1`,
+      [lancamentoId],
+    );
+    const recusar = async (erro: Error) => {
       await rm(file.path, { force: true });
-      throw new NotFoundException('Lançamento não encontrado');
-    }
-    if (lancamento.valor >= 0) {
-      await rm(file.path, { force: true });
-      throw new BadRequestException('Nota fiscal só pode ser anexada a saídas');
-    }
+      throw erro;
+    };
+    if (!lancamento) return recusar(new NotFoundException('Lançamento não encontrado'));
+    if (lancamento.valor >= 0)
+      return recusar(new BadRequestException('Nota fiscal só pode ser anexada a saídas'));
+    if (lancamento.qtd >= MAX_NOTAS_POR_LANCAMENTO)
+      return recusar(
+        new BadRequestException(`No máximo ${MAX_NOTAS_POR_LANCAMENTO} arquivos por lançamento`),
+      );
     // multer entrega o nome em latin1; converte para não corromper acentos.
     const nome = Buffer.from(file.originalname, 'latin1').toString('utf8');
-    const atualizado = await this.db.queryOne(
-      `UPDATE fin_lancamentos SET nf_arquivo = $2, nf_nome = $3, nf_mime_type = $4 WHERE id = $1
-       RETURNING id, nf_nome, nf_mime_type`,
-      [id, file.filename, nome, file.mimetype],
+    return this.db.queryOne(
+      `INSERT INTO fin_lancamentos_notas (lancamento_id, arquivo, nome, mime_type)
+       VALUES ($1, $2, $3, $4) RETURNING id, nome, mime_type, created_at`,
+      [lancamentoId, file.filename, nome, file.mimetype],
     );
-    await this.apagarArquivoNota(lancamento.nf_arquivo);
-    return atualizado;
   }
 
   async arquivoNota(id: string) {
-    const nota = await this.db.queryOne<{ nf_arquivo: string; nf_nome: string; nf_mime_type: string }>(
-      `SELECT nf_arquivo, nf_nome, nf_mime_type FROM fin_lancamentos WHERE id = $1 AND nf_arquivo IS NOT NULL`,
+    const nota = await this.db.queryOne<{ arquivo: string; nome: string; mime_type: string }>(
+      `SELECT arquivo, nome, mime_type FROM fin_lancamentos_notas WHERE id = $1`,
       [id],
     );
-    if (!nota) throw new NotFoundException('Nota fiscal não encontrada');
+    if (!nota) throw new NotFoundException('Arquivo da nota fiscal não encontrado');
     return {
-      caminho: join(pastaNotasFiscais(), nota.nf_arquivo),
-      nome: nota.nf_nome,
-      mime_type: nota.nf_mime_type,
+      caminho: join(pastaNotasFiscais(), nota.arquivo),
+      nome: nota.nome,
+      mime_type: nota.mime_type,
     };
   }
 
   async removerNota(id: string) {
-    const nota = await this.arquivoNota(id);
-    await this.db.query(
-      `UPDATE fin_lancamentos SET nf_arquivo = NULL, nf_nome = NULL, nf_mime_type = NULL WHERE id = $1`,
+    const nota = await this.db.queryOne<{ arquivo: string }>(
+      `DELETE FROM fin_lancamentos_notas WHERE id = $1 RETURNING arquivo`,
       [id],
     );
-    await rm(nota.caminho, { force: true });
+    if (!nota) throw new NotFoundException('Arquivo da nota fiscal não encontrado');
+    await this.apagarArquivoNota(nota.arquivo);
   }
 
   // ---------- consulta ----------
@@ -251,8 +265,9 @@ export class FinanceiroService {
     if (dto.tipo === 'entrada') where.push('l.valor > 0');
     if (dto.tipo === 'saida') where.push('l.valor < 0');
     if (dto.conta_id) where.push(`l.conta_id = ${param(dto.conta_id)}`);
-    if (dto.nota === 'com') where.push('l.nf_arquivo IS NOT NULL');
-    if (dto.nota === 'sem') where.push('l.valor < 0 AND l.nf_arquivo IS NULL');
+    const temNota = 'EXISTS (SELECT 1 FROM fin_lancamentos_notas n WHERE n.lancamento_id = l.id)';
+    if (dto.nota === 'com') where.push(temNota);
+    if (dto.nota === 'sem') where.push(`l.valor < 0 AND NOT ${temNota}`);
     if (dto.valor_min) where.push(`ABS(l.valor) >= ${param(dto.valor_min)}`);
     if (dto.valor_max) where.push(`ABS(l.valor) <= ${param(dto.valor_max)}`);
     if (dto.excluir_valores) {
@@ -283,7 +298,8 @@ export class FinanceiroService {
     const { where, params } = this.filtro(dto);
     return this.db.query(
       `SELECT l.id, to_char(l.data, 'YYYY-MM-DD') AS data, l.valor::float AS valor, l.historico, l.descricao,
-              l.documento, l.conta_id, l.nf_nome, l.nf_mime_type
+              l.documento, l.conta_id,
+              (SELECT COUNT(*)::int FROM fin_lancamentos_notas n WHERE n.lancamento_id = l.id) AS qtd_notas
        FROM fin_lancamentos l
        WHERE ${where}
        ORDER BY l.data DESC, l.fitid DESC`,

@@ -17,7 +17,7 @@ export async function exportarLancamentosExcel({ lancamentos, resumo, filtros, n
     { header: 'Histórico', key: 'historico', width: 40 },
     { header: 'Documento', key: 'documento', width: 18 },
     { header: 'Valor', key: 'valor', width: 16, style: { numFmt: FORMATO_MOEDA } },
-    { header: 'Nota fiscal', key: 'nota', width: 12 },
+    { header: 'Nota fiscal', key: 'nota', width: 14 },
   ]
 
   for (const l of lancamentos) {
@@ -27,7 +27,7 @@ export async function exportarLancamentosExcel({ lancamentos, resumo, filtros, n
       historico: l.historico ?? '',
       documento: l.documento ?? '',
       valor: l.valor,
-      nota: l.valor < 0 ? (l.nf_nome ? 'Sim' : 'Não') : '',
+      nota: l.valor < 0 ? (l.qtd_notas ? `Sim (${l.qtd_notas})` : 'Não') : '',
     })
   }
 

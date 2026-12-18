@@ -46,8 +46,14 @@ export interface Lancamento {
   descricao: string | null
   documento: string | null
   conta_id: string
-  nf_nome: string | null
-  nf_mime_type: string | null
+  qtd_notas: number
+}
+
+export interface NotaArquivo {
+  id: string
+  nome: string
+  mime_type: string
+  created_at: string
 }
 
 export interface ResumoLancamentos {
@@ -87,13 +93,10 @@ export const financeiroApi = {
   contas: () => api.get<Conta[]>('/financeiro/contas'),
   lancamentos: (params: FiltroLancamentos) => api.get<Lancamento[]>('/financeiro/lancamentos', { params }),
   resumo: (params: FiltroLancamentos) => api.get<ResumoLancamentos>('/financeiro/lancamentos/resumo', { params }),
-  anexarNota: (id: string, arquivo: File) =>
-    api.post<Pick<Lancamento, 'id' | 'nf_nome' | 'nf_mime_type'>>(
-      `/financeiro/lancamentos/${id}/nota-fiscal`,
-      formArquivo(arquivo),
-      { timeout: 120000 },
-    ),
-  baixarNota: (id: string) =>
-    api.get<Blob>(`/financeiro/lancamentos/${id}/nota-fiscal`, { responseType: 'blob', timeout: 120000 }),
-  removerNota: (id: string) => api.delete(`/financeiro/lancamentos/${id}/nota-fiscal`),
+  notas: (lancamentoId: string) => api.get<NotaArquivo[]>(`/financeiro/lancamentos/${lancamentoId}/notas`),
+  anexarNota: (lancamentoId: string, arquivo: File) =>
+    api.post<NotaArquivo>(`/financeiro/lancamentos/${lancamentoId}/notas`, formArquivo(arquivo), { timeout: 120000 }),
+  baixarNota: (notaId: string) =>
+    api.get<Blob>(`/financeiro/notas/${notaId}/arquivo`, { responseType: 'blob', timeout: 120000 }),
+  removerNota: (notaId: string) => api.delete(`/financeiro/notas/${notaId}`),
 }
