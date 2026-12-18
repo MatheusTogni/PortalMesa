@@ -112,7 +112,7 @@ function handleLogout() {
           <span class="system-versao">Versão {{ versao }}</span>
         </div>
       </div>
-      <Button label="Sair" icon="pi pi-sign-out" severity="secondary" size="small" fluid class="btn-logout btn-plano" @click="handleLogout" />
+      <Button label="Sair" icon="pi pi-sign-out" severity="danger" fluid @click="handleLogout" />
     </div>
   </div>
 </template>
@@ -430,23 +430,5 @@ function handleLogout() {
 .system-versao {
   font-size: 12px;
   color: rgba(255, 255, 255, 0.6);
-}
-
-.sidebar-footer :deep(.p-button.p-button-secondary.btn-logout) {
-  color: rgba(255, 255, 255, 0.7);
-}
-
-.sidebar-footer :deep(.p-button.p-button-secondary.btn-logout:hover) {
-  color: #ffffff;
-}
-
-.sidebar-footer :deep(.btn-logout) {
-  font-size: 13px;
-  --p-button-secondary-background: transparent;
-  --p-button-secondary-border-color: rgba(255, 255, 255, 0.12);
-  --p-button-secondary-hover-background: rgba(239, 68, 68, 0.25);
-  --p-button-secondary-hover-border-color: rgba(239, 68, 68, 0.35);
-  --p-button-secondary-active-background: rgba(239, 68, 68, 0.35);
-  --p-button-secondary-active-border-color: rgba(239, 68, 68, 0.45);
 }
 </style>

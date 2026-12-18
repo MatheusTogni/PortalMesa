@@ -95,7 +95,7 @@ body {
 
 /* ---- Botões: mesmo visual do "Entrar" do login, cada um na cor da sua ação ----
    Sólido = degradê da cor + brilho; suave (btn-soft) = mesma forma, sem degradê.
-   `btn-plano` deixa um botão fora disso (ex.: "Sair" transparente do menu). */
+   `btn-plano` deixa um botão fora disso (sem degradê nem borda), para casos excepcionais. */
 /* Altura única de campos e botões (44px), com ou sem rótulo interno. Textarea e botões pequenos/de ícone ficam de fora. */
 :root {
   --altura-controle: 2.75rem;
