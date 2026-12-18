@@ -7,7 +7,13 @@ import SelectButton from 'primevue/selectbutton'
 import Select from 'primevue/select'
 import FloatLabel from 'primevue/floatlabel'
 import IconField from 'primevue/iconfield'
+import Skeleton from 'primevue/skeleton'
+import ProgressBar from 'primevue/progressbar'
+import Chip from 'primevue/chip'
 import { financeiroApi } from '@/api/financeiro.api'
+import { filtrosExtrasVazios, contarExtras, labelValorComSinal, labelFaixa } from '@/utils/filtros-financeiro'
+import FiltrosLancamentosDialog from '@/components/FiltrosLancamentosDialog.vue'
+import { exportarLancamentosExcel } from '@/utils/exportar-lancamentos'
 import { formatDate } from '@/utils/date'
 import { formatCurrency } from '@/utils/currency'
 import { calcularPeriodo } from '@/utils/periodo'
@@ -22,13 +28,43 @@ import NotaFiscalDialog from '@/components/NotaFiscalDialog.vue'
 
 const TAMANHO_MAX_NOTA = 10 * 1024 * 1024
 
+const CHAVE_FILTROS = 'financeiro.filtros'
+const PERIODO_PADRAO = 'mes_atual'
+
 const { notify } = useNotify()
 
-const periodo = ref(calcularPeriodo('mes_atual'))
+function lerFiltrosSalvos() {
+  try {
+    const salvo = JSON.parse(localStorage.getItem(CHAVE_FILTROS) ?? 'null')
+    if (!salvo) return null
+    const p = salvo.periodo
+    const periodo = ['todos', 'mes_atual', 'mes_anterior'].includes(p?.opcao) ? calcularPeriodo(p.opcao) : p?.label ? p : null
+    return { ...salvo, periodo, extras: { ...filtrosExtrasVazios(), ...salvo.extras } }
+  } catch {
+    return null
+  }
+}
+
+const salvo = lerFiltrosSalvos()
+
+const periodo = ref(salvo?.periodo ?? calcularPeriodo(PERIODO_PADRAO))
 const periodoOpen = ref(false)
-const tipo = ref('todos')
-const contaId = ref(null)
+const tipo = ref(salvo?.tipo ?? 'todos')
+const contaId = ref(salvo?.contaId ?? null)
+const extras = ref(salvo?.extras ?? filtrosExtrasVazios())
+const extrasOpen = ref(false)
 const search = ref('')
+
+watch(
+  [periodo, tipo, contaId, extras],
+  () => {
+    localStorage.setItem(
+      CHAVE_FILTROS,
+      JSON.stringify({ periodo: periodo.value, tipo: tipo.value, contaId: contaId.value, extras: extras.value }),
+    )
+  },
+  { deep: true },
+)
 
 const tipos = [
   { label: 'Todos', value: 'todos' },
@@ -43,8 +79,93 @@ const opcoesConta = computed(() => [
 ])
 
 const loading = ref(false)
+const carregou = ref(false)
 const lancamentos = ref([])
 const resumo = ref({ entradas: 0, saidas: 0, saldo: 0, quantidade: 0 })
+
+const qtdExtras = computed(() => contarExtras(extras.value))
+
+const chips = computed(() => {
+  const lista = []
+  const e = extras.value
+  if (tipo.value !== 'todos') {
+    lista.push({ key: 'tipo', label: tipo.value === 'entrada' ? 'Só entradas' : 'Só saídas', remover: () => (tipo.value = 'todos') })
+  }
+  if (contaId.value) {
+    const conta = opcoesConta.value.find((o) => o.value === contaId.value)
+    lista.push({ key: 'conta', label: conta?.label ?? 'Conta', remover: () => (contaId.value = null) })
+  }
+  if (e.nota) {
+    lista.push({ key: 'nota', label: e.nota === 'com' ? 'Com nota' : 'Sem nota', remover: () => (e.nota = null) })
+  }
+  if (e.documento?.trim()) {
+    lista.push({ key: 'documento', label: `Documento: ${e.documento.trim()}`, remover: () => (e.documento = '') })
+  }
+  if (e.valorMin != null || e.valorMax != null) {
+    lista.push({ key: 'faixa', label: labelFaixa(e), remover: () => Object.assign(e, { valorMin: null, valorMax: null }) })
+  }
+  e.excluirValores.forEach((v) => {
+    lista.push({
+      key: `v${v}`,
+      label: `Sem ${labelValorComSinal(v)}`,
+      classe: v < 0 ? 'chip-saida' : 'chip-entrada',
+      remover: () => e.excluirValores.splice(e.excluirValores.indexOf(v), 1),
+    })
+  })
+  e.excluirTextos.forEach((t) => {
+    lista.push({ key: `t${t}`, label: `Sem "${t}"`, remover: () => e.excluirTextos.splice(e.excluirTextos.indexOf(t), 1) })
+  })
+  if (search.value.trim()) {
+    lista.push({ key: 'busca', label: `Busca: ${search.value.trim()}`, remover: () => (search.value = '') })
+  }
+  return lista
+})
+
+const temFiltroAlemDoPeriodo = computed(() => chips.value.length > 0)
+
+function removerChip(chip) {
+  chip.remover()
+  if (chip.key !== 'busca' && chip.key !== 'tipo' && chip.key !== 'conta') loadData()
+}
+
+function limparFiltros() {
+  periodo.value = calcularPeriodo(PERIODO_PADRAO)
+  tipo.value = 'todos'
+  contaId.value = null
+  extras.value = filtrosExtrasVazios()
+  search.value = ''
+  loadData()
+}
+
+function aplicarExtras(novos) {
+  extras.value = novos
+  loadData()
+}
+
+const mensagemVazia = computed(() =>
+  temFiltroAlemDoPeriodo.value ? 'Nenhum lançamento encontrado com esses filtros' : 'Nenhum lançamento neste período',
+)
+
+const linhasEsqueleto = Array.from({ length: 8 }, (_, i) => ({ id: i }))
+
+const exportando = ref(false)
+
+async function exportarExcel() {
+  exportando.value = true
+  try {
+    const sufixo = periodo.value.inicio ? `${periodo.value.inicio}_a_${periodo.value.fim}` : 'todo-periodo'
+    await exportarLancamentosExcel({
+      lancamentos: lancamentos.value,
+      resumo: resumo.value,
+      filtros: [`Período: ${periodo.value.label}`, ...chips.value.map((c) => c.label)],
+      nomeArquivo: `lancamentos_${sufixo}.xlsx`,
+    })
+  } catch {
+    notify('Erro ao gerar o Excel', 'error')
+  } finally {
+    exportando.value = false
+  }
+}
 
 const opcoesPorPagina = [5, 10, 25, 50, 0].map((v) => ({ label: v ? String(v) : 'Todos', value: v }))
 const porPagina = ref(25)
@@ -57,7 +178,7 @@ watch([porPagina, lancamentos], () => {
 const kpis = computed(() => [
   { label: 'Entradas', valor: formatCurrency(resumo.value.entradas), icon: 'pi pi-arrow-down-left', classe: 'entrada' },
   { label: 'Saídas', valor: formatCurrency(Math.abs(resumo.value.saidas)), icon: 'pi pi-arrow-up-right', classe: 'saida' },
-  { label: 'Saldo do período', valor: formatCurrency(resumo.value.saldo), icon: 'pi pi-wallet', classe: resumo.value.saldo < 0 ? 'saida' : '' },
+  { label: periodo.value.opcao === 'todos' ? 'Saldo' : 'Saldo do período', valor: formatCurrency(resumo.value.saldo), icon: 'pi pi-wallet', classe: resumo.value.saldo < 0 ? 'saida' : '' },
   { label: 'Lançamentos', valor: resumo.value.quantidade, icon: 'pi pi-list', classe: '' },
 ])
 
@@ -65,12 +186,19 @@ let requisicao = 0
 
 async function loadData() {
   const atual = ++requisicao
+  const e = extras.value
   const params = {
-    inicio: periodo.value.inicio,
-    fim: periodo.value.fim,
+    ...(periodo.value.inicio && { inicio: periodo.value.inicio }),
+    ...(periodo.value.fim && { fim: periodo.value.fim }),
     ...(tipo.value !== 'todos' && { tipo: tipo.value }),
     ...(contaId.value && { conta_id: contaId.value }),
     ...(search.value.trim() && { search: search.value.trim() }),
+    ...(e.nota && { nota: e.nota }),
+    ...(e.documento?.trim() && { documento: e.documento.trim() }),
+    ...(e.valorMin != null && { valor_min: e.valorMin }),
+    ...(e.valorMax != null && { valor_max: e.valorMax }),
+    ...(e.excluirValores.length && { excluir_valores: e.excluirValores.join(',') }),
+    ...(e.excluirTextos.length && { excluir_textos: e.excluirTextos.join('|') }),
   }
   loading.value = true
   try {
@@ -81,7 +209,10 @@ async function loadData() {
   } catch {
     if (atual === requisicao) notify('Erro ao carregar os lançamentos', 'error')
   } finally {
-    if (atual === requisicao) loading.value = false
+    if (atual === requisicao) {
+      loading.value = false
+      carregou.value = true
+    }
   }
 }
 
@@ -156,7 +287,7 @@ onMounted(() => {
 
 <template>
   <div class="lancamentos-page">
-    <ListToolbar v-model:search="search" search-placeholder="Buscar por nome ou histórico...">
+    <ListToolbar v-model:search="search" search-placeholder="Buscar por nome, histórico ou documento...">
       <template #filters>
         <Button
           :label="periodo.label"
@@ -165,8 +296,38 @@ onMounted(() => {
           :aria-label="`Filtrar período: ${periodo.label}`"
           @click="periodoOpen = true"
         />
+        <Button
+          label="Mais filtros"
+          icon="pi pi-sliders-h"
+          class="btn-soft"
+          :badge="qtdExtras ? String(qtdExtras) : undefined"
+          :aria-label="qtdExtras ? `Mais filtros (${qtdExtras} ativos)` : 'Mais filtros'"
+          @click="extrasOpen = true"
+        />
+      </template>
+      <template #actions>
+        <Button
+          label="Exportar Excel"
+          icon="pi pi-file-excel"
+          severity="success"
+          :loading="exportando"
+          :disabled="!lancamentos.length || loading"
+          @click="exportarExcel"
+        />
       </template>
     </ListToolbar>
+
+    <div v-if="chips.length" class="chips-ativos">
+      <Chip
+        v-for="c in chips"
+        :key="c.key"
+        :label="c.label"
+        removable
+        :class="c.classe"
+        @remove="removerChip(c)"
+      />
+      <Button label="Limpar filtros" icon="pi pi-filter-slash" severity="danger" class="btn-soft" @click="limparFiltros" />
+    </div>
 
     <div class="filtros-linha">
       <SelectButton v-model="tipo" :options="tipos" optionLabel="label" optionValue="value" :allowEmpty="false" />
@@ -179,71 +340,94 @@ onMounted(() => {
       </FloatLabel>
     </div>
 
-    <div class="kpi-grid">
+    <div class="kpi-grid" :class="{ atualizando: loading && carregou }">
       <div v-for="k in kpis" :key="k.label" class="card kpi-card">
         <div class="kpi-head">
           <span class="kpi-label">{{ k.label }}</span>
           <span class="kpi-icon" :class="k.classe"><i :class="k.icon" /></span>
         </div>
-        <span class="kpi-valor" :class="k.classe">{{ k.valor }}</span>
+        <Skeleton v-if="!carregou" width="70%" height="28px" />
+        <span v-else class="kpi-valor" :class="k.classe">{{ k.valor }}</span>
       </div>
     </div>
 
-    <DataTable
-      v-if="lancamentos.length"
-      :value="lancamentos"
-      dataKey="id"
-      :loading="loading"
-      :paginator="lancamentos.length > opcoesPorPagina[0].value"
-      v-model:first="primeiro"
-      :rows="linhasPorPagina"
-      paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink"
-    >
-      <template #paginatorend>
-        <Select
-          v-model="porPagina"
-          :options="opcoesPorPagina"
-          optionLabel="label"
-          optionValue="value"
-          aria-label="Registros por página"
-          class="por-pagina"
-        />
-      </template>
-      <Column field="data" header="Data" sortable>
-        <template #body="{ data }">{{ formatDate(data.data) }}</template>
-      </Column>
-      <Column field="descricao" header="Descrição">
-        <template #body="{ data }">{{ data.descricao ?? '—' }}</template>
-      </Column>
-      <Column field="historico" header="Histórico">
-        <template #body="{ data }"><span class="historico">{{ data.historico ?? '—' }}</span></template>
-      </Column>
-      <Column field="valor" header="Valor" sortable class="col-valor" headerClass="col-valor">
-        <template #body="{ data }">
-          <span class="valor" :class="data.valor < 0 ? 'saida' : 'entrada'">{{ formatCurrency(data.valor) }}</span>
-        </template>
+    <DataTable v-if="!carregou" :value="linhasEsqueleto" dataKey="id" class="tabela-esqueleto" aria-busy="true">
+      <Column header="Data"><template #body><Skeleton width="80px" /></template></Column>
+      <Column header="Descrição"><template #body><Skeleton width="70%" /></template></Column>
+      <Column header="Histórico"><template #body><Skeleton width="50%" /></template></Column>
+      <Column header="Documento"><template #body><Skeleton width="70px" /></template></Column>
+      <Column header="Valor" class="col-valor" headerClass="col-valor">
+        <template #body><Skeleton width="90px" class="ml-auto" /></template>
       </Column>
       <Column header="Nota" class="col-nota" headerClass="col-nota">
-        <template #body="{ data }">
-          <template v-if="data.valor < 0">
-            <i v-if="enviandoNota === data.id" class="pi pi-spin pi-spinner nota-enviando" aria-label="Enviando nota fiscal" />
-            <IconButton
-              v-else-if="data.nf_nome"
-              icon="pi pi-file"
-              tipo="consulta"
-              aria-label="Ver nota fiscal"
-              @click="verNota(data)"
-            />
-            <IconButton v-else icon="pi pi-paperclip" tipo="grava" aria-label="Anexar nota fiscal" @click="escolherNota(data)" />
-          </template>
-        </template>
+        <template #body><Skeleton shape="circle" size="24px" class="mx-auto" /></template>
       </Column>
     </DataTable>
-    <EmptyState v-else :loading="loading" icon="pi pi-wallet" message="Nenhum lançamento neste período" />
+
+    <div v-else-if="lancamentos.length" class="tabela-wrap" :class="{ atualizando: loading }">
+      <ProgressBar v-if="loading" mode="indeterminate" class="barra-carregando" />
+      <DataTable
+        :value="lancamentos"
+        dataKey="id"
+        :paginator="lancamentos.length > opcoesPorPagina[0].value"
+        v-model:first="primeiro"
+        :rows="linhasPorPagina"
+        paginatorTemplate="FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink"
+      >
+        <template #paginatorend>
+          <Select
+            v-model="porPagina"
+            :options="opcoesPorPagina"
+            optionLabel="label"
+            optionValue="value"
+            aria-label="Registros por página"
+            class="por-pagina"
+          />
+        </template>
+        <Column field="data" header="Data" sortable>
+          <template #body="{ data }">{{ formatDate(data.data) }}</template>
+        </Column>
+        <Column field="descricao" header="Descrição">
+          <template #body="{ data }">{{ data.descricao ?? '—' }}</template>
+        </Column>
+        <Column field="historico" header="Histórico">
+          <template #body="{ data }"><span class="historico">{{ data.historico ?? '—' }}</span></template>
+        </Column>
+        <Column field="documento" header="Documento" class="col-documento">
+          <template #body="{ data }">{{ data.documento ?? '—' }}</template>
+        </Column>
+        <Column field="valor" header="Valor" sortable class="col-valor" headerClass="col-valor">
+          <template #body="{ data }">
+            <span class="valor" :class="data.valor < 0 ? 'saida' : 'entrada'">{{ formatCurrency(data.valor) }}</span>
+          </template>
+        </Column>
+        <Column header="Nota" class="col-nota" headerClass="col-nota">
+          <template #body="{ data }">
+            <template v-if="data.valor < 0">
+              <i v-if="enviandoNota === data.id" class="pi pi-spin pi-spinner nota-enviando" aria-label="Enviando nota fiscal" />
+              <IconButton
+                v-else-if="data.nf_nome"
+                icon="pi pi-file"
+                tipo="consulta"
+                aria-label="Ver nota fiscal"
+                @click="verNota(data)"
+              />
+              <IconButton v-else icon="pi pi-paperclip" tipo="grava" aria-label="Anexar nota fiscal" @click="escolherNota(data)" />
+            </template>
+          </template>
+        </Column>
+      </DataTable>
+    </div>
+    <EmptyState v-else :loading="loading" icon="pi pi-wallet" :message="mensagemVazia">
+      <template v-if="temFiltroAlemDoPeriodo" #action>
+        <Button label="Limpar filtros" icon="pi pi-filter-slash" severity="danger" class="btn-soft" @click="limparFiltros" />
+      </template>
+    </EmptyState>
 
     <input ref="inputNota" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" hidden @change="onNotaSelecionada" />
 
     <FiltroPeriodoFinanceiroDialog v-model="periodoOpen" :opcao="periodo.opcao" @apply="aplicarPeriodo" />
+    <FiltrosLancamentosDialog v-model="extrasOpen" :filtros="extras" @apply="aplicarExtras" />
     <NotaFiscalDialog
       v-model="notaDialogOpen"
       :lancamento="notaAberta"
@@ -272,6 +456,51 @@ onMounted(() => {
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
+}
+
+.chips-ativos {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: -8px;
+}
+
+.chip-entrada {
+  color: var(--p-green-700);
+}
+
+.chip-saida {
+  color: var(--p-red-700);
+}
+
+.kpi-grid,
+.tabela-wrap :deep(.p-datatable) {
+  transition: opacity 0.15s;
+}
+
+.kpi-grid.atualizando,
+.tabela-wrap.atualizando :deep(.p-datatable) {
+  opacity: 0.55;
+}
+
+.tabela-wrap {
+  position: relative;
+  min-width: 0;
+}
+
+.barra-carregando {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  height: 3px;
+  border-radius: 0;
+}
+
+.tabela-wrap.atualizando {
+  pointer-events: none;
 }
 
 .filtro-conta {
@@ -367,6 +596,11 @@ onMounted(() => {
 :deep(.col-valor) {
   text-align: right;
   white-space: nowrap;
+}
+
+:deep(.col-documento) {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 :deep(.col-nota) {

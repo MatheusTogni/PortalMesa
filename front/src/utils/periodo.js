@@ -8,8 +8,9 @@ function periodoDoMes(d) {
   return { inicio: toISODate(inicio), fim: toISODate(fim), label: `${MESES[d.getMonth()]}/${d.getFullYear()}` }
 }
 
-// opcao: mes_atual | mes_anterior | mes | dia | personalizado → { opcao, inicio, fim (AAAA-MM-DD), label }
+// opcao: todos | mes_atual | mes_anterior | mes | dia | personalizado → { opcao, inicio, fim (AAAA-MM-DD ou null), label }
 export function calcularPeriodo(opcao, valores = {}) {
+  if (opcao === 'todos') return { opcao, inicio: null, fim: null, label: 'Todo o período' }
   const hoje = new Date()
   if (opcao === 'mes_atual') return { opcao, ...periodoDoMes(hoje), label: 'Este mês' }
   if (opcao === 'mes_anterior') {

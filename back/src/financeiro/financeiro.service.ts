@@ -240,20 +240,41 @@ export class FinanceiroService {
   }
 
   private filtro(dto: ListarLancamentosDto) {
-    const where = ['l.data BETWEEN $1 AND $2'];
-    const params: unknown[] = [dto.inicio, dto.fim];
+    const where = ['TRUE'];
+    const params: unknown[] = [];
+    const param = (valor: unknown) => {
+      params.push(valor);
+      return `$${params.length}`;
+    };
+    if (dto.inicio) where.push(`l.data >= ${param(dto.inicio)}`);
+    if (dto.fim) where.push(`l.data <= ${param(dto.fim)}`);
     if (dto.tipo === 'entrada') where.push('l.valor > 0');
     if (dto.tipo === 'saida') where.push('l.valor < 0');
-    if (dto.conta_id) {
-      params.push(dto.conta_id);
-      where.push(`l.conta_id = $${params.length}`);
+    if (dto.conta_id) where.push(`l.conta_id = ${param(dto.conta_id)}`);
+    if (dto.nota === 'com') where.push('l.nf_arquivo IS NOT NULL');
+    if (dto.nota === 'sem') where.push('l.valor < 0 AND l.nf_arquivo IS NULL');
+    if (dto.valor_min) where.push(`ABS(l.valor) >= ${param(dto.valor_min)}`);
+    if (dto.valor_max) where.push(`ABS(l.valor) <= ${param(dto.valor_max)}`);
+    if (dto.excluir_valores) {
+      where.push(`l.valor <> ALL(${param(dto.excluir_valores.split(','))}::numeric[])`);
     }
+    const textos = (dto.excluir_textos ?? '')
+      .split('|')
+      .map((t) => t.trim())
+      .filter(Boolean)
+      .map((t) => `%${t}%`);
+    if (textos.length) {
+      const p = param(textos);
+      where.push(
+        `NOT (COALESCE(l.descricao, '') ILIKE ANY(${p}::text[]) OR COALESCE(l.historico, '') ILIKE ANY(${p}::text[]))`,
+      );
+    }
+    const documento = dto.documento?.trim();
+    if (documento) where.push(`l.documento ILIKE ${param(`%${documento}%`)}`);
     const termo = dto.search?.trim();
     if (termo) {
-      params.push(`%${termo}%`);
-      where.push(
-        `(l.descricao ILIKE $${params.length} OR l.historico ILIKE $${params.length})`,
-      );
+      const p = param(`%${termo}%`);
+      where.push(`(l.descricao ILIKE ${p} OR l.historico ILIKE ${p} OR l.documento ILIKE ${p})`);
     }
     return { where: where.join(' AND '), params };
   }

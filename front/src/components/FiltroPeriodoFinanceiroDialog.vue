@@ -22,6 +22,7 @@ const opcoes = [
   { label: 'Escolher mês', value: 'mes', icon: 'pi pi-calendar' },
   { label: 'Um dia', value: 'dia', icon: 'pi pi-calendar-clock' },
   { label: 'Personalizado', value: 'personalizado', icon: 'pi pi-sliders-h' },
+  { label: 'Todo o período', value: 'todos', icon: 'pi pi-history' },
 ]
 
 const selecionada = ref(props.opcao)
@@ -46,7 +47,7 @@ function aplicar(opcao, valores) {
 
 function selecionar(value) {
   selecionada.value = value
-  if (value === 'mes_atual' || value === 'mes_anterior') aplicar(value)
+  if (['todos', 'mes_atual', 'mes_anterior'].includes(value)) aplicar(value)
 }
 
 const podeBuscar = computed(() => {

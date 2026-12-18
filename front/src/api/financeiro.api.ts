@@ -58,11 +58,17 @@ export interface ResumoLancamentos {
 }
 
 export interface FiltroLancamentos {
-  inicio: string
-  fim: string
+  inicio?: string
+  fim?: string
   tipo?: 'entrada' | 'saida'
   search?: string
   conta_id?: string
+  nota?: 'com' | 'sem'
+  documento?: string
+  valor_min?: number
+  valor_max?: number
+  excluir_valores?: string
+  excluir_textos?: string
 }
 
 function formArquivo(arquivo: File) {
