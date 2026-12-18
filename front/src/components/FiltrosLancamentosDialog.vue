@@ -7,17 +7,21 @@ import InputNumber from 'primevue/inputnumber'
 import InputText from 'primevue/inputtext'
 import FloatLabel from 'primevue/floatlabel'
 import IconField from 'primevue/iconfield'
+import Select from 'primevue/select'
 import Chip from 'primevue/chip'
 import CampoIcone from '@/components/CampoIcone.vue'
 import IconButton from '@/components/IconButton.vue'
-import { filtrosExtrasVazios, labelValorComSinal } from '@/utils/filtros-financeiro'
+import { filtrosExtrasVazios, labelValorComSinal, opcoesDeConta } from '@/utils/filtros-financeiro'
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },
   filtros: { type: Object, required: true },
+  contas: { type: Array, default: () => [] },
 })
 
 const emit = defineEmits(['update:modelValue', 'apply'])
+
+const opcoesConta = computed(() => opcoesDeConta(props.contas))
 
 const opcoesNota = [
   { label: 'Todas', value: null },
@@ -83,6 +87,17 @@ function aplicar() {
     <template #closebutton>
       <IconButton icon="pi pi-times" aria-label="Fechar" @click="visible = false" />
     </template>
+
+    <section class="secao">
+      <h3 class="secao-titulo">Conta</h3>
+      <FloatLabel variant="in">
+        <IconField>
+          <CampoIcone campo="conta_bancaria" />
+          <Select inputId="filtroConta" v-model="form.conta" :options="opcoesConta" optionLabel="label" optionValue="value" fluid />
+        </IconField>
+        <label for="filtroConta">Conta</label>
+      </FloatLabel>
+    </section>
 
     <section class="secao">
       <h3 class="secao-titulo">Nota fiscal</h3>

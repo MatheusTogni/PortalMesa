@@ -68,6 +68,9 @@ function arquivoObrigatorio(file?: Express.Multer.File): Express.Multer.File {
   return file;
 }
 
+// Consultas também liberadas para o usuário só leitura; o resto exige admin.
+const LEITURA = ['admin', 'financeiro_leitura'];
+
 @Controller('financeiro')
 @RequireModulo('admin')
 export class FinanceiroController {
@@ -101,16 +104,19 @@ export class FinanceiroController {
   }
 
   @Get('contas')
+  @RequireModulo(...LEITURA)
   listContas() {
     return this.service.listContas();
   }
 
   @Get('lancamentos')
+  @RequireModulo(...LEITURA)
   listLancamentos(@Query() query: ListarLancamentosDto) {
     return this.service.listLancamentos(query);
   }
 
   @Get('lancamentos/resumo')
+  @RequireModulo(...LEITURA)
   resumo(@Query() query: ListarLancamentosDto) {
     return this.service.resumo(query);
   }
@@ -137,6 +143,7 @@ export class FinanceiroController {
   }
 
   @Get('lancamentos/:id/notas')
+  @RequireModulo(...LEITURA)
   listNotas(@Param('id', ParseUUIDPipe) id: string) {
     return this.service.listNotas(id);
   }
@@ -150,6 +157,7 @@ export class FinanceiroController {
   }
 
   @Get('notas/:notaId/arquivo')
+  @RequireModulo(...LEITURA)
   async baixarNota(@Param('notaId', ParseUUIDPipe) notaId: string, @Res() res: Response) {
     const nota = await this.service.arquivoNota(notaId);
     res.type(nota.mime_type);

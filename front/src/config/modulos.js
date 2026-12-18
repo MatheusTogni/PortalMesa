@@ -34,6 +34,14 @@ export const modulosConfig = {
     avatarGradient: 'linear-gradient(135deg, #059669, #047857)',
     icone: 'pi pi-wallet',
   },
+  // Permissão (não é item de menu próprio): vê só Financeiro > Lançamentos, sem alterar nada.
+  financeiro_leitura: {
+    label: 'Financeiro (consulta)',
+    cor: '#059669',
+    corRgb: '5,150,105',
+    avatarGradient: 'linear-gradient(135deg, #059669, #047857)',
+    icone: 'pi pi-eye',
+  },
   admin: {
     label: 'Configurações',
     cor: '#B91C1C',

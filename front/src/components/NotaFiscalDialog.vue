@@ -15,6 +15,7 @@ const props = defineProps({
   versao: { type: Number, default: 0 },
   enviando: { type: Boolean, default: false },
   progresso: { type: String, default: '' },
+  somenteLeitura: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['update:modelValue', 'adicionar', 'alteradas'])
@@ -172,8 +173,9 @@ function confirmarExclusao() {
 
     <template #footer>
       <div class="acoes">
-        <Button label="Excluir" icon="pi pi-trash" severity="danger" class="btn-soft" :disabled="!atual" @click="confirmarExclusao" />
+        <Button v-if="!somenteLeitura" label="Excluir" icon="pi pi-trash" severity="danger" class="btn-soft" :disabled="!atual" @click="confirmarExclusao" />
         <Button
+          v-if="!somenteLeitura"
           :label="enviando ? progresso || 'Enviando' : 'Adicionar arquivos'"
           icon="pi pi-plus"
           severity="success"

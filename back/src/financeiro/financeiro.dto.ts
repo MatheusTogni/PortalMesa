@@ -41,7 +41,7 @@ export class SalvarLancamentoManualDto {
   @MaxLength(60)
   documento?: string | null;
 
-  // Ausente ou null = dinheiro.
+  // Ausente ou null = sem conta do banco.
   @IsOptional()
   @IsUUID()
   conta_id?: string | null;
@@ -65,8 +65,8 @@ export class ListarLancamentosDto {
   @MaxLength(100)
   search?: string;
 
-  // UUID da conta ou "dinheiro" (lançamentos manuais sem conta).
-  @ValidateIf((o: ListarLancamentosDto) => o.conta_id != null && o.conta_id !== 'dinheiro')
+  // UUID da conta ou "manual" (todos os lançamentos manuais).
+  @ValidateIf((o: ListarLancamentosDto) => o.conta_id != null && o.conta_id !== 'manual')
   @IsUUID()
   conta_id?: string;
 

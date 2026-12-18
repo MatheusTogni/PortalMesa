@@ -364,7 +364,7 @@ export class FinanceiroService {
     if (dto.fim) where.push(`l.data <= ${param(dto.fim)}`);
     if (dto.tipo === 'entrada') where.push('l.valor > 0');
     if (dto.tipo === 'saida') where.push('l.valor < 0');
-    if (dto.conta_id === 'dinheiro') where.push('l.conta_id IS NULL');
+    if (dto.conta_id === 'manual') where.push(`l.origem = 'manual'`);
     else if (dto.conta_id) where.push(`l.conta_id = ${param(dto.conta_id)}`);
     const temNota = 'EXISTS (SELECT 1 FROM fin_lancamentos_notas n WHERE n.lancamento_id = l.id)';
     if (dto.nota === 'com') where.push(temNota);

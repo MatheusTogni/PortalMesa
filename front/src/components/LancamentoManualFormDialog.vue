@@ -44,14 +44,14 @@ const loading = ref(false)
 const initialValues = ref({ descricao: '', valor: null, historico: '', documento: '' })
 // Fora do Form: SelectButton, Select e DatePicker só exibem o valor recebido por v-model.
 const tipo = ref('saida')
-// O Select não mostra opção com valor null; 'dinheiro' vira conta_id null ao salvar.
-const DINHEIRO = 'dinheiro'
-const contaId = ref(DINHEIRO)
+// O Select não mostra opção com valor null; 'manual' (sem conta do banco) vira conta_id null ao salvar.
+const SEM_CONTA = 'manual'
+const contaId = ref(SEM_CONTA)
 const data = ref(new Date())
 const hoje = new Date()
 
 const opcoesConta = computed(() => [
-  { label: 'Dinheiro', value: DINHEIRO },
+  { label: 'Manual', value: SEM_CONTA },
   ...props.contas.map((c) => ({ label: `Ag. ${c.agencia} · C/C ${c.conta}`, value: c.id })),
 ])
 
@@ -76,7 +76,7 @@ watch(
       documento: l?.documento ?? '',
     }
     tipo.value = l && l.valor > 0 ? 'entrada' : 'saida'
-    contaId.value = l?.conta_id ?? DINHEIRO
+    contaId.value = l?.conta_id ?? SEM_CONTA
     data.value = l ? parseLocalDate(l.data) : new Date()
   },
 )
@@ -95,7 +95,7 @@ async function handleSubmit({ valid, values }) {
       descricao: values.descricao.trim(),
       historico: values.historico?.trim() || null,
       documento: values.documento?.trim() || null,
-      conta_id: contaId.value === DINHEIRO ? null : contaId.value,
+      conta_id: contaId.value === SEM_CONTA ? null : contaId.value,
     }
     const { data: salvo } = isEditing.value
       ? await financeiroApi.atualizarManual(props.lancamento.id, payload)

@@ -82,7 +82,7 @@ const router = createRouter({
         {
           path: 'financeiro',
           component: () => import('@/pages/financeiro/LancamentosPage.vue'),
-          meta: { modulo: 'admin', title: 'Lançamentos' },
+          meta: { modulos: ['admin', 'financeiro_leitura'], title: 'Lançamentos' },
         },
         {
           path: 'financeiro/importar',
@@ -128,6 +128,8 @@ router.beforeEach((to) => {
   if (to.path === '/login' && auth.isAuthenticated) return '/'
   // Vendedor de evento (só esse módulo) vai direto para a tela de venda.
   if (to.path === '/' && auth.user?.modulos?.length === 1 && auth.hasModulo('eventos')) return '/eventos'
+  // Consulta do financeiro (só esse módulo): o Início não teria nada para ele.
+  if (to.path === '/' && auth.user?.modulos?.length === 1 && auth.hasModulo('financeiro_leitura')) return '/financeiro'
   if (to.meta.modulo && !auth.hasModulo(to.meta.modulo)) return '/'
   if (to.meta.modulos && !to.meta.modulos.some((m) => auth.hasModulo(m))) return '/'
 })

@@ -56,15 +56,15 @@ const navItems = computed(() => [
     icon: modulosConfig.eventos.icone,
     to: '/eventos',
   },
-  auth.hasModulo('admin') && {
+  (auth.hasModulo('admin') || auth.hasModulo('financeiro_leitura')) && {
     modulo: 'financeiro',
     label: modulosConfig.financeiro.label,
     icon: modulosConfig.financeiro.icone,
     to: '/financeiro',
     submenus: [
       { label: 'Lançamentos', icon: 'pi pi-list', to: '/financeiro' },
-      { label: 'Importar e Lançar', icon: 'pi pi-file-import', to: '/financeiro/importar' },
-    ],
+      auth.hasModulo('admin') && { label: 'Importar e Lançar', icon: 'pi pi-file-import', to: '/financeiro/importar' },
+    ].filter(Boolean),
   },
   auth.hasModulo('admin') && {
     modulo: 'admin',

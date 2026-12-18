@@ -15,7 +15,7 @@ CREATE TABLE sis_usuarios (
   created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- modulo aceito hoje pela API: 'roupas' | 'social' | 'oficinas' | 'eventos' | 'admin' (back/src/admin/admin.dto.ts)
+-- modulo aceito hoje pela API: 'roupas' | 'social' | 'oficinas' | 'eventos' | 'admin' | 'financeiro_leitura' (back/src/admin/admin.dto.ts)
 CREATE TABLE sis_usuarios_modulos (
   usuario_id UUID NOT NULL REFERENCES sis_usuarios(id) ON DELETE CASCADE,
   modulo     VARCHAR(30) NOT NULL,
@@ -255,7 +255,7 @@ CREATE TABLE fin_importacoes (
 
 -- O FITID da Sicoob é data + valor + sequência e pode repetir entre entrada e saída do mesmo valor no
 -- mesmo dia, por isso a chave inclui o valor. Movimentos do dia da importação não são gravados.
--- origem 'manual' = lançado na tela (ex.: pago em dinheiro): sem importação nem FITID; conta_id NULL = dinheiro.
+-- origem 'manual' = lançado na tela (ex.: pago em dinheiro): sem importação nem FITID; conta_id NULL = sem conta do banco.
 CREATE TABLE fin_lancamentos (
   id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   origem        TEXT NOT NULL DEFAULT 'ofx' CHECK (origem IN ('ofx', 'manual')),

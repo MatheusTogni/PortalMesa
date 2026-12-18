@@ -5,23 +5,28 @@ import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
 import SelectButton from 'primevue/selectbutton'
 import Select from 'primevue/select'
-import FloatLabel from 'primevue/floatlabel'
-import IconField from 'primevue/iconfield'
 import Skeleton from 'primevue/skeleton'
 import ProgressBar from 'primevue/progressbar'
 import Chip from 'primevue/chip'
 import { financeiroApi } from '@/api/financeiro.api'
-import { filtrosExtrasVazios, contarExtras, labelValorComSinal, labelFaixa } from '@/utils/filtros-financeiro'
+import {
+  filtrosExtrasVazios,
+  contarExtras,
+  labelValorComSinal,
+  labelFaixa,
+  opcoesDeConta,
+  TODAS_CONTAS,
+} from '@/utils/filtros-financeiro'
 import FiltrosLancamentosDialog from '@/components/FiltrosLancamentosDialog.vue'
 import { exportarLancamentosExcel } from '@/utils/exportar-lancamentos'
 import { formatDate } from '@/utils/date'
 import { formatCurrency } from '@/utils/currency'
 import { calcularPeriodo } from '@/utils/periodo'
 import { useNotify } from '@/composables/useNotify'
+import { useAuthStore } from '@/stores/auth.store'
 import { useDebounce } from '@/composables/useDebounce'
 import ListToolbar from '@/components/ListToolbar.vue'
 import EmptyState from '@/components/EmptyState.vue'
-import CampoIcone from '@/components/CampoIcone.vue'
 import FiltroPeriodoFinanceiroDialog from '@/components/FiltroPeriodoFinanceiroDialog.vue'
 import IconButton from '@/components/IconButton.vue'
 import NotaFiscalDialog from '@/components/NotaFiscalDialog.vue'
@@ -32,6 +37,9 @@ const CHAVE_FILTROS = 'financeiro.filtros'
 const PERIODO_PADRAO = 'mes_atual'
 
 const { notify } = useNotify()
+const auth = useAuthStore()
+// Usuário "financeiro_leitura" só consulta: não anexa nem exclui nota fiscal.
+const podeEditar = computed(() => auth.hasModulo('admin'))
 
 function lerFiltrosSalvos() {
   try {
@@ -39,7 +47,10 @@ function lerFiltrosSalvos() {
     if (!salvo) return null
     const p = salvo.periodo
     const periodo = ['todos', 'mes_atual', 'mes_anterior'].includes(p?.opcao) ? calcularPeriodo(p.opcao) : p?.label ? p : null
-    return { ...salvo, periodo, extras: { ...filtrosExtrasVazios(), ...salvo.extras } }
+    const extras = { ...filtrosExtrasVazios(), ...salvo.extras }
+    if (salvo.contaId && salvo.contaId !== TODAS_CONTAS && extras.conta === TODAS_CONTAS) extras.conta = salvo.contaId
+    if (extras.conta === 'dinheiro') extras.conta = 'manual'
+    return { ...salvo, periodo, extras }
   } catch {
     return null
   }
@@ -50,19 +61,16 @@ const salvo = lerFiltrosSalvos()
 const periodo = ref(salvo?.periodo ?? calcularPeriodo(PERIODO_PADRAO))
 const periodoOpen = ref(false)
 const tipo = ref(salvo?.tipo ?? 'todos')
-// O Select não trata opção com valor null como preenchida (o rótulo ficava por cima); 'todas' = sem filtro.
-const TODAS_CONTAS = 'todas'
-const contaId = ref(salvo?.contaId ?? TODAS_CONTAS)
 const extras = ref(salvo?.extras ?? filtrosExtrasVazios())
 const extrasOpen = ref(false)
 const search = ref('')
 
 watch(
-  [periodo, tipo, contaId, extras],
+  [periodo, tipo, extras],
   () => {
     localStorage.setItem(
       CHAVE_FILTROS,
-      JSON.stringify({ periodo: periodo.value, tipo: tipo.value, contaId: contaId.value, extras: extras.value }),
+      JSON.stringify({ periodo: periodo.value, tipo: tipo.value, extras: extras.value }),
     )
   },
   { deep: true },
@@ -75,11 +83,7 @@ const tipos = [
 ]
 
 const contas = ref([])
-const opcoesConta = computed(() => [
-  { label: 'Todas as contas', value: TODAS_CONTAS },
-  { label: 'Dinheiro', value: 'dinheiro' },
-  ...contas.value.map((c) => ({ label: `Ag. ${c.agencia} · C/C ${c.conta}`, value: c.id })),
-])
+const opcoesConta = computed(() => opcoesDeConta(contas.value))
 
 const loading = ref(false)
 const carregou = ref(false)
@@ -94,9 +98,9 @@ const chips = computed(() => {
   if (tipo.value !== 'todos') {
     lista.push({ key: 'tipo', label: tipo.value === 'entrada' ? 'Só entradas' : 'Só saídas', remover: () => (tipo.value = 'todos') })
   }
-  if (contaId.value !== TODAS_CONTAS) {
-    const conta = opcoesConta.value.find((o) => o.value === contaId.value)
-    lista.push({ key: 'conta', label: conta?.label ?? 'Conta', remover: () => (contaId.value = TODAS_CONTAS) })
+  if (e.conta !== TODAS_CONTAS) {
+    const conta = opcoesConta.value.find((o) => o.value === e.conta)
+    lista.push({ key: 'conta', label: conta?.label ?? 'Conta', remover: () => (e.conta = TODAS_CONTAS) })
   }
   if (e.nota) {
     lista.push({ key: 'nota', label: e.nota === 'com' ? 'Com nota' : 'Sem nota', remover: () => (e.nota = null) })
@@ -128,13 +132,12 @@ const temFiltroAlemDoPeriodo = computed(() => chips.value.length > 0)
 
 function removerChip(chip) {
   chip.remover()
-  if (chip.key !== 'busca' && chip.key !== 'tipo' && chip.key !== 'conta') loadData()
+  if (chip.key !== 'busca' && chip.key !== 'tipo') loadData()
 }
 
 function limparFiltros() {
   periodo.value = calcularPeriodo(PERIODO_PADRAO)
   tipo.value = 'todos'
-  contaId.value = TODAS_CONTAS
   extras.value = filtrosExtrasVazios()
   search.value = ''
   loadData()
@@ -194,7 +197,7 @@ async function loadData() {
     ...(periodo.value.inicio && { inicio: periodo.value.inicio }),
     ...(periodo.value.fim && { fim: periodo.value.fim }),
     ...(tipo.value !== 'todos' && { tipo: tipo.value }),
-    ...(contaId.value !== TODAS_CONTAS && { conta_id: contaId.value }),
+    ...(e.conta !== TODAS_CONTAS && { conta_id: e.conta }),
     ...(search.value.trim() && { search: search.value.trim() }),
     ...(e.nota && { nota: e.nota }),
     ...(e.documento?.trim() && { documento: e.documento.trim() }),
@@ -222,7 +225,7 @@ async function loadData() {
 const buscarComAtraso = useDebounce(loadData)
 
 watch(search, buscarComAtraso)
-watch([tipo, contaId], loadData)
+watch(tipo, loadData)
 
 function aplicarPeriodo(novo) {
   periodo.value = novo
@@ -353,13 +356,6 @@ onMounted(() => {
 
     <div class="filtros-linha">
       <SelectButton v-model="tipo" :options="tipos" optionLabel="label" optionValue="value" :allowEmpty="false" />
-      <FloatLabel v-if="contas.length" variant="in" class="filtro-conta">
-        <IconField>
-          <CampoIcone campo="conta_bancaria" />
-          <Select id="filtroConta" v-model="contaId" :options="opcoesConta" optionLabel="label" optionValue="value" fluid />
-        </IconField>
-        <label for="filtroConta">Conta</label>
-      </FloatLabel>
     </div>
 
     <div class="kpi-grid" :class="{ atualizando: loading && carregou }">
@@ -414,9 +410,9 @@ onMounted(() => {
             <span class="descricao">
               <span
                 v-if="data.origem === 'manual'"
-                v-tooltip.top="'Lançamento manual: edite ou exclua em Importar e Lançar'"
+                v-tooltip.top="podeEditar ? 'Lançamento manual: edite ou exclua em Importar e Lançar' : 'Lançamento manual'"
                 class="tag-manual"
-              >{{ data.conta_id ? 'Manual' : 'Dinheiro' }}</span>
+              >Manual</span>
               <span class="descricao-texto">{{ data.descricao ?? '—' }}</span>
             </span>
           </template>
@@ -450,7 +446,14 @@ onMounted(() => {
                 />
                 <span v-if="data.qtd_notas > 1" class="nota-qtd">{{ data.qtd_notas }}</span>
               </span>
-              <IconButton v-else icon="pi pi-paperclip" tipo="grava" aria-label="Anexar nota fiscal" @click="escolherNota(data)" />
+              <IconButton
+                v-else-if="podeEditar"
+                icon="pi pi-paperclip"
+                tipo="grava"
+                aria-label="Anexar nota fiscal"
+                @click="escolherNota(data)"
+              />
+              <span v-else v-tooltip.top="'Sem nota fiscal'" class="sem-nota" aria-label="Sem nota fiscal">—</span>
             </template>
           </template>
         </Column>
@@ -472,8 +475,9 @@ onMounted(() => {
     />
 
     <FiltroPeriodoFinanceiroDialog v-model="periodoOpen" :opcao="periodo.opcao" @apply="aplicarPeriodo" />
-    <FiltrosLancamentosDialog v-model="extrasOpen" :filtros="extras" @apply="aplicarExtras" />
+    <FiltrosLancamentosDialog v-model="extrasOpen" :filtros="extras" :contas="contas" @apply="aplicarExtras" />
     <NotaFiscalDialog
+      :somente-leitura="!podeEditar"
       v-model="notaDialogOpen"
       :lancamento="notaAberta"
       :versao="versaoNota"
@@ -547,10 +551,6 @@ onMounted(() => {
 
 .tabela-wrap.atualizando {
   pointer-events: none;
-}
-
-.filtro-conta {
-  min-width: 260px;
 }
 
 .kpi-grid {
@@ -710,6 +710,13 @@ onMounted(() => {
   pointer-events: none;
 }
 
+.sem-nota {
+  display: inline-flex;
+  width: 36px;
+  justify-content: center;
+  color: var(--p-text-muted-color);
+}
+
 .nota-enviando {
   display: inline-flex;
   width: 36px;
@@ -738,11 +745,6 @@ onMounted(() => {
 
   .kpi-valor {
     font-size: 20px;
-  }
-
-  .filtro-conta {
-    min-width: 0;
-    width: 100%;
   }
 }
 </style>
