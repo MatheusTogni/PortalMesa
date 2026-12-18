@@ -271,6 +271,8 @@ function confirmarExclusao() {
   justify-content: flex-end;
   gap: 8px;
   width: 100%;
+  padding-top: 16px;
+  border-top: 1px solid var(--p-content-border-color);
 }
 
 @media (max-width: 480px) {
