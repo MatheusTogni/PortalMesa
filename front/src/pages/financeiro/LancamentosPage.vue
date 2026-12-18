@@ -306,7 +306,7 @@ onMounted(() => {
 
 <template>
   <div class="lancamentos-page">
-    <ListToolbar v-model:search="search" search-placeholder="Buscar por nome, histórico ou documento...">
+    <ListToolbar v-model:search="search" search-placeholder="Buscar por nome, histórico, documento ou valor...">
       <template #filters>
         <Button
           :label="periodo.label"

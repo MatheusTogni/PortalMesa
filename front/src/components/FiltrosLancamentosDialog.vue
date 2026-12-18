@@ -25,6 +25,9 @@ const opcoesNota = [
   { label: 'Sem nota', value: 'sem' },
 ]
 
+// structuredClone recusa os proxies reativos do Vue; os filtros só têm números, textos e listas.
+const copiar = (filtros) => JSON.parse(JSON.stringify(filtros))
+
 const form = ref(filtrosExtrasVazios())
 const novoValor = ref(null)
 const novoTexto = ref('')
@@ -39,7 +42,7 @@ const faixaInvalida = computed(
 )
 
 function aoAbrir() {
-  form.value = structuredClone({ ...filtrosExtrasVazios(), ...props.filtros })
+  form.value = copiar({ ...filtrosExtrasVazios(), ...props.filtros })
   novoValor.value = null
   novoTexto.value = ''
 }
@@ -69,7 +72,7 @@ function aplicar() {
   adicionarValor()
   adicionarTexto()
   form.value.documento = form.value.documento.trim()
-  emit('apply', structuredClone(form.value))
+  emit('apply', copiar(form.value))
   visible.value = false
 }
 </script>
@@ -220,6 +223,12 @@ function aplicar() {
   display: flex;
   align-items: center;
   gap: 4px;
+}
+
+/* O style.css dá margem ao primeiro campo do diálogo; aqui os campos ficam lado a lado e devem alinhar. */
+.secao .linha-dupla > .p-floatlabel:first-child,
+.secao .linha-adicionar > .p-floatlabel:first-child {
+  margin-top: 0;
 }
 
 .chips {

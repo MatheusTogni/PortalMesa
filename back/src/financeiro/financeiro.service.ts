@@ -19,6 +19,17 @@ type Analise = {
   ignoradosHoje: number;
 };
 
+// Lê um valor digitado na busca em formato brasileiro: "30", "30,5", "1.059,00", "R$ 852,52", "-30".
+function valorDaBusca(termo: string): { numero: string; centavos: boolean } | null {
+  const t = termo.replace(/r\$/i, '').replace(/\s/g, '').replace(/^[-+]/, '');
+  let numero: string;
+  if (/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(t)) numero = t.replace(/\./g, '').replace(',', '.');
+  else if (/^\d+(,\d{1,2})?$/.test(t)) numero = t.replace(',', '.');
+  else if (/^\d+\.\d{1,2}$/.test(t)) numero = t;
+  else return null;
+  return { numero, centavos: numero.includes('.') };
+}
+
 const chave = (l: { fitid: string; valor: number | string }) =>
   `${l.fitid}|${Number(l.valor).toFixed(2)}`;
 
@@ -289,7 +300,16 @@ export class FinanceiroService {
     const termo = dto.search?.trim();
     if (termo) {
       const p = param(`%${termo}%`);
-      where.push(`(l.descricao ILIKE ${p} OR l.historico ILIKE ${p} OR l.documento ILIKE ${p})`);
+      const condicoes = [`l.descricao ILIKE ${p}`, `l.historico ILIKE ${p}`, `l.documento ILIKE ${p}`];
+      const valor = valorDaBusca(termo);
+      if (valor) {
+        // "852,52" acha esse valor exato; "852" acha de 852,00 a 852,99. Sem olhar o sinal.
+        const v = param(valor.numero);
+        condicoes.push(
+          valor.centavos ? `ABS(l.valor) = ${v}` : `(ABS(l.valor) >= ${v} AND ABS(l.valor) < ${v} + 1)`,
+        );
+      }
+      where.push(`(${condicoes.join(' OR ')})`);
     }
     return { where: where.join(' AND '), params };
   }
