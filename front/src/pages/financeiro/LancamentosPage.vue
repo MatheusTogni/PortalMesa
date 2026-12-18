@@ -317,7 +317,10 @@ onMounted(() => {
 
 <template>
   <div class="lancamentos-page">
-    <ListToolbar v-model:search="search" search-placeholder="Buscar por nome, histórico, documento ou valor...">
+    <ListToolbar
+      v-model:search="search"
+      :search-placeholder="telaEstreita ? 'Buscar...' : 'Buscar por nome, histórico, documento ou valor...'"
+    >
       <template #filters>
         <Button
           :label="periodo.label"
@@ -334,12 +337,11 @@ onMounted(() => {
           :aria-label="qtdExtras ? `Mais filtros (${qtdExtras} ativos)` : 'Mais filtros'"
           @click="extrasOpen = true"
         />
-      </template>
-      <template #actions>
         <Button
           label="Exportar Excel"
           icon="pi pi-file-excel"
           severity="success"
+          aria-label="Exportar Excel"
           :loading="exportando"
           :disabled="!lancamentos.length || loading"
           @click="exportarExcel"
@@ -356,7 +358,14 @@ onMounted(() => {
         :class="c.classe"
         @remove="removerChip(c)"
       />
-      <Button label="Limpar filtros" icon="pi pi-filter-slash" severity="danger" class="btn-soft" @click="limparFiltros" />
+      <Button
+        label="Limpar filtros"
+        icon="pi pi-filter-slash"
+        severity="danger"
+        class="btn-soft btn-limpar"
+        aria-label="Limpar filtros"
+        @click="limparFiltros"
+      />
     </div>
 
     <div class="filtros-linha">
@@ -823,6 +832,33 @@ onMounted(() => {
 @media (max-width: 1024px) {
   .kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Celular: chips numa linha só, rolando para o lado, e o "Limpar" vira só ícone no começo da linha. */
+@media (max-width: 640px) {
+  .chips-ativos {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  .chips-ativos::-webkit-scrollbar {
+    display: none;
+  }
+
+  .chips-ativos > * {
+    flex-shrink: 0;
+  }
+
+  .btn-limpar {
+    order: -1;
+    gap: 0;
+  }
+
+  .btn-limpar :deep(.p-button-label) {
+    display: none;
   }
 }
 

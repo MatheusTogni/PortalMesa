@@ -83,6 +83,10 @@ const emit = defineEmits(['search-enter'])
     flex-wrap: wrap;
   }
 
+  .toolbar-search {
+    flex-basis: 0;
+  }
+
   .toolbar-filters:has(.p-floatlabel) {
     flex: 1 1 100%;
   }
