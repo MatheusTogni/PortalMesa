@@ -17,3 +17,7 @@ export function labelFaixa({ valorMin, valorMax }) {
   if (valorMin != null) return `A partir de ${formatCurrency(valorMin)}`
   return `Até ${formatCurrency(valorMax)}`
 }
+
+export function labelConta(l) {
+  return l.conta_id ? `Ag. ${l.conta_agencia} · C/C ${l.conta_numero}` : 'Dinheiro'
+}

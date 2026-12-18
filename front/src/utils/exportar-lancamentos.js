@@ -1,3 +1,5 @@
+import { labelConta } from '@/utils/filtros-financeiro'
+
 const FORMATO_MOEDA = '"R$" #,##0.00;[Red]-"R$" #,##0.00'
 
 function dataLocal(iso) {
@@ -16,6 +18,7 @@ export async function exportarLancamentosExcel({ lancamentos, resumo, filtros, n
     { header: 'Descrição', key: 'descricao', width: 40 },
     { header: 'Histórico', key: 'historico', width: 40 },
     { header: 'Documento', key: 'documento', width: 18 },
+    { header: 'Conta', key: 'conta', width: 24 },
     { header: 'Valor', key: 'valor', width: 16, style: { numFmt: FORMATO_MOEDA } },
     { header: 'Nota fiscal', key: 'nota', width: 14 },
   ]
@@ -26,6 +29,7 @@ export async function exportarLancamentosExcel({ lancamentos, resumo, filtros, n
       descricao: l.descricao ?? '',
       historico: l.historico ?? '',
       documento: l.documento ?? '',
+      conta: labelConta(l),
       valor: l.valor,
       nota: l.valor < 0 ? (l.qtd_notas ? `Sim (${l.qtd_notas})` : 'Não') : '',
     })
@@ -34,7 +38,7 @@ export async function exportarLancamentosExcel({ lancamentos, resumo, filtros, n
   const cabecalho = ws.getRow(1)
   cabecalho.font = { bold: true, color: { argb: 'FFFFFFFF' } }
   cabecalho.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF2A78D6' } }
-  ws.autoFilter = { from: 'A1', to: 'F1' }
+  ws.autoFilter = { from: 'A1', to: 'G1' }
 
   ws.addRow([])
   for (const [rotulo, valor] of [

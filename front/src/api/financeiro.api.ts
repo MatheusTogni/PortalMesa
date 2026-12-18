@@ -45,8 +45,25 @@ export interface Lancamento {
   historico: string | null
   descricao: string | null
   documento: string | null
-  conta_id: string
+  origem: 'ofx' | 'manual'
+  conta_id: string | null
+  conta_agencia: string | null
+  conta_numero: string | null
   qtd_notas: number
+}
+
+export interface LancamentoManual extends Lancamento {
+  usuario_nome: string | null
+  created_at: string
+}
+
+export interface SalvarLancamentoManual {
+  data: string
+  valor: number
+  descricao: string
+  historico: string | null
+  documento: string | null
+  conta_id: string | null
 }
 
 export interface NotaArquivo {
@@ -93,6 +110,11 @@ export const financeiroApi = {
   contas: () => api.get<Conta[]>('/financeiro/contas'),
   lancamentos: (params: FiltroLancamentos) => api.get<Lancamento[]>('/financeiro/lancamentos', { params }),
   resumo: (params: FiltroLancamentos) => api.get<ResumoLancamentos>('/financeiro/lancamentos/resumo', { params }),
+  manuais: () => api.get<LancamentoManual[]>('/financeiro/lancamentos/manuais'),
+  criarManual: (payload: SalvarLancamentoManual) => api.post<Lancamento>('/financeiro/lancamentos', payload),
+  atualizarManual: (id: string, payload: SalvarLancamentoManual) =>
+    api.put<Lancamento>(`/financeiro/lancamentos/${id}`, payload),
+  excluirManual: (id: string) => api.delete(`/financeiro/lancamentos/${id}`),
   notas: (lancamentoId: string) => api.get<NotaArquivo[]>(`/financeiro/lancamentos/${lancamentoId}/notas`),
   anexarNota: (lancamentoId: string, arquivo: File) =>
     api.post<NotaArquivo>(`/financeiro/lancamentos/${lancamentoId}/notas`, formArquivo(arquivo), { timeout: 120000 }),

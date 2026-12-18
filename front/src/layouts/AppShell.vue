@@ -63,7 +63,7 @@ const navItems = computed(() => [
     to: '/financeiro',
     submenus: [
       { label: 'Lançamentos', icon: 'pi pi-list', to: '/financeiro' },
-      { label: 'Importar OFX', icon: 'pi pi-upload', to: '/financeiro/importar' },
+      { label: 'Importar e Lançar', icon: 'pi pi-file-import', to: '/financeiro/importar' },
     ],
   },
   auth.hasModulo('admin') && {

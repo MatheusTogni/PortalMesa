@@ -75,6 +75,7 @@ const tipos = [
 const contas = ref([])
 const opcoesConta = computed(() => [
   { label: 'Todas as contas', value: null },
+  { label: 'Dinheiro', value: 'dinheiro' },
   ...contas.value.map((c) => ({ label: `Ag. ${c.agencia} · C/C ${c.conta}`, value: c.id })),
 ])
 
@@ -350,7 +351,7 @@ onMounted(() => {
 
     <div class="filtros-linha">
       <SelectButton v-model="tipo" :options="tipos" optionLabel="label" optionValue="value" :allowEmpty="false" />
-      <FloatLabel v-if="contas.length > 1" variant="in" class="filtro-conta">
+      <FloatLabel v-if="contas.length" variant="in" class="filtro-conta">
         <IconField>
           <CampoIcone campo="conta_bancaria" />
           <Select id="filtroConta" v-model="contaId" :options="opcoesConta" optionLabel="label" optionValue="value" fluid />
@@ -407,7 +408,16 @@ onMounted(() => {
           <template #body="{ data }">{{ formatDate(data.data) }}</template>
         </Column>
         <Column field="descricao" header="Descrição">
-          <template #body="{ data }">{{ data.descricao ?? '—' }}</template>
+          <template #body="{ data }">
+            <span class="descricao">
+              <span
+                v-if="data.origem === 'manual'"
+                v-tooltip.top="'Lançamento manual: edite ou exclua em Importar e Lançar'"
+                class="tag-manual"
+              >{{ data.conta_id ? 'Manual' : 'Dinheiro' }}</span>
+              <span class="descricao-texto">{{ data.descricao ?? '—' }}</span>
+            </span>
+          </template>
         </Column>
         <Column field="historico" header="Histórico">
           <template #body="{ data }"><span class="historico">{{ data.historico ?? '—' }}</span></template>
@@ -620,6 +630,35 @@ onMounted(() => {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+.descricao {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.descricao-texto {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+  overflow: hidden;
+}
+
+.tag-manual {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--p-amber-500) 18%, transparent);
+  color: var(--p-amber-800);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.app-dark .tag-manual {
+  color: var(--p-amber-300);
 }
 
 .historico {

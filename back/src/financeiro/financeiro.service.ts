@@ -7,10 +7,15 @@ import { join } from 'path';
 import { rm } from 'fs/promises';
 import { DatabaseService } from '../database/database.service';
 import { pastaNotasFiscais } from '../social/uploads';
-import { ListarLancamentosDto } from './financeiro.dto';
+import { ListarLancamentosDto, SalvarLancamentoManualDto } from './financeiro.dto';
 import { lerOfx, type ExtratoOfx, type LancamentoOfx } from './ofx';
 
 export const MAX_NOTAS_POR_LANCAMENTO = 20;
+
+// Precisa de "FROM fin_lancamentos l LEFT JOIN fin_contas c ON c.id = l.conta_id".
+const CAMPOS_LANCAMENTO = `l.id, l.origem, to_char(l.data, 'YYYY-MM-DD') AS data, l.valor::float AS valor,
+  l.historico, l.descricao, l.documento, l.conta_id, c.agencia AS conta_agencia, c.conta AS conta_numero,
+  (SELECT COUNT(*)::int FROM fin_lancamentos_notas n WHERE n.lancamento_id = l.id) AS qtd_notas`;
 
 type Analise = {
   extrato: ExtratoOfx;
@@ -256,6 +261,90 @@ export class FinanceiroService {
     await this.apagarArquivoNota(nota.arquivo);
   }
 
+  // ---------- lançamentos manuais (ex.: pagos em dinheiro) ----------
+
+  listManuais() {
+    return this.db.query(
+      `SELECT ${CAMPOS_LANCAMENTO}, u.nome AS usuario_nome, l.created_at
+       FROM fin_lancamentos l
+       LEFT JOIN fin_contas c ON c.id = l.conta_id
+       LEFT JOIN sis_usuarios u ON u.id = l.usuario_id
+       WHERE l.origem = 'manual'
+       ORDER BY l.data DESC, l.created_at DESC`,
+    );
+  }
+
+  private async validarManual(dto: SalvarLancamentoManualDto) {
+    const { hoje } = (await this.db.queryOne<{ hoje: string }>(
+      `SELECT to_char(CURRENT_DATE, 'YYYY-MM-DD') AS hoje`,
+    ))!;
+    if (dto.data.slice(0, 10) > hoje) throw new BadRequestException('A data não pode ser futura');
+    if (dto.conta_id) {
+      const conta = await this.db.queryOne(`SELECT id FROM fin_contas WHERE id = $1`, [dto.conta_id]);
+      if (!conta) throw new BadRequestException('Conta não encontrada');
+    }
+    const texto = (v?: string | null) => v?.trim() || null;
+    return [
+      dto.data.slice(0, 10),
+      dto.valor,
+      dto.descricao.trim(),
+      texto(dto.historico),
+      texto(dto.documento),
+      dto.conta_id || null,
+    ];
+  }
+
+  private async buscarManual(id: string) {
+    const lancamento = await this.db.queryOne(
+      `SELECT ${CAMPOS_LANCAMENTO}
+       FROM fin_lancamentos l LEFT JOIN fin_contas c ON c.id = l.conta_id
+       WHERE l.id = $1`,
+      [id],
+    );
+    if (!lancamento) throw new NotFoundException('Lançamento não encontrado');
+    return lancamento as { origem: string; valor: number; qtd_notas: number };
+  }
+
+  async criarManual(dto: SalvarLancamentoManualDto, usuarioId: string) {
+    const valores = await this.validarManual(dto);
+    const { id } = (await this.db.queryOne<{ id: string }>(
+      `INSERT INTO fin_lancamentos (origem, data, valor, descricao, historico, documento, conta_id, usuario_id)
+       VALUES ('manual', $1, $2, $3, $4, $5, $6, $7) RETURNING id`,
+      [...valores, usuarioId],
+    ))!;
+    return this.buscarManual(id);
+  }
+
+  async atualizarManual(id: string, dto: SalvarLancamentoManualDto) {
+    const atual = await this.buscarManual(id);
+    if (atual.origem !== 'manual')
+      throw new BadRequestException('Só lançamentos manuais podem ser alterados');
+    if (dto.valor > 0 && atual.qtd_notas)
+      throw new BadRequestException(
+        'Este lançamento tem nota fiscal anexada: exclua os arquivos da nota antes de mudar para entrada',
+      );
+    const valores = await this.validarManual(dto);
+    await this.db.query(
+      `UPDATE fin_lancamentos
+       SET data = $2, valor = $3, descricao = $4, historico = $5, documento = $6, conta_id = $7
+       WHERE id = $1`,
+      [id, ...valores],
+    );
+    return this.buscarManual(id);
+  }
+
+  async removerManual(id: string) {
+    const atual = await this.buscarManual(id);
+    if (atual.origem !== 'manual')
+      throw new BadRequestException('Só lançamentos manuais podem ser excluídos');
+    const notas = await this.db.query<{ arquivo: string }>(
+      `SELECT arquivo FROM fin_lancamentos_notas WHERE lancamento_id = $1`,
+      [id],
+    );
+    await this.db.query(`DELETE FROM fin_lancamentos WHERE id = $1`, [id]);
+    await Promise.all(notas.map((n) => this.apagarArquivoNota(n.arquivo)));
+  }
+
   // ---------- consulta ----------
 
   listContas() {
@@ -275,7 +364,8 @@ export class FinanceiroService {
     if (dto.fim) where.push(`l.data <= ${param(dto.fim)}`);
     if (dto.tipo === 'entrada') where.push('l.valor > 0');
     if (dto.tipo === 'saida') where.push('l.valor < 0');
-    if (dto.conta_id) where.push(`l.conta_id = ${param(dto.conta_id)}`);
+    if (dto.conta_id === 'dinheiro') where.push('l.conta_id IS NULL');
+    else if (dto.conta_id) where.push(`l.conta_id = ${param(dto.conta_id)}`);
     const temNota = 'EXISTS (SELECT 1 FROM fin_lancamentos_notas n WHERE n.lancamento_id = l.id)';
     if (dto.nota === 'com') where.push(temNota);
     if (dto.nota === 'sem') where.push(`l.valor < 0 AND NOT ${temNota}`);
@@ -317,12 +407,11 @@ export class FinanceiroService {
   listLancamentos(dto: ListarLancamentosDto) {
     const { where, params } = this.filtro(dto);
     return this.db.query(
-      `SELECT l.id, to_char(l.data, 'YYYY-MM-DD') AS data, l.valor::float AS valor, l.historico, l.descricao,
-              l.documento, l.conta_id,
-              (SELECT COUNT(*)::int FROM fin_lancamentos_notas n WHERE n.lancamento_id = l.id) AS qtd_notas
+      `SELECT ${CAMPOS_LANCAMENTO}
        FROM fin_lancamentos l
+       LEFT JOIN fin_contas c ON c.id = l.conta_id
        WHERE ${where}
-       ORDER BY l.data DESC, l.fitid DESC`,
+       ORDER BY l.data DESC, l.fitid DESC NULLS FIRST, l.created_at DESC`,
       params,
     );
   }

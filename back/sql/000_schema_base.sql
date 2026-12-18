@@ -255,16 +255,21 @@ CREATE TABLE fin_importacoes (
 
 -- O FITID da Sicoob é data + valor + sequência e pode repetir entre entrada e saída do mesmo valor no
 -- mesmo dia, por isso a chave inclui o valor. Movimentos do dia da importação não são gravados.
+-- origem 'manual' = lançado na tela (ex.: pago em dinheiro): sem importação nem FITID; conta_id NULL = dinheiro.
 CREATE TABLE fin_lancamentos (
   id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  conta_id      UUID NOT NULL REFERENCES fin_contas(id) ON DELETE RESTRICT,
-  importacao_id UUID NOT NULL REFERENCES fin_importacoes(id) ON DELETE CASCADE,
-  fitid         TEXT NOT NULL,
+  origem        TEXT NOT NULL DEFAULT 'ofx' CHECK (origem IN ('ofx', 'manual')),
+  conta_id      UUID REFERENCES fin_contas(id) ON DELETE RESTRICT,
+  importacao_id UUID REFERENCES fin_importacoes(id) ON DELETE CASCADE,
+  fitid         TEXT,
   data          DATE NOT NULL,
   valor         NUMERIC(14,2) NOT NULL CHECK (valor <> 0), -- negativo = saída
-  historico     TEXT, -- MEMO do OFX
+  historico     TEXT, -- MEMO do OFX / observação do manual
   descricao     TEXT, -- NAME do OFX (quem pagou/recebeu)
   documento     TEXT,
+  usuario_id    UUID REFERENCES sis_usuarios(id) ON DELETE SET NULL, -- quem lançou (manual)
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  CHECK (origem = 'manual' OR (conta_id IS NOT NULL AND importacao_id IS NOT NULL AND fitid IS NOT NULL)),
   UNIQUE (conta_id, fitid, valor)
 );
 

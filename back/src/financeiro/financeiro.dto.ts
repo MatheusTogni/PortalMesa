@@ -1,13 +1,51 @@
 import {
   IsDateString,
   IsIn,
+  IsNotEmpty,
+  IsNumber,
   IsNumberString,
   IsOptional,
   IsString,
   IsUUID,
   Matches,
+  Max,
   MaxLength,
+  Min,
+  NotEquals,
+  ValidateIf,
 } from 'class-validator';
+
+export class SalvarLancamentoManualDto {
+  @IsDateString()
+  data: string;
+
+  // Negativo = saída.
+  @IsNumber({ maxDecimalPlaces: 2 }, { message: 'Valor inválido' })
+  @NotEquals(0, { message: 'O valor não pode ser zero' })
+  @Min(-999999999)
+  @Max(999999999)
+  valor: number;
+
+  @IsString()
+  @IsNotEmpty({ message: 'Informe a descrição' })
+  @MaxLength(200)
+  descricao: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  historico?: string | null;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(60)
+  documento?: string | null;
+
+  // Ausente ou null = dinheiro.
+  @IsOptional()
+  @IsUUID()
+  conta_id?: string | null;
+}
 
 export class ListarLancamentosDto {
   @IsOptional()
@@ -27,7 +65,8 @@ export class ListarLancamentosDto {
   @MaxLength(100)
   search?: string;
 
-  @IsOptional()
+  // UUID da conta ou "dinheiro" (lançamentos manuais sem conta).
+  @ValidateIf((o: ListarLancamentosDto) => o.conta_id != null && o.conta_id !== 'dinheiro')
   @IsUUID()
   conta_id?: string;
 

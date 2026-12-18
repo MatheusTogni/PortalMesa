@@ -2,6 +2,8 @@ import {
   Controller,
   Get,
   Post,
+  Put,
+  Body,
   Delete,
   Param,
   Query,
@@ -22,7 +24,7 @@ import type { Response } from 'express';
 import { RequireModulo } from '../auth/jwt.guard';
 import { pastaNotasFiscais } from '../social/uploads';
 import { FinanceiroService } from './financeiro.service';
-import { ListarLancamentosDto } from './financeiro.dto';
+import { ListarLancamentosDto, SalvarLancamentoManualDto } from './financeiro.dto';
 
 type Requisicao = { user: { sub: string } };
 
@@ -111,6 +113,27 @@ export class FinanceiroController {
   @Get('lancamentos/resumo')
   resumo(@Query() query: ListarLancamentosDto) {
     return this.service.resumo(query);
+  }
+
+  @Get('lancamentos/manuais')
+  listManuais() {
+    return this.service.listManuais();
+  }
+
+  @Post('lancamentos')
+  criarManual(@Req() req: Requisicao, @Body() dto: SalvarLancamentoManualDto) {
+    return this.service.criarManual(dto, req.user.sub);
+  }
+
+  @Put('lancamentos/:id')
+  atualizarManual(@Param('id', ParseUUIDPipe) id: string, @Body() dto: SalvarLancamentoManualDto) {
+    return this.service.atualizarManual(id, dto);
+  }
+
+  @Delete('lancamentos/:id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  removerManual(@Param('id', ParseUUIDPipe) id: string) {
+    return this.service.removerManual(id);
   }
 
   @Get('lancamentos/:id/notas')
