@@ -252,6 +252,8 @@ function aplicar() {
   display: flex;
   gap: 8px;
   width: 100%;
+  padding-top: 16px;
+  border-top: 1px solid var(--p-content-border-color);
 }
 
 .secao:last-of-type {
