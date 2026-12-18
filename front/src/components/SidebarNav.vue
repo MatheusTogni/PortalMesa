@@ -112,7 +112,7 @@ function handleLogout() {
           <span class="system-versao">Versão {{ versao }}</span>
         </div>
       </div>
-      <Button label="Sair" icon="pi pi-sign-out" severity="danger" fluid @click="handleLogout" />
+      <Button label="Sair" icon="pi pi-sign-out" severity="danger" size="small" fluid @click="handleLogout" />
     </div>
   </div>
 </template>
