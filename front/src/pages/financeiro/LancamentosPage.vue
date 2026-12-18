@@ -16,6 +16,7 @@ import {
   labelFaixa,
   opcoesDeConta,
   TODAS_CONTAS,
+  textoLongo,
 } from '@/utils/filtros-financeiro'
 import FiltrosLancamentosDialog from '@/components/FiltrosLancamentosDialog.vue'
 import { exportarLancamentosExcel } from '@/utils/exportar-lancamentos'
@@ -413,12 +414,12 @@ onMounted(() => {
                 v-tooltip.top="podeEditar ? 'Lançamento manual: edite ou exclua em Importar e Lançar' : 'Lançamento manual'"
                 class="tag-manual"
               >Manual</span>
-              <span class="descricao-texto">{{ data.descricao ?? '—' }}</span>
+              <span v-tooltip.top="{ value: textoLongo(data.descricao), showDelay: 300 }" class="descricao-texto">{{ data.descricao ?? '—' }}</span>
             </span>
           </template>
         </Column>
         <Column field="historico" header="Histórico">
-          <template #body="{ data }"><span class="historico">{{ data.historico ?? '—' }}</span></template>
+          <template #body="{ data }"><span v-tooltip.top="{ value: textoLongo(data.historico), showDelay: 300 }" class="historico">{{ data.historico ?? '—' }}</span></template>
         </Column>
         <Column field="documento" header="Documento" class="col-documento">
           <template #body="{ data }">{{ data.documento ?? '—' }}</template>
@@ -666,6 +667,11 @@ onMounted(() => {
 .historico {
   font-size: 13px;
   color: var(--p-text-muted-color);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+  overflow: hidden;
 }
 
 :deep(.col-valor) {

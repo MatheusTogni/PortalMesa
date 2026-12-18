@@ -12,7 +12,7 @@ import { useNotify } from '@/composables/useNotify'
 import IconButton from '@/components/IconButton.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import LancamentoManualFormDialog from '@/components/LancamentoManualFormDialog.vue'
-import { labelConta } from '@/utils/filtros-financeiro'
+import { labelConta, textoLongo } from '@/utils/filtros-financeiro'
 
 const { notify } = useNotify()
 const confirm = useConfirm()
@@ -276,10 +276,10 @@ onMounted(() => {
         <template #body="{ data }">{{ formatDate(data.data) }}</template>
       </Column>
       <Column field="descricao" header="Descrição">
-        <template #body="{ data }"><span class="linha-unica">{{ data.descricao }}</span></template>
+        <template #body="{ data }"><span v-tooltip.top="{ value: textoLongo(data.descricao), showDelay: 300 }" class="linha-unica">{{ data.descricao }}</span></template>
       </Column>
       <Column header="Observação">
-        <template #body="{ data }"><span class="linha-unica observacao">{{ data.historico ?? '—' }}</span></template>
+        <template #body="{ data }"><span v-tooltip.top="{ value: textoLongo(data.historico), showDelay: 300 }" class="linha-unica observacao">{{ data.historico ?? '—' }}</span></template>
       </Column>
       <Column header="Onde">
         <template #body="{ data }">{{ labelConta(data) }}</template>

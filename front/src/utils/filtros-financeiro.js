@@ -40,3 +40,8 @@ export function labelFaixa({ valorMin, valorMax }) {
 export function labelConta(l) {
   return l.conta_id ? `Ag. ${l.conta_agencia} · C/C ${l.conta_numero}` : 'Manual'
 }
+
+// Valor do tooltip de um texto cortado na tabela: só para textos longos (curtos e "—" cabem inteiros).
+export function textoLongo(t) {
+  return t && t.length > 30 ? t : null
+}
