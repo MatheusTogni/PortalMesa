@@ -179,12 +179,15 @@ function aplicar() {
       </div>
     </section>
 
-    <div class="actions-row">
-      <Button label="Limpar" severity="danger" class="btn-soft" @click="limpar" />
-      <span class="flex-1" />
-      <Button label="Fechar" severity="danger" @click="visible = false" />
-      <Button label="Aplicar" :disabled="faixaInvalida" @click="aplicar" />
-    </div>
+    <!-- No rodapé do Dialog os botões ficam visíveis enquanto o conteúdo rola. -->
+    <template #footer>
+      <div class="actions-row">
+        <Button label="Limpar" severity="danger" class="btn-soft" @click="limpar" />
+        <span class="flex-1" />
+        <Button label="Fechar" severity="danger" @click="visible = false" />
+        <Button label="Aplicar" :disabled="faixaInvalida" @click="aplicar" />
+      </div>
+    </template>
   </Dialog>
 </template>
 
@@ -248,6 +251,12 @@ function aplicar() {
 .actions-row {
   display: flex;
   gap: 8px;
+  width: 100%;
+}
+
+.secao:last-of-type {
+  border-bottom: 0;
+  margin-bottom: 0;
 }
 
 .flex-1 {
