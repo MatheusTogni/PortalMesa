@@ -53,7 +53,7 @@ Backend (`back/`) é consumido pelo `front`.
 
 ### Módulos
 
-`front` tem 6 módulos, mais a página **Início** (`/`, `pages/InicioPage.vue`: saudação com a data por extenso (`formatDataExtenso()` em `utils/date.js`), chamadas de hoje (oficinas sem chamada ou aviso de tudo feito), resumo em cartões no mesmo visual dos KPIs do financeiro, atalhos e favoritos com a cor do módulo de `config/modulos.js`):
+`front` tem 6 módulos, mais a página **Início** (`/`, `pages/InicioPage.vue`: saudação com a data por extenso (`formatDataExtenso()` em `utils/date.js`), resumo em cartões no mesmo visual dos KPIs do financeiro, atalhos e favoritos com a cor do módulo de `config/modulos.js`):
 
 - `social` — cadastro de adultos atendidos e das crianças, e acompanhamento social. Menu: Pessoas (`/social/pessoas`, ficha em `/social/pessoas/:id` com abas Ficha/Documentos/Visitas/Brechó), Crianças (`/social/criancas`; `?editar=<id>` abre o cadastro direto) e Visitas (`/social/visitas`).
   - **Adultos e crianças são tabelas separadas.** `soc_pessoas` = adultos (brechó, visitas, ficha completa; booleanos NULL = pergunta não respondida). `soc_criancas` = filhos **e** alunos das oficinas (o mesmo cadastro serve aos dois), com escola, observações e, quando a família não tem ficha, `responsavel_nome`/`responsavel_telefone`. `soc_criancas_responsaveis` (N:N) liga a criança aos responsáveis com ficha (mãe e pai). A API exige ao menos um responsável com ficha **ou** o nome do responsável.
@@ -109,7 +109,7 @@ front/src/
   utils/social.js            ← opções e labels do cadastro social (estado civil, faixas de renda, tipos de documento)
   config/icon-map.js         ← referência mdi → pi (PrimeIcons)
   layouts/AppShell.vue        ← layout único responsivo: sidebar fixa (desktop) / Drawer overlay (mobile), Toast + ConfirmDialog globais
-  pages/InicioPage.vue        ← página inicial (pendências do dia, números, atalhos, favoritos)
+  pages/InicioPage.vue        ← página inicial (números, atalhos, favoritos)
   pages/roupas/               ← módulo de roupas (movimentações + indicadores)
   pages/social/               ← módulo social (pessoas, ficha, crianças, visitas)
   pages/oficinas/             ← oficinas, detalhe com inscritos, chamada, frequência

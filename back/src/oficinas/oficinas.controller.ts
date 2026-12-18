@@ -33,12 +33,6 @@ export class OficinasController {
     return this.service.frequencia(query.oficina_id, query.inicio, query.fim, req.user);
   }
 
-  @Get('sem-chamada-hoje')
-  @RequireModulo('social', 'oficinas')
-  semChamadaHoje(@Req() req: Requisicao) {
-    return this.service.semChamadaHoje(req.user);
-  }
-
   @Delete('inscricoes/:inscricaoId')
   @HttpCode(HttpStatus.NO_CONTENT)
   removerInscricao(@Param('inscricaoId', ParseUUIDPipe) inscricaoId: string) {

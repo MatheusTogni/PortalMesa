@@ -6,7 +6,6 @@ import { useFavoritos } from '@/composables/useFavoritos'
 import { modulosConfig } from '@/config/modulos.js'
 import { roupasApi } from '@/api/roupas.api'
 import { pessoasApi } from '@/api/pessoas.api'
-import { oficinasApi } from '@/api/oficinas.api'
 import { formatDataExtenso } from '@/utils/date'
 
 const router = useRouter()
@@ -30,10 +29,7 @@ const atalhos = computed(() => [
   (auth.hasModulo('eventos') || auth.hasModulo('admin')) && { modulo: 'eventos', label: 'Registrar venda no evento', icon: 'pi pi-ticket', to: '/eventos' },
 ].filter(Boolean))
 
-const carregando = ref(true)
 const numeros = ref([])
-const semChamada = ref([])
-const podeVerChamada = computed(() => auth.hasModulo('social') || auth.hasModulo('oficinas'))
 
 async function carregarNumeros() {
   const tarefas = []
@@ -50,16 +46,9 @@ async function carregarNumeros() {
       { modulo: 'social', label: 'Crianças cadastradas', icon: 'pi pi-face-smile', valor: data.criancas, to: '/social/criancas' },
     ]))
   }
-  if (podeVerChamada.value) {
-    tarefas.push(oficinasApi.semChamadaHoje().then(({ data }) => {
-      semChamada.value = data
-      return []
-    }))
-  }
 
   const resultados = await Promise.allSettled(tarefas)
   numeros.value = resultados.flatMap((r) => (r.status === 'fulfilled' ? r.value : []))
-  carregando.value = false
 }
 
 function corDe(modulo) {
@@ -81,35 +70,6 @@ onMounted(carregarNumeros)
         <p class="hoje"><i class="pi pi-calendar" /> {{ hoje }}</p>
       </div>
     </header>
-
-    <section v-if="podeVerChamada && !carregando" class="bloco">
-      <h3 class="bloco-titulo"><i class="pi pi-check-square" /> Chamadas de hoje</h3>
-      <div v-if="semChamada.length" class="pendencias">
-        <div class="pendencias-aviso">
-          <i class="pi pi-exclamation-circle" />
-          {{ semChamada.length === 1 ? '1 oficina ainda está sem chamada hoje' : `${semChamada.length} oficinas ainda estão sem chamada hoje` }}
-        </div>
-        <div class="pendencias-lista">
-          <button
-            v-for="o in semChamada"
-            :key="o.id"
-            type="button"
-            class="pendencia"
-            @click="router.push({ path: '/oficinas/chamada', query: { oficina: o.id } })"
-          >
-            <span class="pendencia-icone"><i class="pi pi-palette" /></span>
-            <span class="pendencia-texto">
-              <strong>{{ o.nome }}</strong>
-              <small v-if="o.dias_horario">{{ o.dias_horario }}</small>
-            </span>
-            <span class="pendencia-acao">Fazer chamada <i class="pi pi-arrow-right" /></span>
-          </button>
-        </div>
-      </div>
-      <div v-else class="tudo-certo">
-        <i class="pi pi-check-circle" /> Todas as chamadas de hoje já foram feitas.
-      </div>
-    </section>
 
     <section v-if="numeros.length" class="bloco">
       <h3 class="bloco-titulo"><i class="pi pi-chart-bar" /> Resumo</h3>
@@ -234,8 +194,7 @@ onMounted(carregarNumeros)
   transform: translateY(-1px);
 }
 
-.card:focus-visible,
-.pendencia:focus-visible {
+.card:focus-visible {
   outline: 2px solid var(--cor, var(--brand));
   outline-offset: 2px;
 }
@@ -317,8 +276,7 @@ onMounted(carregarNumeros)
   line-height: 1.3;
 }
 
-.atalho-texto small,
-.pendencia-texto small {
+.atalho-texto small {
   font-size: 12px;
   color: var(--p-text-muted-color);
 }
@@ -326,100 +284,6 @@ onMounted(carregarNumeros)
 .atalho-seta {
   font-size: 12px;
   color: var(--p-text-muted-color);
-}
-
-.pendencias {
-  --cor: var(--p-orange-500);
-  border: 1px solid color-mix(in srgb, var(--cor) 35%, var(--border));
-  border-radius: 12px;
-  background: var(--surface);
-  overflow: hidden;
-}
-
-.pendencias-aviso {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 18px;
-  font-weight: 600;
-  color: var(--p-orange-700);
-  background: color-mix(in srgb, var(--cor) 12%, var(--surface));
-}
-
-.app-dark .pendencias-aviso {
-  color: var(--p-orange-300);
-}
-
-.pendencias-lista {
-  display: flex;
-  flex-direction: column;
-}
-
-.pendencia {
-  --cor: v-bind('modulosConfig.oficinas.cor');
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 12px 18px;
-  border: none;
-  border-top: 1px solid var(--border);
-  background: transparent;
-  color: var(--p-text-color);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.pendencias-lista .pendencia:first-child {
-  border-top: none;
-}
-
-.pendencia-icone {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  color: var(--cor);
-  background: color-mix(in srgb, var(--cor) 14%, var(--surface));
-}
-
-.pendencia-texto {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-width: 0;
-}
-
-.pendencia-acao {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--cor);
-  white-space: nowrap;
-}
-
-.pendencia-acao .pi {
-  font-size: 11px;
-}
-
-.tudo-certo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 14px 18px;
-  border-radius: 12px;
-  font-weight: 600;
-  color: var(--p-green-700);
-  background: color-mix(in srgb, var(--p-green-500) 12%, var(--surface));
-  border: 1px solid color-mix(in srgb, var(--p-green-500) 30%, var(--border));
-}
-
-.app-dark .tudo-certo {
-  color: var(--p-green-300);
 }
 
 .vazio {
@@ -452,15 +316,6 @@ onMounted(carregarNumeros)
 
   .numero-valor {
     font-size: 24px;
-  }
-
-  .pendencia-acao span,
-  .pendencia-acao {
-    font-size: 0;
-  }
-
-  .pendencia-acao .pi {
-    font-size: 14px;
   }
 }
 </style>

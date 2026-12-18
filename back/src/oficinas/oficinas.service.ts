@@ -253,20 +253,6 @@ export class OficinasService {
   }
 
   // Oficinas ativas do usuário que têm aluno inscrito e ainda não tiveram chamada hoje.
-  async semChamadaHoje(usuario: UsuarioLogado) {
-    return this.db.query(
-      `SELECT o.id, o.nome, o.dias_horario
-       FROM ofi_oficinas o
-       WHERE o.ativa
-         AND ($1::uuid IS NULL
-              OR EXISTS (SELECT 1 FROM ofi_oficinas_professores op WHERE op.oficina_id = o.id AND op.usuario_id = $1))
-         AND EXISTS (SELECT 1 FROM ofi_inscricoes i WHERE i.oficina_id = o.id AND i.data_fim IS NULL)
-         AND NOT EXISTS (SELECT 1 FROM ofi_aulas a WHERE a.oficina_id = o.id AND a.data = CURRENT_DATE)
-       ORDER BY o.nome`,
-      [professorDe(usuario)],
-    );
-  }
-
   private async garantirAcesso(oficinaId: string, usuario: UsuarioLogado) {
     const professorId = professorDe(usuario);
     const oficina = await this.db.queryOne<{ permitido: boolean }>(

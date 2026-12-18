@@ -101,7 +101,4 @@ export const oficinasApi = {
 
   frequencia: (oficinaId: string, inicio: string, fim: string) =>
     api.get<Frequencia>('/oficinas/frequencia', { params: { oficina_id: oficinaId, inicio, fim } }),
-
-  semChamadaHoje: () =>
-    api.get<Pick<Oficina, 'id' | 'nome' | 'dias_horario'>[]>('/oficinas/sem-chamada-hoje'),
 }
