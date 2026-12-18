@@ -7,6 +7,7 @@ import SelectButton from 'primevue/selectbutton'
 import Select from 'primevue/select'
 import Skeleton from 'primevue/skeleton'
 import ProgressBar from 'primevue/progressbar'
+import Paginator from 'primevue/paginator'
 import Chip from 'primevue/chip'
 import { financeiroApi } from '@/api/financeiro.api'
 import {
@@ -29,7 +30,8 @@ import { useDebounce } from '@/composables/useDebounce'
 import ListToolbar from '@/components/ListToolbar.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import FiltroPeriodoFinanceiroDialog from '@/components/FiltroPeriodoFinanceiroDialog.vue'
-import IconButton from '@/components/IconButton.vue'
+import NotaLancamentoBotao from '@/components/NotaLancamentoBotao.vue'
+import { useTelaEstreita } from '@/composables/useTelaEstreita'
 import NotaFiscalDialog from '@/components/NotaFiscalDialog.vue'
 
 const TAMANHO_MAX_NOTA = 10 * 1024 * 1024
@@ -41,6 +43,7 @@ const { notify } = useNotify()
 const auth = useAuthStore()
 // Usuário "financeiro_leitura" só consulta: não anexa nem exclui nota fiscal.
 const podeEditar = computed(() => auth.hasModulo('admin'))
+const telaEstreita = useTelaEstreita()
 
 function lerFiltrosSalvos() {
   try {
@@ -178,6 +181,7 @@ const opcoesPorPagina = [5, 10, 25, 50, 0].map((v) => ({ label: v ? String(v) : 
 const porPagina = ref(25)
 const primeiro = ref(0)
 const linhasPorPagina = computed(() => porPagina.value || Math.max(lancamentos.value.length, 1))
+const lancamentosDaPagina = computed(() => lancamentos.value.slice(primeiro.value, primeiro.value + linhasPorPagina.value))
 watch([porPagina, lancamentos], () => {
   primeiro.value = 0
 })
@@ -370,7 +374,67 @@ onMounted(() => {
       </div>
     </div>
 
-    <DataTable v-if="!carregou" :value="linhasEsqueleto" dataKey="id" class="tabela-esqueleto" aria-busy="true">
+    <!-- Celular: lista de cartões no lugar da tabela, para a descrição ter a largura toda. -->
+    <div v-if="telaEstreita && !carregou" class="cartoes" aria-busy="true">
+      <div v-for="l in linhasEsqueleto" :key="l.id" class="cartao">
+        <Skeleton width="85%" />
+        <Skeleton width="55%" class="mt-2" />
+        <div class="cartao-rodape">
+          <Skeleton width="45%" />
+          <Skeleton width="80px" />
+        </div>
+      </div>
+    </div>
+
+    <div v-else-if="telaEstreita && lancamentos.length" class="cartoes" :class="{ atualizando: loading }">
+      <ProgressBar v-if="loading" mode="indeterminate" class="barra-carregando" />
+      <article v-for="l in lancamentosDaPagina" :key="l.id" class="cartao">
+        <div class="cartao-topo">
+          <p class="cartao-descricao">
+            <span v-if="l.origem === 'manual'" class="tag-manual">Manual</span>
+            {{ l.descricao ?? l.historico ?? '—' }}
+          </p>
+          <span class="valor" :class="l.valor < 0 ? 'saida' : 'entrada'">{{ formatCurrency(l.valor) }}</span>
+        </div>
+        <div class="cartao-rodape">
+          <span class="cartao-info">
+            {{ formatDate(l.data) }}
+            <template v-if="l.descricao && l.historico"> · {{ l.historico }}</template>
+            <template v-if="l.documento"> · Doc. {{ l.documento }}</template>
+          </span>
+          <NotaLancamentoBotao
+            :lancamento="l"
+            :enviando="enviandoNota === l.id"
+            :progresso="progressoEnvio"
+            :pode-editar="podeEditar"
+            @ver="verNota"
+            @anexar="escolherNota"
+          />
+        </div>
+      </article>
+      <Paginator
+        v-if="lancamentos.length > opcoesPorPagina[0].value"
+        v-model:first="primeiro"
+        :rows="linhasPorPagina"
+        :totalRecords="lancamentos.length"
+        template="PrevPageLink CurrentPageReport NextPageLink"
+        currentPageReportTemplate="{currentPage} de {totalPages}"
+        class="cartoes-paginador"
+      >
+        <template #end>
+          <Select
+            v-model="porPagina"
+            :options="opcoesPorPagina"
+            optionLabel="label"
+            optionValue="value"
+            aria-label="Registros por página"
+            class="por-pagina"
+          />
+        </template>
+      </Paginator>
+    </div>
+
+    <DataTable v-else-if="!carregou" :value="linhasEsqueleto" dataKey="id" class="tabela-esqueleto" aria-busy="true">
       <Column header="Data"><template #body><Skeleton width="80px" /></template></Column>
       <Column header="Descrição"><template #body><Skeleton width="70%" /></template></Column>
       <Column header="Histórico"><template #body><Skeleton width="50%" /></template></Column>
@@ -431,31 +495,14 @@ onMounted(() => {
         </Column>
         <Column header="Nota" class="col-nota" headerClass="col-nota">
           <template #body="{ data }">
-            <template v-if="data.valor < 0">
-              <i
-                v-if="enviandoNota === data.id"
-                v-tooltip.top="progressoEnvio"
-                class="pi pi-spin pi-spinner nota-enviando"
-                :aria-label="progressoEnvio"
-              />
-              <span v-else-if="data.qtd_notas" class="nota-com-qtd">
-                <IconButton
-                  icon="pi pi-file"
-                  tipo="consulta"
-                  :aria-label="data.qtd_notas > 1 ? `Ver nota fiscal (${data.qtd_notas} arquivos)` : 'Ver nota fiscal'"
-                  @click="verNota(data)"
-                />
-                <span v-if="data.qtd_notas > 1" class="nota-qtd">{{ data.qtd_notas }}</span>
-              </span>
-              <IconButton
-                v-else-if="podeEditar"
-                icon="pi pi-paperclip"
-                tipo="grava"
-                aria-label="Anexar nota fiscal"
-                @click="escolherNota(data)"
-              />
-              <span v-else v-tooltip.top="'Sem nota fiscal'" class="sem-nota" aria-label="Sem nota fiscal">—</span>
-            </template>
+            <NotaLancamentoBotao
+              :lancamento="data"
+              :enviando="enviandoNota === data.id"
+              :progresso="progressoEnvio"
+              :pode-editar="podeEditar"
+              @ver="verNota"
+              @anexar="escolherNota"
+            />
           </template>
         </Column>
       </DataTable>
@@ -694,40 +741,75 @@ onMounted(() => {
   justify-content: center;
 }
 
-.nota-com-qtd {
+.cartoes {
   position: relative;
-  display: inline-flex;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: opacity 0.15s;
 }
 
-.nota-qtd {
-  position: absolute;
-  top: 0;
-  right: 0;
-  min-width: 16px;
-  height: 16px;
-  padding: 0 4px;
-  border-radius: 8px;
-  background: var(--brand);
-  color: #fff;
-  font-size: 10px;
-  font-weight: 700;
-  line-height: 16px;
-  text-align: center;
-  pointer-events: none;
+.cartoes.atualizando > .cartao {
+  opacity: 0.55;
 }
 
-.sem-nota {
-  display: inline-flex;
-  width: 36px;
-  justify-content: center;
+.cartao {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 14px 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  min-width: 0;
+}
+
+.cartao-topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cartao-descricao {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.cartao-descricao .tag-manual {
+  margin-right: 4px;
+}
+
+.cartao-rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 36px;
+}
+
+.cartao-info {
+  min-width: 0;
+  font-size: 13px;
   color: var(--p-text-muted-color);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+  overflow: hidden;
 }
 
-.nota-enviando {
-  display: inline-flex;
-  width: 36px;
-  justify-content: center;
-  color: var(--p-text-muted-color);
+.cartoes-paginador {
+  border-radius: 12px;
 }
 
 .por-pagina {
