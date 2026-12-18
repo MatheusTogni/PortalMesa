@@ -44,12 +44,14 @@ const loading = ref(false)
 const initialValues = ref({ descricao: '', valor: null, historico: '', documento: '' })
 // Fora do Form: SelectButton, Select e DatePicker só exibem o valor recebido por v-model.
 const tipo = ref('saida')
-const contaId = ref(null)
+// O Select não mostra opção com valor null; 'dinheiro' vira conta_id null ao salvar.
+const DINHEIRO = 'dinheiro'
+const contaId = ref(DINHEIRO)
 const data = ref(new Date())
 const hoje = new Date()
 
 const opcoesConta = computed(() => [
-  { label: 'Dinheiro', value: null },
+  { label: 'Dinheiro', value: DINHEIRO },
   ...props.contas.map((c) => ({ label: `Ag. ${c.agencia} · C/C ${c.conta}`, value: c.id })),
 ])
 
@@ -74,7 +76,7 @@ watch(
       documento: l?.documento ?? '',
     }
     tipo.value = l && l.valor > 0 ? 'entrada' : 'saida'
-    contaId.value = l?.conta_id ?? null
+    contaId.value = l?.conta_id ?? DINHEIRO
     data.value = l ? parseLocalDate(l.data) : new Date()
   },
 )
@@ -93,7 +95,7 @@ async function handleSubmit({ valid, values }) {
       descricao: values.descricao.trim(),
       historico: values.historico?.trim() || null,
       documento: values.documento?.trim() || null,
-      conta_id: contaId.value,
+      conta_id: contaId.value === DINHEIRO ? null : contaId.value,
     }
     const { data: salvo } = isEditing.value
       ? await financeiroApi.atualizarManual(props.lancamento.id, payload)
@@ -179,7 +181,7 @@ async function handleSubmit({ valid, values }) {
             <CampoIcone campo="documento" />
             <InputText id="lancamento-documento" name="documento" maxlength="60" fluid />
           </IconField>
-          <label for="lancamento-documento">Documento (opcional)</label>
+          <label for="lancamento-documento">Documento</label>
         </FloatLabel>
 
         <FloatLabel variant="in">
@@ -223,8 +225,8 @@ async function handleSubmit({ valid, values }) {
   align-items: start;
 }
 
-/* O style.css dá margem ao primeiro campo do diálogo; aqui os campos ficam lado a lado e devem alinhar. */
-.lancamento-form .linha-dupla > .p-floatlabel:first-child {
+/* O style.css dá margem ao primeiro campo do diálogo; aqui o espaçamento vem do gap do form, e os campos lado a lado precisam alinhar. */
+.p-dialog .lancamento-form .p-floatlabel:first-child {
   margin-top: 0;
 }
 

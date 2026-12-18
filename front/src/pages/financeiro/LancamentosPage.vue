@@ -50,7 +50,9 @@ const salvo = lerFiltrosSalvos()
 const periodo = ref(salvo?.periodo ?? calcularPeriodo(PERIODO_PADRAO))
 const periodoOpen = ref(false)
 const tipo = ref(salvo?.tipo ?? 'todos')
-const contaId = ref(salvo?.contaId ?? null)
+// O Select não trata opção com valor null como preenchida (o rótulo ficava por cima); 'todas' = sem filtro.
+const TODAS_CONTAS = 'todas'
+const contaId = ref(salvo?.contaId ?? TODAS_CONTAS)
 const extras = ref(salvo?.extras ?? filtrosExtrasVazios())
 const extrasOpen = ref(false)
 const search = ref('')
@@ -74,7 +76,7 @@ const tipos = [
 
 const contas = ref([])
 const opcoesConta = computed(() => [
-  { label: 'Todas as contas', value: null },
+  { label: 'Todas as contas', value: TODAS_CONTAS },
   { label: 'Dinheiro', value: 'dinheiro' },
   ...contas.value.map((c) => ({ label: `Ag. ${c.agencia} · C/C ${c.conta}`, value: c.id })),
 ])
@@ -92,9 +94,9 @@ const chips = computed(() => {
   if (tipo.value !== 'todos') {
     lista.push({ key: 'tipo', label: tipo.value === 'entrada' ? 'Só entradas' : 'Só saídas', remover: () => (tipo.value = 'todos') })
   }
-  if (contaId.value) {
+  if (contaId.value !== TODAS_CONTAS) {
     const conta = opcoesConta.value.find((o) => o.value === contaId.value)
-    lista.push({ key: 'conta', label: conta?.label ?? 'Conta', remover: () => (contaId.value = null) })
+    lista.push({ key: 'conta', label: conta?.label ?? 'Conta', remover: () => (contaId.value = TODAS_CONTAS) })
   }
   if (e.nota) {
     lista.push({ key: 'nota', label: e.nota === 'com' ? 'Com nota' : 'Sem nota', remover: () => (e.nota = null) })
@@ -132,7 +134,7 @@ function removerChip(chip) {
 function limparFiltros() {
   periodo.value = calcularPeriodo(PERIODO_PADRAO)
   tipo.value = 'todos'
-  contaId.value = null
+  contaId.value = TODAS_CONTAS
   extras.value = filtrosExtrasVazios()
   search.value = ''
   loadData()
@@ -192,7 +194,7 @@ async function loadData() {
     ...(periodo.value.inicio && { inicio: periodo.value.inicio }),
     ...(periodo.value.fim && { fim: periodo.value.fim }),
     ...(tipo.value !== 'todos' && { tipo: tipo.value }),
-    ...(contaId.value && { conta_id: contaId.value }),
+    ...(contaId.value !== TODAS_CONTAS && { conta_id: contaId.value }),
     ...(search.value.trim() && { search: search.value.trim() }),
     ...(e.nota && { nota: e.nota }),
     ...(e.documento?.trim() && { documento: e.documento.trim() }),
